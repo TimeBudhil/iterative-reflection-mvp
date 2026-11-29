@@ -1,0 +1,767 @@
+# Iterative Reflection Frontend: History
+
+Append-only, newest at bottom. Not read by default; grep by ID.
+
+## 2026-11-29: Restructured existing docs into the standard set (R1–R13, S1–S5, X1–X20, N1–N6, D1–D45, O1–O2)
+
+- **Archived:** `DECISIONS.md` § (intro) → HISTORY.md, text below
+  > <!--
+  > AGENTS / AI ASSISTANTS: DO NOT READ THIS FILE.
+  > It is a human-facing history of scoping decisions. Every decision here is already
+  > reflected in REQUIREMENTS.md, which is the source of truth. Reading this file only
+  > consumes extra tokens. Open it only if the user explicitly asks about it.
+  > -->
+  >
+  > # Decisions Log
+  >
+  > _Last updated: 2026-11-18_
+  >
+  > > **Note for agents:** do not read this file unless the user explicitly asks. REQUIREMENTS.md already reflects every decision below.
+- **Placed:** `DECISIONS.md` § Gap review against the frozen backend (2026-11-18) → REQUIREMENTS.md § Decisions (D1–D20)
+- **Placed:** `DECISIONS.md` § Typed API client (ticket 02, 2026-11-18) → REQUIREMENTS.md § Decisions (D21–D26)
+- **Archived:** `DECISIONS.md` § Session and portal shells (ticket 03) → HISTORY.md, text below
+  > - `POST /api/auth/signout` is a Spring logout filter, absent from OpenAPI, so `src/lib/api/client.ts` declares it in `ManualPaths`.
+  > - The temporary `/debug/me` page is gone; the clean-browser CSRF e2e now signs in through `/signin`.
+  > - Session code: pure rules in `src/lib/session/model.ts` (role home, prefix guard, nav), React in `session.tsx` (`useMe`, `useSignIn`, `useSignOut`, `RoleGuard`). Query keys live in `src/lib/query/keys.ts`. Role layouts wrap `PortalShell`.
+  > - The 429 sign-in test mocks the response, because a real 429 would lock the shared demo accounts/IP for the other specs.
+- **Archived:** `DECISIONS.md` § Counselor join code and students (ticket 17) → HISTORY.md, text below
+  > - **Shared UI introduced here:** `PaginatedTable` (bound to `{content, page}`, 0-based page, skeleton, empty slot, retry panel), `ConfirmDialog`, `RetryPanel` (shows `X-Request-Id`), shadcn `dialog`/`table`/`sonner` (`Toaster` mounted in `providers.tsx`), `relativeTime`, `pageSummary`.
+  > - **Paged queries use one client-level `querySerializer`:** the generated schema models Spring Pageable as one object param, which openapi-fetch serialises in a form the backend ignores (page 2 returned page 1). `serializeQuery` in `src/lib/api/client.ts` flattens `pageable` into `page=N&size=M` for every call, so callers just pass `params.query.pageable` and never their own serializer.
+  > - **Rotate returns 200 `{joinCode}`**, and the profile query is invalidated so the new code appears.
+- **Archived:** `DECISIONS.md` § Admin counselor management (ticket 19) → HISTORY.md, text below
+  > - **Reusable list hook:** `useAdminCounselors(page, size)` in `src/lib/admin/counselors.ts` (pageable flattened by the client-level `serializeQuery`). Ticket 21 can call it with `size=100` and build an id-to-name map with `counselorNameMap` (`counselor-model.ts`). Mutations invalidate `queryKeys.adminCounselorsAll`.
+  > - **Create dialog** swaps to a "Counselor created" state carrying the share-the-temporary-password notice; the list jumps to page 1 (newest first) so the new row is visible. 409 maps to the email field, 400 `errors[]` to their fields.
+  > - **Forced-change e2e** only asserts the new counselor lands on `/change-password`; the full flow stays in `forced-password-change.spec.ts` (its sign-out assertion was loosened to accept the `?next=...&expired=1` that ticket 04 adds).
+  > - **Dev gotcha:** a scratch H2 file that outlived a long pause started rejecting `users` inserts (`users_role_ck`, surfaced as a misleading 409 "email exists"); deleting the DB fixed it.
+- **Archived:** `DECISIONS.md` § Settings: Profile and Password (ticket 08) → HISTORY.md, text below
+  > - **One shared `SettingsPage`** (`src/components/settings/settings-page.tsx`) backs all three role pages. It renders Profile then Password, then its `children`. Later cards (student My counselors, Interests) are built on `SettingsCard id title` and passed as children in `src/app/student/settings/page.tsx`; the `id` is the `#anchor`. Anchor scrolling is done in an effect because the cards mount after `/api/me` loads.
+  > - **Toasts:** `sonner`, mounted once in `src/app/providers.tsx` via `src/components/ui/sonner.tsx` (no next-themes). Use `toast.success(...)` from `"sonner"`.
+  > - **Wrong current password:** the backend's 400 has no `errors[]` field for it (only `detail`), so any 400 without a `newPassword` field error is shown on the current-password field.
+  > - The `PATCH /api/me` response replaces the cached `/api/me`, so the user menu updates without a reload. A password change keeps the session; the client re-primes the cleared XSRF cookie on the next mutation.
+  > - E2E uses a freshly signed-up student (API signup) so demo passwords never change; counselor and admin specs only check the cards and anchors.
+- **Archived:** `DECISIONS.md` § Deploy rehearsal (ticket 05) → HISTORY.md, text below
+  > - **Backend image built by `deploy/build-backend.sh`, not compose:** buildpacks (`spring-boot:build-image`) is a Maven goal, so compose just runs the tagged image. `BP_JVM_VERSION=25` matches the pom. `iterative-reflection-backend/` is untouched (only the git-ignored `iterative-reflection-backend/target/` is written).
+  > - **`APP_FRONTEND_ORIGIN=https://localhost` set in compose:** the prod profile leaves `app.frontend-origin` at the dev default. nginx also sends `Host $host`, `X-Forwarded-Proto` and `X-Forwarded-For $remote_addr`, otherwise the backend's CORS check 403s every mutation.
+  > - **`X-Forwarded-For` is `$remote_addr`, not appended:** a client cannot spoof its address to the login limiter.
+  > - **Dockerfile copies `public/` and `.next/static` by hand:** `output: 'standalone'` omits both. The builder stage runs `mkdir -p public` since the repo has no `public/` yet.
+  > - **Smoke config is separate (`playwright.smoke.config.ts`, specs in `smoke/`):** so `pnpm e2e` (dev backend, demo accounts) never picks them up. It uses `ignoreHTTPSErrors` because Playwright's Firefox/WebKit ignore the system trust store holding the mkcert CA. Credentials come from `deploy/.env`.
+  > - **Not run on the dev machine:** no docker/mkcert, so the compose stack and `pnpm e2e:smoke` are unverified until someone runs the README steps.
+- **Placed:** `DECISIONS.md` § Feed card (ticket 09) → REQUIREMENTS.md § Decisions (D27–D28)
+- **Archived:** `DECISIONS.md` § Counselor student detail (ticket 18) → HISTORY.md, text below
+  > - **Reflection answers typed locally:** the generated schema types `reflections[].answers` as the intake `Answer`; the real wire shape is `{key, questionVersion, prompt, score, openText|null}`. `src/lib/counselor/student-detail.ts` declares it and maps the response to a view model, keeping API order.
+  > - **403 handled in the page:** the page shows "This student hasn't shared their progress with you." itself (the backend 403s identically for unlinked, revoked, deactivated counselor and nonexistent student). `SessionEvents` still refetches `/api/me` on that 403 (a changed role still re-runs the guards) but skips the generic no-access panel for `/counselor/students/[id]`. _(Superseded: see "Code review fixes". The page now opts out with `useOwnForbiddenCopy()`, and the session module knows no routes.)_
+  > - **Affinity scores are not shown:** R9.5 asks for tag + category only.
+  > - **E2E seeding:** `e2e/support/seed-student.ts` builds a linked student with reflections, an abandoned career and intake through the real API (the demo students have no activity).
+- **Archived:** `DECISIONS.md` § Student counselor links (ticket 16) → HISTORY.md, text below
+  > - **Link errors are mapped by status, not backend text:** the backend says "Unknown join code." / "Already linked to this counselor." / "Too many failed link attempts. Try again later."; the UI shows the spec wording (R8.5) from `src/lib/counselor-links/model.ts`.
+  > - **Codes are normalized client-side** (whitespace stripped, upper-cased) since the backend is case-insensitive.
+  > - **List is one request with `size=100`** and the client-level pageable serializer (no pager in the card); link and revoke invalidate `queryKeys.counselorLinks`.
+  > - The 429 and Inactive-badge e2e cases mock the response so the real 10-failure limiter and demo data stay untouched.
+- **Archived:** `DECISIONS.md` § Experience viewer (ticket 10) → HISTORY.md, text below
+  > - **Mode-driven viewer:** `src/lib/experience/model.ts` holds the pure rules (`ViewerMode = "in-progress" | "review"`, `modeFor`, `startPage`, `viewerState`). `viewerState` already exposes `showEditReflection` and `freeNavigation` (review), so tickets 11 and 14 add their buttons in the marked "mode actions" block of `src/components/experience/viewer.tsx` without restructuring.
+  > - **Mode needs both queries:** the viewer waits for the experience and the reflections list (`queryKeys.reflections`, size=100) before rendering, so it never flashes the wrong mode. Review mode starts at page 1 and makes no `viewed` calls (the in-progress guard would 409 them).
+  > - **Pageable on the wire:** the generated schema types `pageable` as one object, but Spring wants flat `?page=0&size=100`, which the client-level `serializeQuery` (`src/lib/api/client.ts`) now handles. Other tickets reading that list should reuse this hook and key.
+  > - **Unavailable state** covers a 404/409 from the experience GET and from `viewed`.
+- **Archived:** `DECISIONS.md` § Student signup and terms (ticket 06) → HISTORY.md, text below
+  > - **Signup error mapping (R1.6):** the backend's under-13 400 has only `detail` (no `errors[]`) and a bad counselor code is a 404 with no field, so the form maps by status: 400+`errors[]` to fields, 400 mentioning "13" to birthdate (the `isUnder13` predicate), 404 to the code field, 409 to email. Under-13 is also checked client-side. Signup does not start a session, so the form signs in right after the 201.
+- **Archived:** `DECISIONS.md` § Session expiry and error routing (ticket 04) → HISTORY.md, text below
+  > - App-level 401/403 reactions live in `src/lib/session/events.tsx` (plugged into the API client hooks); the pure rule `identityChanged` is in `model.ts`.
+  > - Signing out sets a short-lived flag so the cache-clear refetch 401s are not reported as an expiry. Back after sign-out lands on `/signin?next=...&expired=1` (the guard's normal 401 path); the ticket 03 e2e was relaxed to accept the query.
+  > - Error copy never shows backend `detail` (problem bodies have none); 5xx/network show a retry panel with `X-Request-Id` when present.
+  > - Playwright `expect` timeout raised to 15s: first-hit dev compiles on this machine exceed 5s.
+- **Archived:** `DECISIONS.md` § Intake and intake prompt (ticket 15) → HISTORY.md, text below
+  > - **New vs edit** is decided by `GET /api/intake`: the 404 (it has no `detail`) maps to `null` in `useIntake`, so a missing intake is data, not an error. `null` means POST and then the feed; otherwise PUT and then Settings.
+  > - **PUT replaces every answer**, so `buildRequest` always sends the whole form (blank answers dropped); clearing a field in edit mode removes that answer.
+  > - **409 handling:** only the "Reflect on at least 3 careers..." detail swaps the form for "The intake opens after your 3rd reflection."; the other 409 ("already submitted") shows the written `statusCopy(409)` message ("That can't be done right now."), never the backend `detail`.
+  > - **Prompt modal** (`IntakePromptModal` on the feed) is driven by `intakePromptDue` from `/api/me`. Both "Not now" and "Fill it in" call `POST /api/intake/dismiss` first (R3.5: it must not return after either); Esc/overlay counts as "Not now".
+  > - **Interests card** is a child of `<SettingsPage>` in `src/app/student/settings/page.tsx`, after "My counselors".
+- **Archived:** `DECISIONS.md` § My Journey (ticket 13) → HISTORY.md, text below
+  > - The shared `useReflectedCareers` query now walks every page at `size=100` (stops at `page.totalPages`) and returns `{ content }`. My Journey, review mode and the reflect page all use it; there is no second reflections query.
+  > - Pure model in `src/lib/journey/model.ts`; `reflectionFor(careerId)` is for ticket 14. Averages are per answer `key` in first-seen order, shown to one decimal.
+  > - "Edit reflection" links to `/student/careers/[id]/reflect` (ticket 14 owns prefill and PUT there).
+  > - The >100 reflections pagination loop is not covered by e2e (would need 101 reflections).
+- **Archived:** `DECISIONS.md` § Admin audit log (ticket 21) → HISTORY.md, text below
+  > - `useAuditLog(page, studentId?)` (`src/lib/admin/audit.ts`) sends `page=N&size=20[&studentId=N]` via the client-level `serializeQuery` (the generated Pageable object param is ignored by Spring). Key: `queryKeys.adminAudit`.
+  > - Counselor names come from `useAdminCounselors(0, 100)` + `counselorNameMap`; ids missing from the first 100 counselors (or while the list is unavailable) render as `#id` (`counselorLabel`).
+  > - The student-ID filter is applied on submit (not per keystroke), validated client-side as a positive integer (leading `#` tolerated), and resets to page 1. Timestamps use the browser-local `toLocaleString()`.
+- **Archived:** `DECISIONS.md` § Ticket 14: edit reflection → HISTORY.md, text below
+  > - `/student/careers/[id]/reflect` decides create vs edit once on mount from `reflectionFor(careerId)`, so a first submit does not flip into edit mode while navigating away. Edit PUTs and returns to My Journey; the PUT 409 "changed concurrently" shows the R5.6 copy, refetches the reflections list and remounts the form (keyed by `updatedAt`) with the latest values.
+- **Archived:** `DECISIONS.md` § Code review fixes → HISTORY.md, text below
+  > - **Server field messages are shown, `detail` never is (R1.5):** the per-field `fieldErrors` messages from a 400 render verbatim under their inputs (profile, password, change-password, sign-up, admin counselor form). R1.5 explicitly asks for each `errors[]` field under its input, so this is accepted. The free-text `detail` is never rendered; everything else uses `statusCopy`.
+  > - **Viewing a page refreshes the feed and the experience:** `useMarkViewed` invalidates `queryKeys.feed` and `queryKeys.experience(careerId)`, so "Continue (page n of m)" and the resume page are never stale.
+  > - **One of each:** `useChangePassword` (session, refetches `/api/me`), `validatePasswordChange` and `mapPasswordChangeError` (`src/lib/validation/rules.ts`), `mapFieldErrors`, `EMAIL_TAKEN` and the 429 copy (`src/lib/api/error-copy.ts`), `fetchMe` (`src/lib/session/session.tsx`). Password length is counted in bytes (72) everywhere; the confirm-mismatch copy is "Passwords don't match."
+  > - **Pages with their own 403 copy** call `useOwnForbiddenCopy()` (`src/lib/session/access.ts`) while mounted; the global 403 handler skips the no-access panel then. The session module knows no routes.
+  > - **Backend-text matching** lives in named, unit-tested predicates in the models: `isNotYetAvailable` (intake), `isUnviewedLastPage` (reflection), `isConcurrentEdit` (reflection), `isUnder13` (signup).
+  > - **E2E helpers** (`signIn`, `xsrf`/`csrfHeaders`, `signUpStudent`, `freshStudent`) live in `e2e/support/helpers.ts`. Specs use Playwright's `baseURL` and relative `/api/...` through the Next rewrite, so they run on any `NEXT_PORT`/`BACKEND_PORT`; the seeding helpers read `baseURL` from the running project.
+- **Archived:** `DECISIONS.md` § Tooling skeleton (ticket 01) → HISTORY.md, text below
+  > - **Fonts come from the `geist` npm package** (`geist/font/sans`, `geist/font/mono`), bundled and served from the app's origin. No Google Fonts fetch (N2.6).
+  > - **`engines.node` is `>=24`, not strict:** `.nvmrc` pins 24 for CI and deploys, but local Node 25 still works.
+  > - **`typecheck` runs `next typegen` first,** because `LayoutProps`/route types are generated. `start` runs the standalone `server.js`.
+  > - **shadcn set up by hand** (`components.json`, `cn`, primitives copied in), not via its CLI. Regenerating a primitive with the CLI can undo local fixes (see the dialog focus fix under ticket 24).
+- **Archived:** `DECISIONS.md` § Forced password change (ticket 07) and sign-in landing → HISTORY.md, text below
+  > - **`mustChangePassword` takes priority over `?next=`:** `postSignInPath(me, next)` (`src/lib/session/model.ts`) sends a user on a temporary password to `/change-password` whatever `next` says. Otherwise a safe `next` is honoured, and then the role home. `landingFor(me)` is the same rule without `next`, used by `/`, signed-in `/signin` and signup's auto sign-in. Decided while merging tickets 04 and 07.
+  > - While the flag is set, the guard allows only `/change-password` (and sign-out).
+- **Archived:** `DECISIONS.md` § Abandon a career (ticket 11) → HISTORY.md, text below
+  > - `useAbandonCareer` invalidates `queryKeys.feed` and removes the experience cache entry, so the new card shows at once. A failed abandon closes the dialog and shows the `statusCopy` text as a toast.
+- **Archived:** `DECISIONS.md` § Submit a reflection (ticket 12) → HISTORY.md, text below
+  > - **Double submit is blocked on the client (R5.5):** a repeated `POST` doesn't return "already reflected". It returns the in-progress guard's 409 ("Finish your current career..."). So a ref lock plus the disabled button stop the second request.
+  > - **409s on submit:** the unviewed-last-page 409 (`isUnviewedLastPage`) sends the student back to the experience (R5.6). Any other 409 shows "not open for reflection" with a link to the feed.
+  > - The form is one pure model (`src/lib/reflection/form.ts`) plus `ReflectionForm`, shared by create (POST) and edit (PUT, ticket 14). The 1–10 scale is a radio-based `SegmentedControl`, so arrow keys work natively.
+- **Archived:** `DECISIONS.md` § Admin metrics (ticket 20) → HISTORY.md, text below
+  > - **Plain CSS bar list, no chart library:** keeps third-party code out (N2.6) and is readable by screen readers as a labelled list with counts.
+  > - **Date filter lives in the URL** via `router.replace` (no history entry per edit). Empty dates are left out, so clearing both returns to all-time. A ref tracks the latest range so quick successive edits don't overwrite each other.
+- **Archived:** `DECISIONS.md` § Full smoke suite (ticket 22) → HISTORY.md, text below
+  > - `smoke/full-flow.spec.ts` drives admin → create counselor → forced change → student signup with the join code → feed card, all through the UI.
+  > - **`Secure` cookie is asserted only when the base URL is https,** so the same spec can dry-run on plain HTTP.
+  > - **Not run against the rehearsal:** no docker/mkcert/Firefox on the dev machine. It passed a dry run against the dev stack (`SMOKE_BASE_URL=http://localhost:<port>`, demo admin standing in for the bootstrap admin) on Chromium and WebKit only.
+- **Archived:** `DECISIONS.md` § Per-role E2E (ticket 23) → HISTORY.md, text below
+  > - **Sign-in throttle and repeat runs:** the backend locks an IP out for 15 minutes after 5 failed sign-ins, and full suites trigger it. Restart the backend between full runs (or raise `identity.rate-limit.*` via dev run args). `pnpm e2e:reset` (`rm -rf ../iterative-reflection-backend/data`) wipes the dev DB. Unique `e2e+<timestamp>` emails keep runs from colliding.
+- **Archived:** `DECISIONS.md` § Accessibility, keyboard and responsive (ticket 24) → HISTORY.md, text below
+  > - **Sidebar collapses below 1280 px (N4.2):** `portal-shell.tsx` shows a top bar with a "Menu" button (`aria-expanded`) holding the nav and user menu, and it closes after a link is picked. 1280 was chosen because the fixed sidebar crowded the content at 1024 and 768.
+  > - **Dialogs restore focus to their opener:** dialogs are opened from plain buttons, not `DialogTrigger`, so Radix had nowhere to return focus. `src/components/ui/dialog.tsx` handles `onCloseAutoFocus` to restore it. Don't overwrite it by regenerating the shadcn primitive.
+  > - axe runs WCAG 2 A/AA and fails on serious/critical only. Keyboard and layout checks ran on Chromium only.
+- **Archived:** `DECISIONS.md` § Performance, third-party and error copy (ticket 25) → HISTORY.md, text below
+  > - **Lighthouse is measured on the production standalone build.** For signed-in pages, the session cookie is set in a Playwright Chromium and Lighthouse attaches to it (`--port`, `--disable-storage-reset`), because passing the cookie as a header didn't work.
+  > - The third-party check allows cross-origin requests only from inside embed iframes (the CSP `frame-src` hosts).
+  > - The error-copy sweep replaced three places that rendered raw `detail` (admin metrics, change-password, intake 409) with `statusCopy`. `e2e/error-copy.spec.ts` injects a poison `detail` on every page's requests to keep it that way.
+  > - The shared `RetryPanel` (`src/components/shared/retry-panel.tsx`) is the merged version of tickets 04 and 17. Its button reads "Try again", and the sign-in form shows the request ID only for 5xx and network errors.
+- **Placed:** `DECISIONS.md` § Visual identity: Grove (update 1) → REQUIREMENTS.md § Decisions (D29–D39)
+- **Placed:** `DECISIONS.md` § Theme presets (update 2) → REQUIREMENTS.md § Decisions (D40–D45); HISTORY.md (text below)
+  > ### N5.3 brand check
+  >
+  > **Draft, awaiting developer sign-off.** Drafted from general knowledge of well-known brand palettes (no live lookup), so treat the "nearest brands" column as a prompt for review rather than a legal opinion. Already avoided: plum + orange, plum + gold, charcoal + yellow, and forest green + lime.
+  >
+  > | Preset | `primary` + `highlight` | Nearest well-known pairings | Why it isn't a look-alike |
+  > |--------|-------------------------|-----------------------------|---------------------------|
+  > | grove | forest green `#315c3b` + soft gold `#e5c96b` | Green Bay Packers (dark green `#203731` + gold `#ffb612`); John Deere (green `#367c2b` + yellow `#ffde00`); Oregon Ducks (green + yellow); Wise (dark green + lime, dropped in update 1) | **Needs a look (developer's choice, 2026-11-20).** Green + gold is a well-known sports and agriculture pairing. Grove's gold is muted and used as a fill only, and the green is grayer than Deere's, so it reads as earthy rather than branded, but it is closer to the Packers than the old orange was |
+  > | harbor | navy `#12344d` + teal `#3aa99f` (sand `positive`) | Corporate navy + red (Capital One, Citi); navy + bright blue (many banks and SaaS); teal-forward brands such as Xero | The accent is a muted teal on a dark steel navy, with a warm sand `positive`; no red, no bright blue, and no brand uses this trio |
+  > | plum | plum `#63316b` + amber-gold `#e9b96e` (lavender `positive`) | Cadbury (purple + gold); Crown Royal (purple + gold); LSU and the Minnesota Vikings (purple + gold); Slack (aubergine `#4a154b`) | **Needs a look (developer's choice, 2026-11-20).** This is the plum + gold pairing listed above as already avoided. The plum is lighter and redder than Cadbury's purple, and the gold is a soft amber fill, not a metallic logo gold. Moving `primary` away from `#4a1f4f` also clears the Slack resemblance |
+  > | slate | charcoal-slate `#2b3038` + sky blue `#6f9fd8` (sage `positive`) | GitHub (dark gray with blue links); Linear and Vercel-style dark neutrals; Facebook and X (blue alone) | The slate is a neutral and the blue is a soft, light sky blue used as a fill only. Neutral-dark plus blue is a generic pairing, not a distinctive brand mark |
+  >
+  > Sign-off: _pending developer._
+- **Archived:** `REQUIREMENTS.md` § (intro) → HISTORY.md, text below
+  > _Last updated: 2026-11-20 (R13 built: admin-selectable theme presets, update 2)_
+  >
+  > > Codebase status: R1–R12 are built on `spec/frontend` (tickets 01–25) and update 1 (visual identity) is merged. The compose rehearsal (R12.3–R12.5) and CI (N6.3) are written but unverified; R13.10 verifies them in the update 2 PR (still pending the developer: CI run, compose rehearsal, smoke over HTTPS). R13.1–R13.9 are built. Decisions from the gap review are logged in `DECISIONS.md`. R1–R12 work with the backend's 31 original endpoints as they are. R13 depends on the backend addition B-R11 (settings + admin activity); the backend is otherwise still frozen. IDs like [B-R4.7] point to `../iterative-reflection-backend/REQUIREMENTS.md`.
+  > >
+  > > **Delivery order:** update 1 (look + quality of life) is folded into R3.6, R4.7, R6.6, N3.4 and N6.5. R13 is update 2 (theme presets, with B-R11), on its own branch and PR. Update 3 (engagement) gets its own grilling session; its draft lives in `.scratch/iterative-reflection-frontend/notes/`.
+- **Placed:** `REQUIREMENTS.md` § Summary → REQUIREMENTS.md § Summary
+- **Archived:** `REQUIREMENTS.md` § Page map → HISTORY.md, text below
+  > Every page sits under a role prefix with its own layout (sidebar + user menu) and role guard. `(public)` pages have no sidebar.
+  >
+  > ```
+  > /                              → redirect: signed out → /signin, otherwise → the role's home
+  > (public)
+  >   /signin                      Sign in / Sign up tabs (?mode=signup)              R1
+  >   /terms                       Static terms text (version shown)                  R1.7
+  >   /change-password             Forced first-sign-in password change (any role)    R2.4
+  >
+  > /student                       → /student/feed
+  >   /student/feed                Current career card, or the "seen it all" state    R3   ← home
+  >   /student/careers/[id]        Experience: one page at a time                      R4
+  >   /student/careers/[id]/reflect  Reflection form (new or edit)                     R5
+  >   /student/journey             My Journey = Saved Careers + Progress               R6
+  >   /student/intake              Intake form (new or edit)                           R7
+  >   /student/settings            Profile · Password · My counselors · Interests      R8
+  >   sidebar: Feed · My Journey · Settings
+  >
+  > /counselor                     → /counselor/students
+  >   /counselor/students          Join-code card + linked-students table              R9   ← home
+  >   /counselor/students/[id]     Read-only student detail                            R9
+  >   /counselor/settings          Profile · Password                                  R9.6
+  >   sidebar: Students · Settings
+  >
+  > /admin                         → /admin/metrics
+  >   /admin/metrics               Pilot metrics                                       R10  ← home
+  >   /admin/counselors            Counselor list, create, (de)activate                R10
+  >   /admin/audit                 Counselor views · Admin activity (tabs)             R10.6, R13.9
+  >   /admin/settings              Profile · Password · App theme                      R10.7, R13.5
+  >   sidebar: Metrics · Counselors · Audit log · Settings
+  > ```
+- **Placed:** `REQUIREMENTS.md` § In-Scope → REQUIREMENTS.md § In-Scope; HISTORY.md (text not carried into REQUIREMENTS, below)
+  > R13.1 old Status cell: `✅ existing`: values recorded in `DECISIONS.md`
+  > R13.6 old Status cell: `✅ existing`: Save uses `aria-disabled` instead of `disabled`, so focus stays on it (N3.5)
+  > R13.10 old Status cell: `🟡` written, never run; pending the developer (CI, compose rehearsal and HTTPS smoke could not be run in the build environment)
+- **Placed:** `REQUIREMENTS.md` § Stretch → REQUIREMENTS.md § Stretch
+- **Placed:** `REQUIREMENTS.md` § Out-of-Scope → REQUIREMENTS.md § Out-of-Scope
+- **Placed:** `REQUIREMENTS.md` § Non-functional → REQUIREMENTS.md § Non-functional; HISTORY.md (text not carried into REQUIREMENTS, below)
+  > ### Look: Grove (update 1)
+  >
+  > The default palette is **Grove**: a warm off-white `background` with white `surface` panels, forest green `primary` (buttons, active nav, wordmark, filled scale), a single orange `highlight` used only as a fill, and a pale blue-gray `positive` for YES and Active. Cards have no border or shadow. Each screen has at most one `primary`-filled button. The "Iterative Reflection" wordmark (semibold Geist, `primary`) sits at the top of each portal shell and above the sign-in form. Font stays Geist only. Update 2 (R13) adds three more presets that fill the same slots; Grove stays the default.
+- **Placed:** `REQUIREMENTS.md` § Open Questions → REQUIREMENTS.md § Open Questions
+- **Archived:** `SPEC-visual-identity.md` § (intro) → HISTORY.md, text below
+  > _Written 2026-11-20. This is the first of three planned updates: (1) visual identity and quality of life, (2) admin-selectable theme presets, (3) engagement features. Updates 2 and 3 get their own specs. `REQUIREMENTS.md` describes the app as it currently is; update it once this spec ships, not before._
+- **Archived:** `SPEC-visual-identity.md` § Problem Statement → HISTORY.md, text below
+  > The app works, but it has no visual identity. Every screen is stock shadcn grayscale, so it reads as a generic admin template rather than a place a high-school student wants to explore careers. The few colors that do appear are Tailwind defaults chosen ad hoc: green, amber and red verdict badges, and emerald and red admin badges. A NO verdict shows in red, which makes an honest answer look like a mistake.
+  >
+  > Students also get little sense of progress. The experience viewer shows only "Page n of m" as text. Nothing tells a student how close they are to unlocking the interests form (after the 3rd reflection) or how many careers they've explored. The 1–10 reflection scale is a row of identical buttons, so it gives no visual sense of "how much". My Journey shows verdict counts as numbers only.
+- **Archived:** `SPEC-visual-identity.md` § Solution → HISTORY.md, text below
+  > Give the app a calm, minimal identity built on a small set of named color slots. The default palette is called **Grove**. Its personality is **curious, supportive, grounded**: deep forest green as the primary color, warm orange as the one highlight, and a warm off-white page with white panels. Color is an accent, never the main event, and no palette may resemble a specific company's brand.
+  >
+  > On top of that, add four small quality-of-life improvements that use data the app already has:
+  >
+  > 1. A progress bar in the career experience.
+  > 2. "n of 3 reflections" progress toward unlocking the interests form, shown on the feed.
+  > 3. A filled-range look for the 1–10 reflection scale.
+  > 4. A proportional YES / MAYBE / NO bar on My Journey.
+  >
+  > The feed also shows "n careers explored".
+  >
+  > The only changes are visual and client-side. No backend changes, no new endpoints, no new fonts.
+- **Archived:** `SPEC-visual-identity.md` § User Stories → HISTORY.md, text below
+  > ### Identity and look
+  >
+  > 1. As a student, I want the app to have a warm, consistent look, so that it feels made for me and not like a school admin tool.
+  > 2. As a student, I want color used sparingly, so that the screen feels calm and I can focus on the career content.
+  > 3. As a student, I want the one important action on a screen to stand out, so that I always know what to do next.
+  > 4. As a student, I want pages separated by soft background tones instead of boxes and borders, so that the interface feels light.
+  > 5. As any user, I want to see the app's name at the top of the navigation and on the sign-in page, so that I know where I am.
+  > 6. As any user, I want the active navigation item clearly marked in the app's primary color, so that I know which section I'm in.
+  > 7. As any user, I want buttons, tabs, tables, inputs, dialogs and menus to share one look, so that the app feels like one product.
+  > 8. As a counselor, I want my portal to use the same identity but with fewer accents, so that the student tables stay easy to scan.
+  > 9. As an admin, I want the metrics chart and badges to use the app's palette, so that the admin portal looks like part of the same product.
+  > 10. As a student on a 1024 px or 768 px screen, I want the restyled sidebar to still collapse into the top bar, so that nothing breaks on smaller laptops.
+  >
+  > ### Verdicts
+  >
+  > 11. As a student, I want my NO verdicts shown in a neutral color, not red, so that saying "no" to a career doesn't feel like failing.
+  > 12. As a student, I want YES and MAYBE in distinct, friendly colors, so that I can tell my saved careers apart at a glance.
+  > 13. As a student with color-vision differences, I want every verdict to show its word too, so that I never have to rely on color.
+  > 14. As a counselor, I want verdicts in the student detail to use the same colors and labels as the student sees, so that we're talking about the same thing.
+  > 15. As an admin, I want the YES / MAYBE / NO distribution chart to use the same verdict colors, so that it reads consistently with the student portal.
+  >
+  > ### Status badges
+  >
+  > 16. As an admin, I want Active/Inactive counselor badges and Allowed/Denied audit badges in the app palette, so that they fit the identity. Denied stays clearly marked as a problem.
+  >
+  > ### Progress
+  >
+  > 17. As a student reading a career, I want a progress bar showing how far through the pages I am, so that I know how much is left before I can reflect.
+  > 18. As a student reading a career, I want the "Page n of m" text kept next to the bar, so that the exact position is still clear.
+  > 19. As a student in review mode, I want the progress bar to show the page I'm on, so that free navigation still tells me where I am.
+  > 20. As a new student, I want to see "n of 3 reflections until your interests form unlocks" on the feed, so that I know reflecting leads to something.
+  > 21. As a student who has reflected 3 or more times, I want that progress line to disappear, so that the feed doesn't show finished goals.
+  > 22. As a student, I want the feed to show how many careers I've explored, so that I feel my exploration adding up.
+  > 23. As a student with no reflections yet, I want the explored count to read sensibly ("0 careers explored" or hidden), so that the feed doesn't feel discouraging. See Implementation Decisions.
+  >
+  > ### Reflection scale
+  >
+  > 24. As a student answering a 1–10 question, I want choosing a number to fill every segment up to it, so that I can see how strongly I'm answering.
+  > 25. As a keyboard user, I want arrow keys to move along the scale and the fill to follow, so that the scale works without a mouse.
+  > 26. As a student editing a reflection, I want my saved answers to show as filled scales when the form loads, so that I can see what I said before.
+  > 27. As a student, I want the YES / MAYBE / NO verdict choice to keep its single-selection look with verdict colors, so that it's clearly a different kind of answer from the scales.
+  >
+  > ### My Journey
+  >
+  > 28. As a student, I want a bar split into YES / MAYBE / NO by proportion, with each count written on it or beside it, so that I can see at a glance where I'm leaning.
+  > 29. As a student with only one kind of verdict, I want the bar to show a single segment cleanly, so that it doesn't look broken.
+  > 30. As a student with no reflections, I want no bar, just the existing empty state, so that I'm not shown an empty chart.
+  >
+  > ### Accessibility and quality
+  >
+  > 31. As a low-vision user, I want all text in the new palette to meet WCAG AA contrast, so that I can read everything.
+  > 32. As a screen-reader user, I want progress bars announced with their values ("Page 2 of 3", "1 of 3 reflections"), so that the progress isn't visual-only.
+  > 33. As a developer, I want components to use only named color slots, so that update 2 can swap the whole palette without touching components.
+  > 34. As a developer, I want a test that fails when someone adds a raw color value to a component, so that the slot rule doesn't decay.
+- **Archived:** `SPEC-visual-identity.md` § Implementation Decisions → HISTORY.md, text below
+  > ### Color slots (the contract for updates 1 and 2)
+  >
+  > - **Named slots.** The theme layer defines these slots, mapped onto the existing shadcn CSS variables so the shadcn primitives keep working: `background`, `surface`, `foreground`, `muted`, `muted-foreground`, `border`, `primary`, `primary-foreground`, `highlight`, `highlight-text`, `positive`, `positive-foreground`, `destructive`, `destructive-foreground`, `ring`.
+  > - **Grove palette values** (the default; the other presets come in update 2):
+  >
+  >   | Slot | Value | Use |
+  >   |---|---|---|
+  >   | `background` | `#edefeb` | page background |
+  >   | `surface` | `#ffffff` | panels, cards, inputs, dialogs |
+  >   | `foreground` | `#121511` | body text |
+  >   | `primary` | `#163300` | primary buttons, active nav, wordmark, selected scale segments |
+  >   | `primary-foreground` | `#ffffff` | text on primary |
+  >   | `highlight` | `#f08952` | fills only: progress bars, current step. Never used as text |
+  >   | `highlight-text` | `#a25a0e` | orange-family text and links |
+  >   | `positive` | `#D6E4E8` | YES chips, Active badges |
+  >   | `positive-foreground` | `#163300` | text on positive |
+  >   | `muted` / `muted-foreground` | neutral grays derived from the off-white family | NO verdict, secondary text |
+  >   | `destructive` | red (`#e7000b`) | destructive actions and Denied badges only |
+  >   | `destructive-foreground` | `#ffffff` | text on destructive |
+  >
+  > - **Usage rules:**
+  >   - Every screen is `background` with `surface` panels on top.
+  >   - Cards drop their default border and shadow.
+  >   - Each screen has at most one `primary`-filled button. Secondary actions use outline or ghost variants.
+  >   - `highlight` appears only as a fill and is always paired with text, because `#f08952` on white is about 2.5:1 and below the 3:1 WCAG 1.4.11 bar for graphics that carry meaning on their own.
+  > - **Verdict colors:** YES → `positive`, MAYBE → `highlight` tint with `highlight-text` text, NO → `muted`. Red is reserved for destructive actions. A single shared verdict-style mapping is used by My Journey, the counselor student detail and the admin metrics chart, which today each hard-code their own Tailwind colors.
+  > - **Status badges:**
+  >   - Counselor Active uses `positive`. Inactive uses `muted`.
+  >   - Audit Allowed uses `positive`. Denied uses `destructive`.
+  > - **Dark mode:** none in this update. Dark mode stays a stretch item. Its future shape is a dark variant of the slots, with no component changes.
+  >
+  > ### Typography and wordmark
+  >
+  > - **Font:** Geist only, self-hosted as today. Headings get their hierarchy from weight and size, with no new font.
+  > - **Wordmark:** the text "Iterative Reflection" in semibold Geist in `primary`, at the top of the sidebar/top bar and above the sign-in form. No logo image.
+  >
+  > ### Restyled primitives and shell
+  >
+  > - **Primitives:** the shared UI primitives (button, card, tabs, table, input, label, dialog, dropdown menu, skeleton, toast) are restyled against the slots. Their props and variants stay the same, so call sites don't change.
+  > - **Portal shell:** the sidebar, the top bar below 1280 px and the user menu use `surface` with the active item in `primary`. The collapse behavior and the "Menu" button stay as they are.
+  > - **Raw colors:** every hard-coded Tailwind palette color in pages and components is replaced by slot-based classes or the shared verdict mapping.
+  >
+  > ### Quality-of-life features
+  >
+  > - **Experience progress bar:** the viewer's page indicator becomes a bar filled to page / lastPage in `highlight`, with the existing "Page n of m" text kept next to it. It works the same in in-progress and review mode. The page-jump buttons in review mode stay as they are. The fraction comes from the existing pure experience view-state model, extended with a progress value.
+  > - **Intake unlock progress (feed):**
+  >   - **Where:** on the feed page, under the card.
+  >   - **Content:** "n of 3 reflections until your interests form unlocks" plus a bar.
+  >   - **Data:** n comes from the existing student reflections query (the one My Journey and review mode already share). The threshold of 3 is a frontend constant that mirrors the backend rule.
+  >   - **When it hides:** at n ≥ 3. It also never shows while the reflections query is loading or has failed, so it never flashes wrong numbers.
+  > - **Explored count (feed):** "n careers explored", where n is the number of reflections. Abandoned careers don't count, because students can't see their abandons. The line is hidden while n is 0 (the intake progress line already covers a new student) and while loading. There's no "of N" total: no endpoint exposes the career count, and adding one is deferred to update 3.
+  > - **Filled 1–10 scale:**
+  >   - **What changes:** the shared segmented control gets a "range" display mode. Selecting n styles segments 1..n as filled (`primary`) and the rest as empty.
+  >   - **What stays:** it's still built on native radio inputs, so Tab, arrow keys, Space and the form state work as they do today.
+  >   - **Verdict control:** keeps the single-selection mode with verdict colors.
+  > - **Journey verdict bar:**
+  >   - **Layout:** the stat strip gains one horizontal bar split into YES / MAYBE / NO, with widths proportional to the counts and in the verdict colors. Each count shows as text.
+  >   - **Edge cases:** zero-count segments aren't rendered, and the whole bar is hidden with 0 reflections.
+  >   - **Data:** proportions come from the existing pure journey model, extended with a distribution function.
+  > - **Accessibility of bars:** progress bars use the `progressbar` role with current/max values and a text label. The verdict bar is labelled with its counts. Decorative fills are hidden from assistive tech where text already says the same thing.
+  >
+  > ### Not changing
+  >
+  > - No backend changes and no new API calls. All counts come from queries the app already makes.
+  > - No routes, copy or behavior changes beyond what's listed here. Existing tests that rely on visible text keep passing because the texts stay the same.
+- **Archived:** `SPEC-visual-identity.md` § Testing Decisions → HISTORY.md, text below
+  > - **What makes a good test:** it checks what a user can see or do (text, roles, values, keyboard behavior), not class names or component internals. The token check below is the one exception: it's a deliberate guard on the color-slot rule.
+  > - **Seam 1, Playwright e2e (main seam):** extend the existing specs against the dev backend instead of adding new files where possible.
+  >   - **Feed card spec:** a fresh student sees "0 of 3 reflections…" and no explored count. After reflecting, they see "1 of 3" and "1 career explored". After the 3rd reflection the intake progress line is gone.
+  >   - **Experience viewer spec:** the progress bar reports the current page and the total, on both Next and Previous, and in review mode.
+  >   - **Submit/edit reflection specs:** choosing a scale value marks it as selected, arrow keys move the selection, and an edited reflection loads with its saved values selected.
+  >   - **My Journey spec:** the verdict bar's labelled counts match the stat strip, and with 0 reflections there's no bar.
+  >   - **Sign-in/shell spec:** the wordmark is visible on sign-in and in each portal shell.
+  >   - **Existing axe scan:** it already runs on every page, so it now enforces color contrast for the Grove palette with no new test.
+  > - **Seam 2, Vitest on pure models:** extend the existing model tests:
+  >   - the experience view-state progress value
+  >   - the journey distribution (proportions, zero-count segments, empty state)
+  >   - a small feed-progress helper (intake progress and explored count, including hidden states)
+  > - **Seam 3, one new token check (Vitest):** this is the only new seam. It reads the slot values from the global stylesheet and:
+  >   - asserts the WCAG AA text contrast pairs for Grove: `foreground` on `background` and on `surface`, `primary-foreground` on `primary`, `highlight-text` on `background` and on `surface`, and `positive-foreground` on `positive`, all ≥ 4.5:1. `highlight-text` on `background` is about 4.53:1, so this is the pair most likely to break if the background is darkened.
+  >   - fails if any component or page source contains a raw color value: a hex value, an `rgb(` or `oklch(` value, or a Tailwind palette color class such as `bg-green-100` or `text-red-900`.
+  >   - is the check that update 2 extends to every preset.
+  > - **Prior art:**
+  >   - the existing `model.test.ts` files beside the experience, feed and journey models
+  >   - the axe-based a11y e2e spec
+  >   - the feed card, experience viewer, submit/edit reflection and My Journey e2e specs
+  > - **CI:** the token check and the model tests run in the existing frontend CI job (lint, typecheck, test). E2E runs locally against the dev backend, as today.
+- **Archived:** `SPEC-visual-identity.md` § Out of Scope → HISTORY.md, text below
+  > - **Admin-selectable theme presets** (Harbor, Plum, Slate), the admin theme picker, and the backend settings module: update 2.
+  > - **Engagement features:** the feed card flip/hook, the gut check, flip-card blocks, page thumbs, milestones, the post-reflection reveal, and the "of N careers" total. All of these are update 3.
+  > - **Dark mode:** stays a stretch item.
+  > - **Layout restructuring of pages:** the experience viewer, reflection form and tables keep their structure. Only their styling and the listed additions change.
+  > - **New fonts, logo artwork or illustrations.**
+  > - **Flashcards, graded knowledge checks, streaks, points, leaderboards and star ratings.** These were rejected as conflicting with the "supportive" identity.
+  > - **Any backend change.**
+- **Archived:** `SPEC-visual-identity.md` § Further Notes → HISTORY.md, text below
+  > - **Why this palette:** forest green says growth and grounding, warm orange says curiosity and warmth, and the off-white keeps it calm. Lime-on-forest-green was dropped as a pairing because it's a well-known fintech brand's signature. Leading with orange keeps Grove distinct. Update 2 will record a brand look-alike check for every preset.
+  > - **Update 2 depends on the slot list above.** Keep the slot names stable. Adding a slot later means every preset must define it.
+  > - **Draft requirements for updates 2 and 3:** the requirements written for all three updates earlier in this session are saved (git-ignored) at `.scratch/iterative-reflection-frontend/notes/requirements-updates-1-3.diff`, for reference in those sessions.
+  > - **After this ships:** update `REQUIREMENTS.md` (new rows for the progress features and verdict colors, and N2.6 still holds) and record the palette and slot decisions in `DECISIONS.md`.
+- **Archived:** `SPEC.md` § (intro) → HISTORY.md, text below
+  > _Written 2026-11-18. Source of truth for requirement IDs: `REQUIREMENTS.md`. IDs in brackets (e.g. [R4.5]) point there; [B-…] IDs point to `../iterative-reflection-backend/REQUIREMENTS.md`._
+- **Archived:** `SPEC.md` § Problem Statement → HISTORY.md, text below
+  > The career-discovery API in `../iterative-reflection-backend` is finished and frozen, but nobody can use it. A high-school student has no screen to sign up on, get a career card, work through its pages, reflect on it and see where they're leaning. A counselor can't see the students who linked to them, and the admin can't create counselors or read the pilot metrics. On top of that there's no way to run the whole product the way it would run in production (HTTPS, a real database, one origin), so nobody knows whether it would actually work once deployed.
+- **Archived:** `SPEC.md` § Solution → HISTORY.md, text below
+  > A Next.js web app with three portals (student, counselor, admin) that drives the existing 31 endpoints as they are, filling any API gaps on the client:
+  >
+  > 1. A student signs up (13+), is signed in automatically, and gets one career card at a time. They step through the career's pages, reflect on it with 1–10 scales and a YES / MAYBE / NO verdict, or abandon it. After 3 reflections they're asked to fill in the intake. My Journey shows their saved (YES + MAYBE) careers and progress stats.
+  > 2. A counselor shares a join code, sees a table of linked students, and opens a read-only detail page for each one.
+  > 3. The admin reads the pilot metrics, creates and (de)activates counselors, and reads the audit log.
+  > 4. Locally it runs with `pnpm dev` next to `./mvnw spring-boot:run`. For production it builds into a Node `standalone` server, and a root `deploy/` docker-compose rehearses the prod setup on `https://localhost`: nginx, Next, the Spring backend with the prod profile, and Postgres.
+- **Archived:** `SPEC.md` § User Stories → HISTORY.md, text below
+  > ### Visitor and account
+  >
+  > 1. As a new student, I want to sign up with email, password, display name and birthdate, so that I can start exploring careers.
+  > 2. As a new student, I want to be signed in automatically after signing up, so that I land straight on my first career.
+  > 3. As a new student, I want a "12+ characters" hint and an early block on short passwords, so that I don't submit a form that's bound to fail.
+  > 4. As a student under 13, I want a clear message saying I must be 13 or older, so that I understand why I can't sign up.
+  > 5. As a student whose email is already registered, I want to be told that, so that I sign in instead.
+  > 6. As a student with a counselor code, I want to enter it at signup, so that my counselor is linked from the start.
+  > 7. As a student who mistyped the counselor code, I want the error on the code field and my other answers kept, so that I fix only the code.
+  > 8. As a student, I want to read the terms before accepting them, and the submit button to stay disabled until I do, so that my consent is meaningful.
+  > 9. As any user, I want to sign in with email and password, so that I reach my own portal.
+  > 10. As any user, I want a wrong email or password to give one generic message, so that nobody learns which emails are registered.
+  > 11. As any user who has been throttled, I want to be told to wait 15 minutes, so that I stop retrying in vain.
+  > 12. As a signed-in user, I want `/` and `/signin` to take me to my home, so that I never see a sign-in form I don't need.
+  > 13. As a user whose session expired, I want to be sent to sign-in with a notice and returned to the page I was on, so that I don't lose my place.
+  > 14. As a user, I want a malicious `next` link to be ignored, so that sign-in can't redirect me to another site.
+  > 15. As a counselor or admin on a temporary password, I want to be forced to change it before anything else, so that the temporary password stops working.
+  > 16. As any user, I want to sign out from the user menu, so that a shared Chromebook is safe, and Back doesn't show my data.
+  > 17. As any user, I want an unknown URL to show a 404 with a link home, so that I'm never stuck.
+  > 18. As any user who opens another role's pages, I want to be redirected to my own home without seeing a flash of their content, so that the portals feel separate.
+  > 19. As any user who hits an unexpected "access denied", I want the app to recheck my account and either redirect me or explain, so that I'm not shown a broken page.
+  > 20. As a user with a placeholder terms page, I want it clearly marked as a draft, so that nobody mistakes it for legal text.
+  >
+  > ### Student: feed and experience
+  >
+  > 21. As a student, I want my feed to show exactly one career card with title, summary, tags and estimated minutes, so that I focus on one career.
+  > 22. As a student, I want the button to say "Continue (page n of m)" when I've started, so that I know how far I got.
+  > 23. As a student, I want the same card after a refresh or a new sign-in, so that I don't lose my place.
+  > 24. As a student who has seen every career, I want a friendly "You've explored every career" message linking to My Journey, so that the end doesn't look like an error.
+  > 25. As a student who has 3 reflections, I want a one-time prompt to fill in the intake, with "Not now" respected, so that I can personalize my feed when I choose.
+  > 26. As a student, I want to read a career one page at a time with Previous / Next and a page indicator, so that the experience is paced.
+  > 27. As a student, I want text, video, audio, images and links to all render properly, so that the experience feels rich.
+  > 28. As a student, I want my page progress saved as I go, so that I resume where I left off.
+  > 29. As a student, I want the reflect button only on the last page, so that I reflect after seeing everything.
+  > 30. As a student, I want to say "This isn't for me" after a confirm, so that I can skip a career I already dislike and get a new card.
+  > 31. As a student, I want to reopen a career I've reflected on in review mode with free navigation, so that I can revisit it without being pushed to abandon it.
+  > 32. As a student, I want review mode to work from a bookmarked URL too, so that links don't break.
+  > 33. As a student who opens a career that isn't available, I want a clear message and a link to the feed, so that I'm not stuck.
+  >
+  > ### Student: reflection
+  >
+  > 34. As a student, I want one scrolling form with a 1–10 scale per question and optional open answers with a character counter, so that reflecting is quick.
+  > 35. As a student, I want to give a YES / MAYBE / NO verdict on "Would I genuinely enjoy this?", so that the app knows where I'm leaning.
+  > 36. As a student, I want submit disabled until every scale and the verdict are set, so that I can't send an incomplete reflection.
+  > 37. As a student, I want server errors shown next to the matching question, so that I know what to fix.
+  > 38. As a student, I want a double-click to send only one reflection, so that I don't create duplicates.
+  > 39. As a student, I want to edit an earlier reflection with my previous answers prefilled, so that I can change my mind.
+  > 40. As a student who reflects before viewing the last page, I want to be sent back to the experience, so that I finish it.
+  > 41. As a student whose edit collided with another save, I want to be told and given fresh data, so that I don't overwrite something blindly.
+  >
+  > ### Student: My Journey, intake and settings
+  >
+  > 42. As a student, I want My Journey to list my YES and MAYBE careers by default, newest first, so that I see my saved careers.
+  > 43. As a student, I want filter tabs for YES, MAYBE, NO and All, so that I can look at any group.
+  > 44. As a student, I want a stats strip with counts per verdict and my average per dimension, so that I see my patterns.
+  > 45. As a student with no reflections, I want an empty state pointing to the feed, so that I know how to start.
+  > 46. As a student, I want the intake to show tag questions as grouped chips and text questions as textareas, so that it's quick to fill in.
+  > 47. As a student, I want to edit my intake later, prefilled, so that my interests stay current.
+  > 48. As a student with fewer than 3 reflections, I want to be told the intake opens after the 3rd, so that I'm not confused by a refusal.
+  > 49. As a student, I want to change my display name and see it update right away, so that I control how counselors see me.
+  > 50. As a student, I want to change my password and stay signed in, so that security doesn't cost me my session.
+  > 51. As a student, I want to see my linked counselors, including inactive ones, so that I know who can see my data.
+  > 52. As a student, I want to link a counselor by code with clear copy for each failure, so that linking later is easy.
+  > 53. As a student, I want to revoke a counselor link after a confirm naming them, so that I control who sees my reflections.
+  > 54. As a student, I want Settings to show whether my intake is filled in, so that I know whether my feed is personalized.
+  >
+  > ### Counselor
+  >
+  > 55. As a counselor, I want to see and copy my join code, so that I can give it to students.
+  > 56. As a counselor, I want to rotate my join code after a confirm, so that a leaked code stops working while students stay linked.
+  > 57. As a counselor, I want a paginated table of linked students with their counts, intake status and last-active time, so that I see who's engaged.
+  > 58. As a counselor with no students, I want an empty state telling me to share my code, so that I know the next step.
+  > 59. As a counselor, I want a read-only detail page per student (top interests, reflections, abandoned careers, intake answers), so that I can prepare for our conversation.
+  > 60. As a counselor whose student revoked access, I want a clear "hasn't shared their progress with you" message, so that I understand why.
+  > 61. As a counselor, I want to change my name and password, so that my account is mine.
+  >
+  > ### Admin
+  >
+  > 62. As the admin, I want tiles for total students, % with ≥3 reflections and % intake completed, plus a verdict chart, so that I can judge the pilot.
+  > 63. As the admin, I want a signup date filter kept in the URL, so that I can compare cohorts and share the view.
+  > 64. As the admin, I want a paginated counselor list with status and linked-student counts, so that I can manage counselors.
+  > 65. As the admin, I want to create a counselor with a temporary password and be reminded to share it, so that onboarding is simple.
+  > 66. As the admin, I want to deactivate or reactivate a counselor after a confirm that warns of immediate sign-out, so that I can cut access safely.
+  > 67. As the admin, I want an audit log with counselor names, student IDs, allowed/denied badges, local times and a student filter, so that I can check who viewed what.
+  > 68. As the admin, I want to change my name and password, so that my account is mine.
+  >
+  > ### Everyone: quality
+  >
+  > 69. As any user, I want skeletons while pages load and a retry panel with a request ID on unexpected errors, so that failures are recoverable and reportable.
+  > 70. As any user, I want every action to update the screen without a manual reload, so that the app feels live.
+  > 71. As a keyboard or screen-reader user, I want every flow, including the 1–10 scale and dialogs, to work and announce errors, so that the app is accessible.
+  > 72. As a user on a 1024 px or 768 px screen, I want no horizontal scroll and every action reachable, so that smaller laptops work.
+  > 73. As a student, I want no third-party trackers, scripts or fonts, so that my data stays with the school's service.
+  >
+  > ### Developer and operator
+  >
+  > 74. As the developer, I want `pnpm dev` to work against `./mvnw spring-boot:run` with no extra setup, so that local work is quick.
+  > 75. As the developer, I want API types generated from the dev backend's OpenAPI and committed, so that a contract drift breaks `pnpm typecheck`.
+  > 76. As the developer, I want E2E runs that don't collide with old data and a reset script, so that tests are repeatable.
+  > 77. As the developer, I want lint, typecheck and unit tests in CI on every push, so that regressions are caught early.
+  > 78. As the operator, I want a `standalone` build that needs no runtime env vars, so that one image runs anywhere.
+  > 79. As the operator, I want a docker-compose rehearsal with nginx, HTTPS, the prod backend profile and Postgres, so that I know the prod setup works before the EC2 phase.
+  > 80. As the operator, I want a smoke test against the rehearsal on all three browser engines, so that cookies, CSRF, routing and HTTPS are proven together.
+  > 81. As the operator, I want the backend image built without changing `../iterative-reflection-backend`, so that the frozen backend stays frozen.
+- **Archived:** `SPEC.md` § Implementation Decisions → HISTORY.md, text below
+  > ### Modules
+  >
+  > - **API client (deep module).** The only way the app talks to the backend. Callers ask for typed operations (based on the generated OpenAPI schema) and get back data or a single `ApiError` shape: `{status, detail, fieldErrors, requestId}`. Inside it hides: `credentials: 'include'`; copying `XSRF-TOKEN` into `X-XSRF-TOKEN` on POST/PUT/PATCH/DELETE; making sure the CSRF cookie exists before the first mutation (via `GET /api/me`); retrying once after a CSRF 403; parsing problem+json, including `errors[]` into per-field errors; reading `X-Request-Id`. It has two hooks the app layer plugs into: `onUnauthorized` (401 outside sign-in → session-expired redirect, R2.3) and `onForbidden` (unexpected 403 → refetch me and re-guard, R2.7).
+  > - **Session module.** Owns the `/api/me` query and everything derived from it: role → home path, the role guard used by each portal layout (skeleton until the role is confirmed), the forced-password-change redirect, sign-out (clears the query cache), and a pure **safe-return-path** function: `(next, role) → path`. It only accepts same-site paths under the user's own role prefix, and otherwise returns the role home (R2.3, N2.5).
+  > - **Query layer.** One set of query keys and hooks per resource (me, feed, experience, reflections, reflection questions, intake, counselor links, counselor dashboard, admin lists). Each mutation declares which keys it invalidates (R11.5). The reflections query (all pages at `size=100`) is shared by My Journey, review-mode detection (R4.5) and edit prefill (R5.4).
+  > - **Journey model (pure).** `ReflectionView[] → {counts per verdict, average per dimension, filtered and sorted lists per tab}` (R6.2, R6.3). Also exposes `reflectionFor(careerId)` for review mode and prefill.
+  > - **Reflection form model (pure).** Takes the active questions and a draft, and returns `canSubmit`, the client-side field errors, and the `SubmitRequest` payload (`answers` keyed by question key, plus `verdict`). Merges server `fieldErrors` back onto questions (R5.1, R5.2).
+  > - **Experience viewer.** Renders the blocks (TEXT, VIDEO_EMBED, AUDIO_EMBED, IMAGE_URL, EXTERNAL_LINK) with sandboxed iframes and safe links. Handles paging, the "viewed" calls, resuming at `lastViewedPage`, and its mode: in-progress (abandon allowed, reflect on the last page) or review (free navigation, edit reflection).
+  > - **Status-copy mapping.** Each page declares its copy per backend status (400/401/403/404/409/429/5xx), so raw backend text never shows (N5.2).
+  > - **Shared UI.** shadcn/ui primitives, the portal shell (sidebar, user menu, collapsing at ≤1024 px), a paginated table bound to the backend's `{content, page: {size, number, totalElements, totalPages}}` shape, confirm dialog, skeletons, the retry panel and the 1–10 segmented control.
+  > - **Deploy (root `deploy/`).** A compose file with four services: nginx, the Next `standalone` image, the backend (built with `spring-boot:build-image`, prod profile) and Postgres. Also an nginx config, `.env.example` (DB credentials, `ADMIN_EMAIL`, `ADMIN_PASSWORD`) and a README with the mkcert step.
+  >
+  > ### Architecture and contracts
+  >
+  > - Next.js 16 App Router, React 19 with the React Compiler, TypeScript, Tailwind + shadcn/ui, TanStack Query. Pages are client-rendered and have no server-side data fetching; the Node server only serves the app shell and sets headers.
+  > - `output: 'standalone'`, Node 24 LTS, pnpm through corepack.
+  > - **Same origin everywhere.** In dev, the Next rewrite sends `/api/*` to `BACKEND_URL` (default `http://localhost:8080`). In compose/prod, nginx sends `/api/*` to Spring (setting `X-Forwarded-For` and `X-Forwarded-Proto`) and `/*` to Next, on `https://localhost` with a mkcert certificate. The backend's CORS setting is never relied on.
+  > - **Config.** `NEXT_PUBLIC_TERMS_VERSION` is fixed at build time (default `2026-11-18`). `BACKEND_URL` is only for the dev rewrite. The production server has no runtime env vars.
+  > - **CSP** in `headers()`: `frame-src` limited to the backend's 8 `career.embed-hosts`, plus `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` and `frame-ancestors 'none'`. No `script-src` nonces.
+  > - **Auth.** The session lives only in the backend's HttpOnly cookie, which is `Secure` in prod. Nothing auth-related goes in web storage. Signup doesn't start a session, so the client signs in with the same credentials straight after a 201.
+  > - **API gaps filled on the client.** The feed card lacks `lastViewedPage`, so the feed also fetches the experience (R3.2). The experience lacks a "reflected" flag, so review mode checks the reflections list (R4.5). There's no single-reflection GET, so the edit form prefills from the same list (R5.4). The concurrent-edit 409 is an optimistic-lock collision, and its copy says so (R5.6). Counselor names in the audit log come from the admin counselor list (R10.6).
+  > - **Generated types.** `pnpm gen:api` reads the dev backend's `/v3/api-docs`, and its output is committed.
+- **Archived:** `SPEC.md` § Testing Decisions → HISTORY.md, text below
+  > **A good test** drives the public interface and checks what a user or caller observes: what's on screen, which request went out, and what error shape came back. It never checks internal state, hook calls or component structure. Tests target the highest seam that can observe the behavior.
+  >
+  > **Seams (three, highest first):**
+  >
+  > 1. **Browser against a real backend (Playwright).** This is the main seam. It's used for:
+  >    - the per-role happy paths against the dev backend (N6.2), each also run keyboard-only (N3.2), with an axe scan of every page (N3.1);
+  >    - one flow from a clean browser with no cookies (CSRF bootstrap);
+  >    - the `e2e:smoke` suite against the compose rehearsal on Chromium, Firefox and WebKit (R12.5).
+  >
+  >    Dev runs use unique `e2e+<timestamp>@…` emails, and `pnpm e2e:reset` deletes `../iterative-reflection-backend/data`.
+  > 2. **API client's public interface (Vitest, `fetch` stubbed).** Covers CSRF header on mutations, CSRF priming and a single retry, problem+json → `ApiError` including `fieldErrors` and `requestId`, and the 401/403 hooks firing.
+  > 3. **Pure models (Vitest).** Covers journey stats and filters, the reflection form model (submit gating, payload shape, server-error merge) and the safe-return-path function (open-redirect cases).
+  >
+  > Components are not tested on their own: anything visual is covered by seam 1.
+  >
+  > **Prior art:** the frontend has no tests yet. The backend's HTTP-level black-box tests (the shared `HttpIntegrationTest` base and per-feature `*HttpTest` classes) set the style: drive the public API, assert observable results.
+- **Archived:** `SPEC.md` § Out of Scope → HISTORY.md, text below
+  > - Any change to `../iterative-reflection-backend` (code, config or Dockerfile). Gaps are filled on the client or cut (X1).
+  > - Real save/bookmark for careers (X2), and a student view of their top interests or abandoned careers (X3).
+  > - Analytics or tracking (X4), PWA/offline (X5), a marketing landing page (X6), mobile-first design (X7), draft autosave (X8), counselor student search (X9).
+  > - Email change, account deletion, data export and admin password reset (X10), a content management UI (X11), i18n (X12), phase 2/3 features (X13).
+  > - Deploying to a real host, and the final terms text. Both are open questions in `REQUIREMENTS.md`.
+  > - A strict `script-src` CSP with nonces.
+  > - E2E in CI (it needs the backend). CI runs lint, typecheck and unit tests only.
+- **Archived:** `SPEC.md` § Further Notes → HISTORY.md, text below
+  > - Stretch items S1–S4 (reflection version history, a celebratory "seen it all" screen, dark mode, "Forgot password?" help) come after the in-scope work.
+  > - Check the CSRF cookie behavior of `csrf.spa()` against the running backend before writing the API client's priming logic: when `XSRF-TOKEN` is first issued, and whether it rotates on sign-in.
+  > - The prod backend profile has no demo accounts. The compose rehearsal starts with only the bootstrap admin from `.env`, which is what the smoke test relies on.
+  > - Login throttling is in memory and per IP. Through nginx the backend sees the real client IP because of `X-Forwarded-For`, so E2E sign-in failures from one machine count against one IP.
+- **Archived:** `../SPEC-theme-presets.md` § (intro) (shared with the other project) → HISTORY.md, text below
+  > _Written 2026-11-20. Status: **ready-for-agent**. This is the second of three planned updates: (1) visual identity and quality of life (shipped), (2) admin-selectable theme presets, (3) engagement features. It covers both the backend (`iterative-reflection-backend`, requirements B-R11) and the frontend (`iterative-reflection-frontend`, requirements R13). Both `REQUIREMENTS.md` files already list these requirements as new._
+- **Archived:** `../SPEC-theme-presets.md` § Problem Statement (shared with the other project) → HISTORY.md, text below
+  > Update 1 gave the app one palette, Grove. It was designed carefully, but it's still a single fixed look chosen by the developer. A school that runs the app has no say: a conservative district may want something more neutral, and another may want a cooler tone. Grove also started from a palette close to a well-known fintech brand. Locking every school into one palette makes that kind of resemblance more costly.
+  >
+  > The admin has no way to set anything app-wide. The backend is frozen, and it has nowhere to store a choice that every user sees. Browser storage would only change the admin's own browser, and an environment variable can't be changed from the admin portal.
+  >
+  > The admin also has no record of what admins have done. The audit log only records counselors viewing student data. Counselor accounts being created, deactivated or reactivated, and now theme changes, leave no visible trace.
+  >
+  > Three tickets from the original build (CI, the deploy rehearsal and the cross-role smoke suite) are marked done but were never run. Update 2 adds a new backend module and a public endpoint, which is exactly what those checks are meant to catch.
+- **Archived:** `../SPEC-theme-presets.md` § Solution (shared with the other project) → HISTORY.md, text below
+  > The admin picks the app's look from four curated presets: **Grove** (the default, earthy and warm), **Harbor** (cool, steady), **Plum** (soft, creative) and **Slate** (neutral). Every preset fills the same color slots that update 1 introduced, so components never change. A preset is just data. Each preset passes WCAG AA contrast and a recorded brand look-alike check. Admins can't type in their own colors.
+  >
+  > On `/admin/settings`, an "App theme" card shows the four presets as a radio group. Each option has swatches and a small mock feed card drawn in that preset's colors. When the admin saves, their own page switches right away, and the card shows "Last changed by <name> on <date>". Everyone else gets the new theme on their next full page load, including signed-out visitors on the sign-in page. Pages never flash the wrong theme while loading, and a theme problem never breaks the app or shows an error: it quietly falls back to Grove.
+  >
+  > `/admin/audit` gains an "Admin activity" tab that lists theme changes and counselor create/deactivate/reactivate actions, newest first.
+  >
+  > On the backend, a new `settings` module stores app-wide settings (only the preset id, never colors), and the `admin` module keeps the activity log. The three unverified tickets are verified in the same PR.
+- **Archived:** `../SPEC-theme-presets.md` § User Stories (frontend parts: ### Accessibility, ### Admin activity, ### Choosing a theme (admin), ### Developer and operations, ### Seeing the theme (everyone)) → HISTORY.md, text below
+  > ### Choosing a theme (admin)
+  >
+  > 1. As an admin, I want to choose the app's theme from a few curated presets, so that the app suits my school without me designing anything.
+  > 2. As an admin, I want each preset to show its name, swatches and a small mock feed card in its own colors, so that I can judge how it will look on real screens before saving.
+  > 3. As an admin, I want the mock card to show a primary button, YES/MAYBE/NO verdict chips and a progress bar, so that I see every kind of color the app uses.
+  > 4. As an admin, I want choosing a radio to change only the mock cards and not the whole page, so that browsing presets doesn't disorient me.
+  > 5. As an admin, I want the currently saved preset preselected when I open settings, so that I know what's active.
+  > 6. As an admin, I want the Save button disabled until I pick a different preset, so that I can't make an accidental no-op save.
+  > 7. As an admin, I want Save disabled while a save is in progress, so that I can't send it twice.
+  > 8. As an admin, I want a success toast and my own page to re-theme immediately after saving, so that I know it worked without reloading.
+  > 9. As an admin, I want a failed save to show an error toast and put the radio back on the saved preset, so that the card never claims a theme that isn't active.
+  > 10. As an admin, I want to see "Last changed by <name> on <date>", so that I know who changed the look and when.
+  > 11. As an admin, I want that line hidden when nobody has ever saved a theme, so that the card doesn't show an empty or misleading line.
+  > 12. As an admin, I want only contrast-checked presets on offer, so that I can't accidentally make text unreadable for students.
+  > 13. As an admin, I want presets that don't look like any well-known company's brand, so that the school's app isn't mistaken for something else.
+  >
+  > ### Seeing the theme (everyone)
+  >
+  > 14. As a student, I want the whole app in the school's chosen theme, so that it feels like one consistent product.
+  > 15. As a signed-out student, I want the sign-in page already in the chosen theme, so that the identity starts at the first screen I see.
+  > 16. As any user, I want `/terms` and `/change-password` in the theme too, so that no page looks out of place.
+  > 17. As any user, I want pages never to flash Grove before switching to the real theme, so that loading looks clean.
+  > 18. As any user, I want the app to keep working in Grove if the theme can't be loaded, so that a theme problem never blocks me.
+  > 19. As any user in a private window where browser storage is blocked, I want the app to still load normally, so that storage restrictions don't break anything.
+  > 20. As a student or counselor, I want no theme control in my settings, so that the shared identity stays consistent.
+  > 21. As a signed-in user, I want a theme change to apply on my next full page load, so that I'm not re-themed in the middle of something.
+  >
+  > ### Admin activity
+  >
+  > 22. As an admin, I want an "Admin activity" tab on the audit page, so that I can see what admins have changed.
+  > 23. As an admin, I want theme changes listed as "Theme: Grove → Harbor", so that I can see the before and after.
+  > 24. As an admin, I want counselor creation, deactivation and reactivation listed with the counselor's email, so that account changes are traceable.
+  > 25. As an admin, I want each row to show when (in my local time), which admin, the action and the details, so that the log reads at a glance.
+  > 26. As an admin, I want the log newest first and paginated, so that recent activity is on top and long logs stay fast.
+  > 27. As an admin, I want the selected tab kept in the URL, so that I can link to or reload the activity tab.
+  > 28. As an admin, I want a clear "No admin activity yet." message on an empty log, so that an empty table doesn't look broken.
+  > 29. As an admin, I want a PATCH that doesn't actually change a counselor's active state to log nothing, so that the log only records real changes.
+  > 30. As an admin, I want a failed log write never to undo the action I took, so that logging problems don't block counselor management or theme changes.
+  > 31. As an admin, I want the existing "Counselor views" audit tab unchanged, so that the counselor-view audit still works as before.
+  >
+  > ### Accessibility
+  >
+  > 32. As a keyboard user, I want to move between presets with the arrow keys and select with Space, so that I can choose a theme without a mouse.
+  > 33. As a screen-reader user, I want each preset announced by its name, so that I know which option I'm on.
+  > 34. As a screen-reader user, I want the swatches and mock cards hidden, so that fake feed content isn't read out as real.
+  > 35. As a screen-reader user, I want the save result announced while focus stays on Save, so that I know what happened without losing my place.
+  > 36. As a low-vision user, I want every preset to meet WCAG AA text contrast, so that I can read the app whichever theme is chosen.
+  >
+  > ### Developer and operations
+  >
+  > 37. As a developer, I want each preset to define every color slot, with a test that fails if one is missing, so that a preset can never half-apply.
+  > 38. As a developer, I want the contrast check to run for every preset, so that changing a preset can't silently break AA.
+  > 39. As a developer, I want the axe scan to run under each preset, so that real pages are checked in every theme.
+  > 40. As a developer, I want the backend to store only a preset id, so that colors stay in one place, next to their contrast tests.
+  > 41. As a developer, I want the settings module independent of every other feature module, so that future settings don't create tangled dependencies.
+  > 42. As a developer, I want a future setting to be a new small service, not a schema change, so that the module stays easy to extend.
+  > 43. As a developer, I want the new routes covered automatically by the route inventory test, so that their CSRF and role rules can't regress.
+  > 44. As a developer, I want the brand look-alike check recorded in the decisions log, so that "no brand look-alikes" has evidence behind it.
+  > 45. As a developer, I want CI, the deploy rehearsal and the cross-role smoke suite verified green in this PR, so that the new public endpoint and module are proven in a production-like setup.
+- **Archived:** `../SPEC-theme-presets.md` § Implementation Decisions (frontend parts: ### Admin activity tab (frontend), ### App theme card (frontend), ### Applying the theme (frontend), ### Carried-over verification, ### Presets (frontend)) → HISTORY.md, text below
+  > ### Presets (frontend)
+  >
+  > - **Four presets, one slot contract.** `grove`, `harbor`, `plum` and `slate` each define all 15 slots from update 1: `background`, `surface`, `foreground`, `muted`, `muted-foreground`, `border`, `primary`, `primary-foreground`, `highlight`, `highlight-text`, `positive`, `positive-foreground`, `destructive`, `destructive-foreground`, `ring`.
+  > - **Where the values live.** Grove stays the root default and is also addressable as `data-theme="grove"`. The other presets are `[data-theme="<id>"]` blocks in the global stylesheet, the only place raw color values may appear.
+  > - **Personalities:**
+  >   - **Harbor:** cool, steady (navy/teal family).
+  >   - **Plum:** soft, creative (muted violet).
+  >   - **Slate:** neutral, near-grayscale charcoal. The safe choice for conservative schools.
+  > - **The rules stay the same for every preset:**
+  >   - `highlight` is a fill only, never text.
+  >   - Verdict colors come from the shared verdict mapping.
+  >   - `destructive` stays a clear red.
+  > - **The hex values are not decided yet.** Claude drafts a full slot set per preset that passes the contrast pairs. The developer picks the final values from the admin card's mock cards. This blocks the preset work, but not the backend or the theme plumbing.
+  > - **Brand look-alike check:** recorded in the frontend decisions log before merge. For each preset it lists the `primary` + `highlight` pair, the nearest well-known brands with a similar pairing, and why the preset isn't a look-alike. Claude drafts it, and the developer signs it off.
+  >
+  > ### Applying the theme (frontend)
+  >
+  > - **A theme query in the root providers** reads the public theme endpoint and sets `data-theme` on `<html>` on every page, signed in or out. It's fetched once per full page load: no refetch on window focus, and no polling.
+  > - **No flash.** A small inline script in the document head reads the last theme id from `localStorage` and sets `data-theme` before first paint. When the server value arrives, it overwrites both the attribute and the stored hint. The stored value is only a hint, never a source of truth, and it holds nothing auth-related (N2.1 still holds). The CSP has no `script-src`, so an inline first-party script is allowed.
+  > - **Fallbacks.** These all mean `grove`, with no toast, no error copy and no retry panel:
+  >   - a failed request;
+  >   - an unknown id (the stored hint is replaced too);
+  >   - `localStorage` throwing.
+  > - **Propagation.** Other users see a new theme only on their next full page load. An open tab keeps its theme until reloaded.
+  >
+  > ### App theme card (frontend)
+  >
+  > - It plugs into the shared settings page as an admin-only card after Password, the same way the student's extra cards do.
+  > - **Layout:** a native radio group. Each option shows the preset name (its accessible name), swatches and a mini mock feed card: a title, a primary Start button, YES/MAYBE/NO chips and a progress bar. The card has a scoped `data-theme`, so it draws in that preset while the page stays in the saved theme. Swatches and mock cards are `aria-hidden`.
+  > - **Initial state:** comes from the admin theme endpoint, which also feeds the "Last changed" line.
+  > - **Save:**
+  >   - Disabled while the selection equals the saved preset, and while a save is pending.
+  >   - On success: a toast, `<html data-theme>` and the stored hint update without a reload, and the theme queries are updated or invalidated.
+  >   - On error: an error toast with the standard error copy, the radio reverts, and the page theme doesn't change. Focus stays on Save, and toasts use the existing announced toast region.
+  > - **"Last changed by <display name> on <date>":** shown in local time, and hidden when `updatedAt` is null.
+  >
+  > ### Admin activity tab (frontend)
+  >
+  > - `/admin/audit` becomes two tabs: "Counselor views" (the existing log, unchanged) and "Admin activity". The tab is kept in the URL (`?tab=activity`).
+  > - **Table:** the existing reusable paginated table, 20 per page, newest first.
+  > - **Columns:** When (local time), Admin, Action, Details.
+  > - **Details copy:**
+  >   - "Theme: Grove → Harbor" (preset ids mapped to display names);
+  >   - "Created counselor <email>";
+  >   - "Deactivated counselor <email>";
+  >   - "Reactivated counselor <email>".
+  > - **Empty state:** "No admin activity yet."
+  >
+  > ### Carried-over verification
+  >
+  > These tickets ship in the same PR, and the PR doesn't merge until they're green:
+  > - **Ticket 01:** a real GitHub Actions run of the root CI (frontend lint, typecheck and test, plus the backend verify).
+  > - **Ticket 05:** following the deploy README, `https://localhost` serves the app on Postgres with Flyway content, and nginx sends `/api/*` to Spring with the forwarded headers.
+  > - **Ticket 22:** `pnpm e2e:smoke` passes on Chromium, Firefox and WebKit.
+  >
+  > Afterwards, tick the ticket checkboxes and note anything that had to change in the decisions logs.
+- **Archived:** `../SPEC-theme-presets.md` § Testing Decisions (frontend seams plus the shared bullets) → HISTORY.md, text below
+  > - **What makes a good test:** it checks what a client or user can observe (status codes, bodies, later responses, visible text, roles, attributes on `<html>`, keyboard behavior), not internals. The token check stays the one deliberate exception on the frontend. The forced log-write failure is the one deliberate exception on the backend.
+  > - **Frontend seam 1, Playwright e2e against the dev backend (the existing primary seam).** Extend the existing specs rather than adding files.
+  >   - **Settings spec:**
+  >     - The admin sees four presets with the saved one selected, and Save is disabled.
+  >     - Selecting Harbor leaves `<html data-theme>` unchanged.
+  >     - Save shows the toast, sets `data-theme="harbor"` and shows "Last changed by".
+  >     - A failed save (forced by route interception) shows an error toast and reverts the radio.
+  >     - Arrow keys and Space work.
+  >     - Students and counselors have no theme card.
+  >     - The test resets to `grove` afterwards.
+  >   - **Admin audit spec:** the activity tab lists the theme change and a counselor creation, and `?tab=activity` survives a reload. The existing counselor-views assertions still pass.
+  >   - **Sign-in/shell spec:**
+  >     - After a save, a fresh signed-out context opens `/signin` with `data-theme="harbor"`.
+  >     - No flash: with the theme request delayed, a reload already has the saved theme at DOMContentLoaded.
+  >     - Fallbacks: an aborted request, an unknown id, and `localStorage` throwing (via an init script) all give `grove` with no error shown.
+  >   - **Axe spec:** the existing scan also runs `/signin`, the feed and `/admin/settings` under each preset.
+  > - **Frontend seam 2, the token check (existing).** Its preset list grows to all four. It already checks every AA pair, the MAYBE chip tint and the raw-color rule, and it fails if any preset is missing a slot. The Grove-values assertions stay.
+  > - **Prior art:**
+  >   - **Backend:** the admin audit, admin counselor management and pagination HTTP tests; the route inventory test; the test-seams test (bean replacement); the modularity test.
+  >   - **Frontend:** the settings, admin audit, sign-in/shells and axe e2e specs; the update 1 token check.
+  > - **CI:** the token check and the backend suite run in the existing CI jobs. E2E and smoke run locally, as today. Smoke is run once over HTTPS for the carried-over verification.
+- **Archived:** `../SPEC-theme-presets.md` § Out of Scope (shared with the other project) → HISTORY.md, text below
+  > - **Per-user theme choice:** it would undo the shared identity.
+  > - **Per-school or per-counselor themes:** one pilot, one admin, one theme.
+  > - **Free-form theme colors:** they would allow unreadable or brand-copying palettes.
+  > - **More than four presets:** adding one later is data plus a token-check entry.
+  > - **Live theme push (websockets/SSE) and refetching:** next full load is enough.
+  > - **A live whole-page preview:** the mock cards are the preview.
+  > - **Dark mode:** stays a stretch item. Its future shape is a dark variant of each preset's slots.
+  > - **Admin activity export or retention:** decided with the FERPA review, along with the counselor-view audit log's retention.
+  > - **Logging other admin actions:** sign-ins and profile/password changes aren't logged.
+  > - **Backfilling activity rows** for counselors created before update 2: a stretch item.
+  > - **Storing colors in the backend.**
+  > - **New fonts, logo artwork or illustrations.**
+  > - **Any update 3 engagement feature.**
+- **Archived:** `../SPEC-theme-presets.md` § Further Notes (shared with the other project) → HISTORY.md, text below
+  > - **Why update 2 exists:** the starting palette was close to a well-known fintech brand. Curated, contrast-tested presets let a school choose a look while the app keeps one identity, and they make the "no look-alikes" rule enforceable. Update 1's slot contract makes this cheap.
+  > - **Open question that blocks the preset work:** the final hex values for Harbor, Plum and Slate. Earlier notes said drafts existed, but none do. Draft them first so the admin card can show them, then pick and record the brand check.
+  > - **Keep the slot names stable.** Adding a slot later means every preset must define it.
+  > - **After this ships:** in both `REQUIREMENTS.md` files, mark R13 / B-R11 as existing. Record the preset values, the brand check and the best-effort logging decision in the decisions logs. Tick the carried-over ticket checkboxes.
+- **D1:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18). Why: A `?mode=review` param was rejected because a bookmarked URL would lose it. Rejected: as stated in the why.
+- **D2:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18). Why: none stated. Rejected: none stated.
+- **D3:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18), then retired: the source marks it superseded by the decision now in D27. Rejected: none stated.
+- **D3 old text:** **The feed card also fetches the experience (R3.2):** the card lacks `lastViewedPage`. The GET has no side effects. _(Superseded: see "Feed card (ticket 09)", since the real card does carry `lastViewedPage`.)_
+- **D4:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18). Why: Requests carry no version, so "changed in another tab" can't be promised. Rejected: none stated.
+- **D5:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18), then retired: the source marks it superseded by the decision now in D21. Rejected: none stated.
+- **D5 old text:** **CSRF bootstrap (R11.3):** `csrf.spa()` may not have issued `XSRF-TOKEN` before the first sign-in POST, and the token may rotate at login. The client primes it with `/api/me` and retries once on a CSRF 403. _(Superseded: see "Typed API client (ticket 02)" for the verified behaviour. The cookie is cleared, not rotated, and priming happens whenever it is missing.)_
+- **D6:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18). Why: The backend enforces permissions anyway (N2.3). Rejected: none stated.
+- **D7:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18). Why: none stated. Rejected: none stated.
+- **D8:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18). Why: Real text before any school pilot. Rejected: none stated.
+- **D9:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18). Why: none stated. Rejected: none stated.
+- **D10:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18). Why: none stated. Rejected: none stated.
+- **D11:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18). Why: none stated. Rejected: none stated.
+- **D12:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18). Why: New terms mean new text, so a rebuild happens anyway. Rejected: none stated.
+- **D13:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18). Why: none stated. Rejected: none stated.
+- **D14:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18). Why: none stated. Rejected: none stated.
+- **D15:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18). Why: none stated. Rejected: none stated.
+- **D16:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18). Why: none stated. Rejected: none stated.
+- **D17:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18). Why: none stated. Rejected: none stated.
+- **D18:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18). Why: none stated. Rejected: none stated.
+- **D19:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18). Why: none stated. Rejected: none stated.
+- **D20:** Recorded from `DECISIONS.md` § Gap review against the frozen backend (2026-11-18). Why: none stated. Rejected: none stated.
+- **D21:** Recorded from `DECISIONS.md` § Typed API client (ticket 02, 2026-11-18). Why: Sign-in, sign-out and `PUT /api/me/password` clear the cookie instead of rotating it, so the next mutation has no token until another GET. The client therefore primes with `GET /api/me` whenever the cookie is missing before a mutation, not just the first one. Rejected: none stated.
+- **D22:** Recorded from `DECISIONS.md` § Typed API client (ticket 02, 2026-11-18). Why: (`Access is denied.`). The client re-primes after a mutation 403 and retries once only if the token changed; otherwise it is a real denial and `onForbidden` fires. `onForbidden` also fires if the retry still returns 403. Rejected: none stated.
+- **D23:** Recorded from `DECISIONS.md` § Typed API client (ticket 02, 2026-11-18). Why: none stated. Rejected: none stated.
+- **D24:** Recorded from `DECISIONS.md` § Typed API client (ticket 02, 2026-11-18). Why: `pnpm dev` and Playwright default to port 5173. Other ports need the backend started with `--app.frontend-origin`. Rejected: none stated.
+- **D25:** Recorded from `DECISIONS.md` § Typed API client (ticket 02, 2026-11-18). Why: with a custom `fetch` that holds the CSRF/error logic; errors are thrown as `ApiError` (network failure is `status: 0`). Rejected: none stated.
+- **D26:** Recorded from `DECISIONS.md` § Typed API client (ticket 02, 2026-11-18). Why: none stated. Rejected: none stated.
+- **D27:** Recorded from `DECISIONS.md` § Feed card (ticket 09). Why: One request, no loading flash of "Start". `queryKeys.experience(id)` is added for the career page ticket. Rejected: none stated.
+- **D28:** Recorded from `DECISIONS.md` § Feed card (ticket 09). Why: none stated. Rejected: none stated.
+- **D29:** Recorded from `DECISIONS.md` § Visual identity: Grove (update 1). Why: Slots: background, surface, foreground, muted, muted-foreground, border, primary, primary-foreground, highlight, highlight-text, positive, positive-foreground, destructive, destructive-foreground, ring. Components use slot names only; raw values live in `globals.css`, and `tokens.test.ts` guards both the AA pairs and the raw-color rule. Keep the slot names stable: update 2 presets must define every slot. Rejected: none stated.
+- **D30:** Recorded from `DECISIONS.md` § Visual identity: Grove (update 1). Why: Leading with orange keeps Grove distinct. Rejected: none stated.
+- **D31:** Recorded from `DECISIONS.md` § Visual identity: Grove (update 1). Why: It's neutral `muted`; red is kept for destructive actions and Denied. Rejected: none stated.
+- **D32:** Recorded from `DECISIONS.md` § Visual identity: Grove (update 1). Why: It is used for bars and always paired with text; orange text uses `highlight-text`. Rejected: none stated.
+- **D33:** Recorded from `DECISIONS.md` § Visual identity: Grove (update 1). Why: The chip therefore stacks `bg-surface` with a `highlight/10` gradient layer and a `highlight` border, so it reads about 4.8:1 wherever it sits. `tokens.test.ts` asserts highlight-text on that blended tint. (This replaces the earlier outlined-chip workaround.) The check also covers the `muted-foreground` pairs used by NO chips. Rejected: none stated.
+- **D34:** Recorded from `DECISIONS.md` § Visual identity: Grove (update 1). Why: The outline is `foreground` on `background`/`surface`, asserted at 3:1 or better (WCAG 1.4.11). The outline is separate from the focus ring so both show. Rejected: none stated.
+- **D35:** Recorded from `DECISIONS.md` § Visual identity: Grove (update 1). Why: A separate slot (Grove `#ffffff`) is added, with a contrast pair in the token check. Update 2 presets must define it. Rejected: none stated.
+- **D36:** Recorded from `DECISIONS.md` § Visual identity: Grove (update 1). Why: none stated. Rejected: none stated.
+- **D37:** Recorded from `DECISIONS.md` § Visual identity: Grove (update 1). Why: none stated. Rejected: none stated.
+- **D38:** Recorded from `DECISIONS.md` § Visual identity: Grove (update 1). Why: none stated. Rejected: none stated.
+- **D39:** Recorded from `DECISIONS.md` § Visual identity: Grove (update 1). Why: An "of N" total waits for update 3. Rejected: none stated.
+- **D40:** Recorded from `DECISIONS.md` § Theme presets (update 2). Why: Each also passes the token check pairs and the MAYBE-chip tint check. Rejected: none stated.
+  >
+  >   | Preset | background | foreground | primary | highlight | highlight-text | positive (+ text) | muted / muted-foreground | border |
+  >   |--------|-----------|-----------|---------|-----------|----------------|-------------------|--------------------------|--------|
+  >   | grove (default) | `#edefeb` | `#121511` | `#315c3b` | `#e5c96b` | `#7f6716` | `#d6e4e8` (`#315c3b`) | `#e2e5df` / `#565c53` | `#d3d7d0` |
+  >   | harbor | `#ebeff1` | `#10181d` | `#12344d` | `#3aa99f` | `#17716a` | `#efe5d2` (`#12344d`) | `#dfe5e8` / `#4f5d65` | `#ced7dc` |
+  >   | plum | `#f1edf0` | `#1a1219` | `#63316b` | `#e9b96e` | `#916116` | `#e4e0ef` (`#63316b`) | `#e7e0e5` / `#5e5260` | `#dacfd7` |
+  >   | slate | `#eeeff1` | `#15171a` | `#2b3038` | `#6f9fd8` | `#2f5f9a` | `#dfe8df` (`#2b3038`) | `#e2e4e7` / `#555a61` | `#d2d5da` |
+  >
+  >   `ring` equals `primary` in every preset; `primary-foreground` is white. Grove and Plum `primary` / `highlight` were chosen by the developer on 2026-11-20 (Grove `#315c3b` + `#e5c96b`, Plum `#63316b` + `#e9b96e`); their `highlight-text` values are the same hue darkened until they pass AA on the background, surface and MAYBE tint. The backend stores only the id, so palettes live in `globals.css` alone. The hex question in `REQUIREMENTS.md` is closed: these are the values.
+- **D41:** Recorded from `DECISIONS.md` § Theme presets (update 2). Why: `applyTheme()` in `src/lib/theme/presets.ts` is the only place that sets `data-theme`. Rejected: none stated.
+- **D42:** Recorded from `DECISIONS.md` § Theme presets (update 2). Why: The hint holds only a preset id, never anything auth-related, and unknown or blocked storage counts as no hint. Rejected: none stated.
+- **D43:** Recorded from `DECISIONS.md` § Theme presets (update 2). Why: none stated. Rejected: none stated.
+- **D44:** Recorded from `DECISIONS.md` § Theme presets (update 2). Why: Other users see it on their next full load; an open tab keeps its theme. Rejected: none stated.
+- **D45:** Recorded from `DECISIONS.md` § Theme presets (update 2). Why: It now uses `bg-destructive text-destructive-foreground`, a pair the token check already asserts for all four presets. Rejected: none stated.
