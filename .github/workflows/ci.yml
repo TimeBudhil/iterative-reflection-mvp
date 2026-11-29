@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: mvp
+        working-directory: iterative-reflection-backend
     steps:
       - uses: actions/checkout@v4
 
@@ -25,7 +25,7 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-          cache-dependency-path: mvp/pom.xml
+          cache-dependency-path: iterative-reflection-backend/pom.xml
 
       - name: Build and test
         run: ./mvnw --batch-mode --no-transfer-progress verify

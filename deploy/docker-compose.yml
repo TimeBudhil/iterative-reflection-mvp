@@ -1,5 +1,5 @@
 # Local rehearsal of the production setup: nginx (HTTPS) -> Next standalone + Spring (prod profile) -> Postgres.
-# See README.md. The backend image is built beforehand with ./build-backend.sh (buildpacks, no Dockerfile in mvp/).
+# See README.md. The backend image is built beforehand with ./build-backend.sh (buildpacks, no Dockerfile in iterative-reflection-backend/).
 name: iterative-reflection
 
 services:
@@ -29,7 +29,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL in deploy/.env}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in deploy/.env}
-      # The public origin (prod properties leave app.frontend-origin at the dev default). Set here, not in mvp/.
+      # The public origin (prod properties leave app.frontend-origin at the dev default). Set here, not in iterative-reflection-backend/.
       APP_FRONTEND_ORIGIN: https://localhost
       FORWARD_HEADERS_STRATEGY: native
     # No published ports: only nginx reaches it.

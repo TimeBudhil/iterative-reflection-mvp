@@ -1,7 +1,7 @@
 # Deploy rehearsal
 
 Runs the production setup locally on `https://localhost`: nginx (TLS) -> Next `standalone` + Spring (`prod` profile) -> Postgres.
-`/api/*` goes straight to Spring, everything else to Next. Nothing in `../mvp` is changed.
+`/api/*` goes straight to Spring, everything else to Next. Nothing in `../iterative-reflection-backend` is changed.
 
 Needs Docker (with compose), [mkcert](https://github.com/FiloSottile/mkcert), Node 24 + pnpm (for the smoke test).
 

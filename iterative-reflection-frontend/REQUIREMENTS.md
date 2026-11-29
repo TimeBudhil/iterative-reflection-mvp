@@ -2,7 +2,7 @@
 
 _Last updated: 2026-11-20 (R13 built: admin-selectable theme presets, update 2)_
 
-> Codebase status: R1–R12 are built on `spec/frontend` (tickets 01–25) and update 1 (visual identity) is merged. The compose rehearsal (R12.3–R12.5) and CI (N6.3) are written but unverified; R13.10 verifies them in the update 2 PR (still pending the developer: CI run, compose rehearsal, smoke over HTTPS). R13.1–R13.9 are built. Decisions from the gap review are logged in `DECISIONS.md`. R1–R12 work with the backend's 31 original endpoints as they are. R13 depends on the backend addition B-R11 (settings + admin activity); the backend is otherwise still frozen. IDs like [B-R4.7] point to `../mvp/REQUIREMENTS.md`.
+> Codebase status: R1–R12 are built on `spec/frontend` (tickets 01–25) and update 1 (visual identity) is merged. The compose rehearsal (R12.3–R12.5) and CI (N6.3) are written but unverified; R13.10 verifies them in the update 2 PR (still pending the developer: CI run, compose rehearsal, smoke over HTTPS). R13.1–R13.9 are built. Decisions from the gap review are logged in `DECISIONS.md`. R1–R12 work with the backend's 31 original endpoints as they are. R13 depends on the backend addition B-R11 (settings + admin activity); the backend is otherwise still frozen. IDs like [B-R4.7] point to `../iterative-reflection-backend/REQUIREMENTS.md`.
 >
 > **Delivery order:** update 1 (look + quality of life) is folded into R3.6, R4.7, R6.6, N3.4 and N6.5. R13 is update 2 (theme presets, with B-R11), on its own branch and PR. Update 3 (engagement) gets its own grilling session; its draft lives in `.scratch/iterative-reflection-frontend/notes/`.
 
@@ -184,7 +184,7 @@ Every page sits under a role prefix with its own layout (sidebar + user menu) an
 | ID | Requirement | Acceptance criterion |
 |----|-------------|----------------------|
 | R12.1 | Production build | `next.config.ts` sets `output: 'standalone'`. `pnpm build` produces a server that runs with `node server.js` on Node 24 LTS. A `node:24-alpine` image runs it, and needs no runtime env vars |
-| R12.2 | Deploy folder at the repo root | A root `deploy/` folder holds the compose file, nginx config, `.env.example` and a README. Nothing in `../mvp` changes |
+| R12.2 | Deploy folder at the repo root | A root `deploy/` folder holds the compose file, nginx config, `.env.example` and a README. Nothing in `../iterative-reflection-backend` changes |
 | R12.3 | Backend image without a Dockerfile | The backend image is built with `./mvnw spring-boot:build-image` (buildpacks). Compose runs it with `SPRING_PROFILES_ACTIVE=prod` against a Postgres service, with `ADMIN_EMAIL`/`ADMIN_PASSWORD` from `.env`. Careers come from Flyway, so the rehearsal has content |
 | R12.4 | nginx front door | nginx serves `https://localhost` with a mkcert certificate (git-ignored, setup step in the README). It sends `/api/*` to Spring and `/*` to Next, and sets `X-Forwarded-For` and `X-Forwarded-Proto` as the backend README requires |
 | R12.5 | Smoke test against the rehearsal | `pnpm e2e:smoke` against `https://localhost`: the bootstrap admin signs in and sees metrics, creates a counselor, the counselor's first sign-in forces a password change, a student signs up with the counselor's code and sees a feed card. It runs on Chromium, Firefox and WebKit |
@@ -214,7 +214,7 @@ Every page sits under a role prefix with its own layout (sidebar + user menu) an
 
 ## Out-of-Scope
 
-- **X1: Backend changes beyond B-R11**: the `../mvp` API is otherwise frozen. Other gaps (saved careers, student stats) are derived on the client or cut.
+- **X1: Backend changes beyond B-R11**: the `../iterative-reflection-backend` API is otherwise frozen. Other gaps (saved careers, student stats) are derived on the client or cut.
 - **X2: Real "save/bookmark" for careers**: no endpoint. Saved = YES/MAYBE reflections (R6.3). Browser-only bookmarks were rejected because they don't follow the student across devices.
 - **X3: Student view of top interests and abandoned careers**: only the counselor API exposes them. Needs a backend change (backend S4).
 - **X4: Third-party analytics / tracking**: conflicts with the backend's minors' data minimization (B-N2.8).
@@ -285,7 +285,7 @@ Every page sits under a role prefix with its own layout (sidebar + user menu) an
 | ID | Requirement | Acceptance criterion |
 |----|-------------|----------------------|
 | N6.1 | Unit/component tests | Vitest + Testing Library cover the API client (CSRF, problem+json parsing, 401 handling), the R6 stat computation and the reflection form validation. `pnpm test` is green |
-| N6.2 | E2E happy path per role | Playwright, against `./mvnw spring-boot:run` (dev) with the demo accounts (password `demo`). Every run signs up with a unique `e2e+<timestamp>@…` email, and `pnpm e2e:reset` deletes `../mvp/data` for a clean start. Includes one flow from a clean browser with no cookies (CSRF bootstrap, R11.3): a student signs up, reflects ×3, handles the intake modal, sees My Journey. A counselor views the student's detail. An admin creates a counselor, and that counselor's first sign-in forces a password change |
+| N6.2 | E2E happy path per role | Playwright, against `./mvnw spring-boot:run` (dev) with the demo accounts (password `demo`). Every run signs up with a unique `e2e+<timestamp>@…` email, and `pnpm e2e:reset` deletes `../iterative-reflection-backend/data` for a clean start. Includes one flow from a clean browser with no cookies (CSRF bootstrap, R11.3): a student signs up, reflects ×3, handles the intake modal, sees My Journey. A counselor views the student's detail. An admin creates a counselor, and that counselor's first sign-in forces a password change |
 | N6.3 | CI | A frontend job in the root `.github/workflows/ci.yml` (Node 24, pnpm through corepack) runs `pnpm lint`, `pnpm typecheck` and `pnpm test` on every push and PR. E2E and smoke run locally (they need the backend) |
 | N6.4 | Config by env | Public values are fixed at build time: `NEXT_PUBLIC_TERMS_VERSION` (default `2026-11-18`). `BACKEND_URL` (default `http://localhost:8080`) is only used by the dev rewrite. The production server needs no runtime env vars, and nothing is hard-coded per environment |
 | N6.5 | Color-slot rule and token check | Components and pages use only named color slots (`background`, `surface`, `foreground`, `muted`, `muted-foreground`, `border`, `primary`, `primary-foreground`, `highlight`, `highlight-text`, `positive`, `positive-foreground`, `destructive`, `destructive-foreground`, `ring`) and never raw values. Raw values live only in `globals.css`. A Vitest token check (`src/lib/theme/tokens.test.ts`) reads the slot values per preset, asserts WCAG AA on the text/ground pairs, and fails on hex, `rgb()`, `oklch()`, `hsl()` or Tailwind palette classes in source |

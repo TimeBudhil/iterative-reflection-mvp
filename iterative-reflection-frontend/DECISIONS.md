@@ -26,13 +26,13 @@ _Last updated: 2026-11-18_
 - **nginx splits `/api` in prod, the Next rewrite is dev-only (R11.2):** Next fixes rewrites at build time, and the extra hop would hide client IPs from the backend's login limiter.
 - **Public config is build-time (N6.4):** `NEXT_PUBLIC_TERMS_VERSION` is written into the bundle. New terms mean new text, so a rebuild happens anyway.
 - **HTTPS in the rehearsal via mkcert (R12.4):** the prod session cookie is `Secure`, and WebKit doesn't accept that on `http://localhost`.
-- **Backend image via buildpacks (R12.3):** keeps `../mvp` frozen, with no Dockerfile added there.
+- **Backend image via buildpacks (R12.3):** keeps `../iterative-reflection-backend` frozen, with no Dockerfile added there.
 - **Smoke test against the rehearsal (R12.5):** dev demo accounts don't exist in prod, so N6.2 can't run there.
 - **Scoped CSP without nonces (N2.4):** a strict `script-src` needs per-request nonces, which would make every page dynamic.
 - **Node 24 LTS (R12.1, N6.3).**
 - **E2E data hygiene (N6.2):** unique emails per run plus `pnpm e2e:reset`, because dev H2 is file-based and keeps data.
 - **Generated schema is committed (R11.4):** OpenAPI is only on in dev.
-- **Repo layout:** the frontend lives in the root repo as a sibling of `mvp/`, on `spec/frontend`, with its own job in the root CI workflow.
+- **Repo layout:** the frontend lives in the root repo as a sibling of `iterative-reflection-backend/`, on `spec/frontend`, with its own job in the root CI workflow.
 
 ## Typed API client (ticket 02, 2026-11-18)
 
@@ -73,7 +73,7 @@ _Last updated: 2026-11-18_
 
 ## Deploy rehearsal (ticket 05)
 
-- **Backend image built by `deploy/build-backend.sh`, not compose:** buildpacks (`spring-boot:build-image`) is a Maven goal, so compose just runs the tagged image. `BP_JVM_VERSION=25` matches the pom. `mvp/` is untouched (only the git-ignored `mvp/target/` is written).
+- **Backend image built by `deploy/build-backend.sh`, not compose:** buildpacks (`spring-boot:build-image`) is a Maven goal, so compose just runs the tagged image. `BP_JVM_VERSION=25` matches the pom. `iterative-reflection-backend/` is untouched (only the git-ignored `iterative-reflection-backend/target/` is written).
 - **`APP_FRONTEND_ORIGIN=https://localhost` set in compose:** the prod profile leaves `app.frontend-origin` at the dev default. nginx also sends `Host $host`, `X-Forwarded-Proto` and `X-Forwarded-For $remote_addr`, otherwise the backend's CORS check 403s every mutation.
 - **`X-Forwarded-For` is `$remote_addr`, not appended:** a client cannot spoof its address to the login limiter.
 - **Dockerfile copies `public/` and `.next/static` by hand:** `output: 'standalone'` omits both. The builder stage runs `mkdir -p public` since the repo has no `public/` yet.
@@ -187,7 +187,7 @@ _Last updated: 2026-11-18_
 
 ## Per-role E2E (ticket 23)
 
-- **Sign-in throttle and repeat runs:** the backend locks an IP out for 15 minutes after 5 failed sign-ins, and full suites trigger it. Restart the backend between full runs (or raise `identity.rate-limit.*` via dev run args). `pnpm e2e:reset` (`rm -rf ../mvp/data`) wipes the dev DB. Unique `e2e+<timestamp>` emails keep runs from colliding.
+- **Sign-in throttle and repeat runs:** the backend locks an IP out for 15 minutes after 5 failed sign-ins, and full suites trigger it. Restart the backend between full runs (or raise `identity.rate-limit.*` via dev run args). `pnpm e2e:reset` (`rm -rf ../iterative-reflection-backend/data`) wipes the dev DB. Unique `e2e+<timestamp>` emails keep runs from colliding.
 
 ## Accessibility, keyboard and responsive (ticket 24)
 

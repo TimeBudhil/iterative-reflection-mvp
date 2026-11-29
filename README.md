@@ -6,13 +6,13 @@ The repo holds two applications and a production rehearsal:
 
 ```
 iterative-reflection-mvp/
-├── mvp/                            Backend: Spring Boot 4 (Java 25), REST API under /api
+├── iterative-reflection-backend/                            Backend: Spring Boot 4 (Java 25), REST API under /api
 ├── iterative-reflection-frontend/  Frontend: Next.js 16 (React 19), student / counselor / admin portals
 ├── deploy/                         Production rehearsal: docker compose (nginx + Next + Spring + Postgres)
 └── .github/workflows/ci.yml        CI: backend `mvnw verify` + frontend lint / typecheck / unit tests
 ```
 
-## `mvp/`: backend
+## `iterative-reflection-backend/`: backend
 
 A Spring Modulith application. Each feature is a top-level module under `src/main/java/iterative_reflection/mvp/`, and its internals live in `internal/`:
 
@@ -28,7 +28,7 @@ A Spring Modulith application. Each feature is a top-level module under `src/mai
 | `admin`      | Counselor management, pilot metrics, audit log, demo data             |
 
 - Database migrations and seed content: `src/main/resources/db/migration` (Flyway).
-- Profiles: `dev` uses file-based H2 in `mvp/data/`, demo accounts and Swagger UI. `prod` uses Postgres from env vars and has no demo data. See [`mvp/README.md`](mvp/README.md).
+- Profiles: `dev` uses file-based H2 in `iterative-reflection-backend/data/`, demo accounts and Swagger UI. `prod` uses Postgres from env vars and has no demo data. See [`iterative-reflection-backend/README.md`](iterative-reflection-backend/README.md).
 - Design docs: `REQUIREMENTS.md`, `SPEC.md` and `DECISIONS.md`. The backend is **frozen**, so the frontend works around its gaps instead of changing it.
 
 ## `iterative-reflection-frontend/`: frontend
@@ -57,11 +57,11 @@ smoke/              Playwright smoke tests against the deploy rehearsal (https:/
 ### Step 1: start the backend
 
 ```bash
-cd mvp
+cd iterative-reflection-backend
 ./mvnw spring-boot:run
 ```
 
-It starts on <http://localhost:8080> with the `dev` profile. The first start creates the H2 database in `mvp/data/` and seeds the career content and demo accounts. Leave it running.
+It starts on <http://localhost:8080> with the `dev` profile. The first start creates the H2 database in `iterative-reflection-backend/data/` and seeds the career content and demo accounts. Leave it running.
 
 ### Step 2: start the frontend
 
@@ -106,7 +106,7 @@ The backend locks an IP out for 15 minutes after 5 failed sign-ins, and repeated
 
 ### Resetting local data
 
-Stop the backend and run `pnpm e2e:reset` from `iterative-reflection-frontend/`, which deletes `mvp/data/`. The next start reseeds everything.
+Stop the backend and run `pnpm e2e:reset` from `iterative-reflection-frontend/`, which deletes `iterative-reflection-backend/data/`. The next start reseeds everything.
 
 ## Production rehearsal (optional)
 

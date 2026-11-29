@@ -1,10 +1,10 @@
 # Iterative Reflection Frontend: Spec
 
-_Written 2026-11-18. Source of truth for requirement IDs: `REQUIREMENTS.md`. IDs in brackets (e.g. [R4.5]) point there; [B-…] IDs point to `../mvp/REQUIREMENTS.md`._
+_Written 2026-11-18. Source of truth for requirement IDs: `REQUIREMENTS.md`. IDs in brackets (e.g. [R4.5]) point there; [B-…] IDs point to `../iterative-reflection-backend/REQUIREMENTS.md`._
 
 ## Problem Statement
 
-The career-discovery API in `../mvp` is finished and frozen, but nobody can use it. A high-school student has no screen to sign up on, get a career card, work through its pages, reflect on it and see where they're leaning. A counselor can't see the students who linked to them, and the admin can't create counselors or read the pilot metrics. On top of that there's no way to run the whole product the way it would run in production (HTTPS, a real database, one origin), so nobody knows whether it would actually work once deployed.
+The career-discovery API in `../iterative-reflection-backend` is finished and frozen, but nobody can use it. A high-school student has no screen to sign up on, get a career card, work through its pages, reflect on it and see where they're leaning. A counselor can't see the students who linked to them, and the admin can't create counselors or read the pilot metrics. On top of that there's no way to run the whole product the way it would run in production (HTTPS, a real database, one origin), so nobody knows whether it would actually work once deployed.
 
 ## Solution
 
@@ -120,7 +120,7 @@ A Next.js web app with three portals (student, counselor, admin) that drives the
 78. As the operator, I want a `standalone` build that needs no runtime env vars, so that one image runs anywhere.
 79. As the operator, I want a docker-compose rehearsal with nginx, HTTPS, the prod backend profile and Postgres, so that I know the prod setup works before the EC2 phase.
 80. As the operator, I want a smoke test against the rehearsal on all three browser engines, so that cookies, CSRF, routing and HTTPS are proven together.
-81. As the operator, I want the backend image built without changing `../mvp`, so that the frozen backend stays frozen.
+81. As the operator, I want the backend image built without changing `../iterative-reflection-backend`, so that the frozen backend stays frozen.
 
 ## Implementation Decisions
 
@@ -158,7 +158,7 @@ A Next.js web app with three portals (student, counselor, admin) that drives the
    - one flow from a clean browser with no cookies (CSRF bootstrap);
    - the `e2e:smoke` suite against the compose rehearsal on Chromium, Firefox and WebKit (R12.5).
 
-   Dev runs use unique `e2e+<timestamp>@…` emails, and `pnpm e2e:reset` deletes `../mvp/data`.
+   Dev runs use unique `e2e+<timestamp>@…` emails, and `pnpm e2e:reset` deletes `../iterative-reflection-backend/data`.
 2. **API client's public interface (Vitest, `fetch` stubbed).** Covers CSRF header on mutations, CSRF priming and a single retry, problem+json → `ApiError` including `fieldErrors` and `requestId`, and the 401/403 hooks firing.
 3. **Pure models (Vitest).** Covers journey stats and filters, the reflection form model (submit gating, payload shape, server-error merge) and the safe-return-path function (open-redirect cases).
 
@@ -168,7 +168,7 @@ Components are not tested on their own: anything visual is covered by seam 1.
 
 ## Out of Scope
 
-- Any change to `../mvp` (code, config or Dockerfile). Gaps are filled on the client or cut (X1).
+- Any change to `../iterative-reflection-backend` (code, config or Dockerfile). Gaps are filled on the client or cut (X1).
 - Real save/bookmark for careers (X2), and a student view of their top interests or abandoned careers (X3).
 - Analytics or tracking (X4), PWA/offline (X5), a marketing landing page (X6), mobile-first design (X7), draft autosave (X8), counselor student search (X9).
 - Email change, account deletion, data export and admin password reset (X10), a content management UI (X11), i18n (X12), phase 2/3 features (X13).

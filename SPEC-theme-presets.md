@@ -1,6 +1,6 @@
 # Iterative Reflection: Admin-Selectable Theme Presets (Update 2)
 
-_Written 2026-11-20. Status: **ready-for-agent**. This is the second of three planned updates: (1) visual identity and quality of life (shipped), (2) admin-selectable theme presets, (3) engagement features. It covers both the backend (`mvp`, requirements B-R11) and the frontend (`iterative-reflection-frontend`, requirements R13). Both `REQUIREMENTS.md` files already list these requirements as new._
+_Written 2026-11-20. Status: **ready-for-agent**. This is the second of three planned updates: (1) visual identity and quality of life (shipped), (2) admin-selectable theme presets, (3) engagement features. It covers both the backend (`iterative-reflection-backend`, requirements B-R11) and the frontend (`iterative-reflection-frontend`, requirements R13). Both `REQUIREMENTS.md` files already list these requirements as new._
 
 ## Problem Statement
 
