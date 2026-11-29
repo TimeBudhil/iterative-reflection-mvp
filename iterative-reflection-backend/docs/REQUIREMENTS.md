@@ -1,4 +1,4 @@
-# Iterative Reflection MVP: Requirements
+# Iterative Reflection Backend: Requirements
 
 _Last updated: 2026-11-29_
 
@@ -7,7 +7,7 @@ _Last updated: 2026-11-29_
 **Problem:** Students don't know what careers fit them, and school counselors (≈1:328 ratio) can't give individualized guidance. Students need a self-directed way to test careers against their own interests, values and lifestyle, and counselors need a summary of that self-discovery so they can step in with real opportunities.
 **Users:** High-school students (13+) who work through immersive career "experiences" on their own and reflect on each one. Counselors get a read-only view of the students who linked to them. A minimal admin manages counselor accounts.
 **Success looks like:** In a pilot of 15–300 students, ≥60% of signed-up students reflect on ≥3 careers and ≥20% complete the intake form (measured by R9.5). Each student narrows down at least one career at a time with a Yes/Maybe/No verdict.
-**Constraints:** No deadline. Backend only: a REST API consumed by a Next.js + React frontend built afterward. Spring Boot modular monolith (Spring Modulith) with Spring Security. This phase runs locally on H2 with seed data. The later production target is a single AWS EC2 instance with Postgres, and it has to stay cost-efficient.
+**Constraints:** No deadline. Backend only: a REST API consumed by the Next.js frontend in `../iterative-reflection-frontend`. Frozen after the MVP; changes only where the frontend's requirements ask for one (R11, update 2). Spring Boot modular monolith (Spring Modulith) with Spring Security. Runs locally on H2 with seed data. The later production target is a single AWS EC2 instance with Postgres, and it has to stay cost-efficient.
 
 **Status tags:** `⬜` new · `🟡` partial · `🔵` built, not verified · `✅` verified.
 
@@ -96,7 +96,7 @@ _Last updated: 2026-11-29_
 | R6.7 | Abandoning a career applies a configurable penalty | Each tag on the abandoned career moves by `affinity.abandon-penalty` (default −0.5), in the same transaction as the abandon. Covered by a test with an overridden property | `✅` |
 | R6.8 | Affinity isn't recomputed when a career's tags change | A migration that changes a career's tags leaves existing affinity scores untouched. Recomputing them is a later phase (X14) | `✅` |
 
-### R7: Intake form `✅`
+### R7: Intake form `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -104,6 +104,7 @@ _Last updated: 2026-11-29_
 | R7.2 | Intake questions are DB-defined: interests (multi-select from the tag taxonomy), favorite subjects, free-text goals, "Why are you using this app?", "What do you expect from it?" | `GET /api/intake/questions` returns the seeded set. You can add questions without code changes | `✅` |
 | R7.3 | The intake is optional. The student can dismiss the prompt | After `POST /api/intake/dismiss`, `intakePromptDue` is false, and the intake can still be submitted later | `✅` |
 | R7.4 | The intake is editable after submission | `PUT /api/intake` updates the answers and re-applies the R6.4 interest seeding (replacing the previous seeding, not adding to it) | `✅` |
+| R7.5 | A student can read their own intake | `GET /api/intake` returns 200 with the current answers, or 404 when none was submitted | `🔵` |
 
 ### R8: Counselor dashboard (read-only) `✅`
 
@@ -185,74 +186,74 @@ _Last updated: 2026-11-29_
 
 ## Non-functional
 
-### N1: Performance `⬜`
+### N1: Performance `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N1.1 | API latency | p95 < 300 ms for every endpoint, measured locally with seed data plus a synthetic load of 300 students × 20 reflections | `⬜` |
-| N1.2 | Feed query latency | `GET /api/feed/next` p95 < 100 ms under the N1.1 dataset | `⬜` |
+| N1.1 | API latency | p95 < 300 ms for every endpoint, measured locally with seed data plus a synthetic load of 300 students × 20 reflections | `🔵` |
+| N1.2 | Feed query latency | `GET /api/feed/next` p95 < 100 ms under the N1.1 dataset | `🔵` |
 
-### N2: Security & privacy `⬜`
-
-| ID | Requirement | Acceptance criterion | Status |
-|----|-------------|----------------------|--------|
-| N2.1 | Session auth via Spring Security, with sessions stored server-side in Spring Session JDBC | The cookie is HttpOnly, Secure (prod) and SameSite=Lax. The session ID rotates on login (prevents session fixation). A session survives an app restart. The session tables come from Flyway migrations that are portable per R10.4 | `⬜` |
-| N2.2 | Session timeouts | Idle 30 min and absolute 12 h. Expired sessions return 401 | `⬜` |
-| N2.3 | CSRF protection on state-changing requests | A POST/PUT/DELETE without a valid CSRF token returns 403 | `⬜` |
-| N2.4 | CORS restricted to the configured frontend origin | A request from any other origin is blocked by CORS. The origin comes from config | `⬜` |
-| N2.5 | Login rate limiting | The 6th failed attempt within 15 min for the same account or IP returns 429. Rate-limit counters (here and R2.6) are kept in memory and may reset on restart | `⬜` |
-| N2.6 | Role- and ownership-based authorization on every endpoint | Tests cover: a student can't read another student's data, a counselor gets 403 on unlinked students, and non-admins get 403 on `/api/admin/**` | `⬜` |
-| N2.7 | Error responses don't leak internals | No stack traces or SQL in any response body | `⬜` |
-| N2.8 | Minors' data minimization | Only the fields in R1–R9 and R11 are stored (R11 holds no student data). The birthdate is used only for the age gate and never persisted (R1.13). No third-party tracking | `⬜` |
-
-### N3: Reliability `⬜`
+### N2: Security & privacy `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N3.1 | Consistent error format | Every error is RFC 7807 `application/problem+json`. Validation errors list each failing field | `⬜` |
-| N3.2 | No partial writes on multi-step operations | Reflection + affinity (R6.5) and intake + seeding (R7.4) are transactional, and tests force a failure to prove the rollback | `⬜` |
-| N3.3 | Reflection history is never hard-deleted | Edits create new versions, and no endpoint deletes reflection history | `⬜` |
-| N3.4 | Concurrent edits don't double-count | Reflections and affinity rows use optimistic locking (`@Version`), so a stale edit returns 409. A unique (student, career) constraint means a double-submitted reflection can't create two reflections. A test fires two concurrent submits and asserts that only one counts toward affinity | `⬜` |
+| N2.1 | Session auth via Spring Security, with sessions stored server-side in Spring Session JDBC | The cookie is HttpOnly, Secure (prod) and SameSite=Lax. The session ID rotates on login (prevents session fixation). A session survives an app restart. The session tables come from Flyway migrations that are portable per R10.4 | `✅` |
+| N2.2 | Session timeouts | Idle 30 min and absolute 12 h. Expired sessions return 401 | `✅` |
+| N2.3 | CSRF protection on state-changing requests | A POST/PUT/DELETE without a valid CSRF token returns 403 | `✅` |
+| N2.4 | CORS restricted to the configured frontend origin | A request from any other origin is blocked by CORS. The origin comes from config | `✅` |
+| N2.5 | Login rate limiting | The 6th failed attempt within 15 min for the same account or IP returns 429. Rate-limit counters (here and R2.6) are kept in memory and may reset on restart | `✅` |
+| N2.6 | Role- and ownership-based authorization on every endpoint | Tests cover: a student can't read another student's data, a counselor gets 403 on unlinked students, and non-admins get 403 on `/api/admin/**` | `✅` |
+| N2.7 | Error responses don't leak internals | No stack traces or SQL in any response body | `✅` |
+| N2.8 | Minors' data minimization | Only the fields in R1–R9 and R11 are stored (R11 holds no student data). The birthdate is used only for the age gate and never persisted (R1.13). No third-party tracking | `✅` |
 
-### N4: Maintainability & extensibility `⬜`
-
-| ID | Requirement | Acceptance criterion | Status |
-|----|-------------|----------------------|--------|
-| N4.1 | Modular monolith boundaries enforced | The `ApplicationModules.of(MvpApplication.class).verify()` test passes. Modules: auth/identity, student, counselor, career, feed, reflection, intake, admin, settings, with later ones (guide, assignment) added without touching the existing internals. `settings` depends on no other feature module | `⬜` |
-| N4.2 | Cross-module communication only via public APIs or application events | The Modulith verify test catches any access to another module's `internal` package | `⬜` |
-| N4.3 | Integration tests per module | Each module has ≥1 `@ApplicationModuleTest`. `./mvnw verify` is green | `⬜` |
-| N4.4 | API contract published for the frontend | springdoc serves `/v3/api-docs` and Swagger UI in `dev`, and every endpoint has request/response schemas | `⬜` |
-| N4.5 | Continuous integration | A GitHub Actions workflow runs `./mvnw verify` on Java 25 for every push and PR, and a failing build blocks the merge | `⬜` |
-
-### N5: Operability `⬜`
+### N3: Reliability `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N5.1 | Health and metrics | `/actuator/health` is public. `/actuator/prometheus` and the other actuator endpoints require ADMIN (or aren't exposed in prod) | `⬜` |
-| N5.2 | Structured logs with a request ID | Every log line is JSON with a `requestId`, and the request ID is returned in an `X-Request-Id` response header | `⬜` |
-| N5.3 | Pilot metrics exported to Prometheus | `/actuator/prometheus` exposes gauges matching R9.5 (student count, % ≥3 reflections, % intake completed) | `⬜` |
+| N3.1 | Consistent error format | Every error is RFC 7807 `application/problem+json`. Validation errors list each failing field | `✅` |
+| N3.2 | No partial writes on multi-step operations | Reflection + affinity (R6.5) and intake + seeding (R7.4) are transactional, and tests force a failure to prove the rollback | `✅` |
+| N3.3 | Reflection history is never hard-deleted | Edits create new versions, and no endpoint deletes reflection history | `✅` |
+| N3.4 | Concurrent edits don't double-count | Reflections and affinity rows use optimistic locking (`@Version`), so a stale edit returns 409. A unique (student, career) constraint means a double-submitted reflection can't create two reflections. A test fires two concurrent submits and asserts that only one counts toward affinity | `✅` |
 
-### N6: Cost & portability `⬜`
-
-| ID | Requirement | Acceptance criterion | Status |
-|----|-------------|----------------------|--------|
-| N6.1 | Runs on a single small instance | The app starts and passes N1 with `-Xmx512m`, so it fits a t4g.small-class EC2 instance (2 GB) | `⬜` |
-| N6.2 | No paid third-party services in this phase | The dependency list has no paid SaaS. Media is external embeds | `⬜` |
-| N6.3 | Profile-based DB switch | The `dev` profile uses H2. The `prod` profile reads Postgres connection settings from env vars, with no code changes | `⬜` |
-
-### N7: Data `⬜`
+### N4: Maintainability & extensibility `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N7.1 | Seed data is idempotent | See R10.3 | `⬜` |
-| N7.2 | Timestamps are stored in UTC | Every timestamp column is `TIMESTAMP WITH TIME ZONE`, or an Instant serialized as ISO-8601 UTC | `⬜` |
+| N4.1 | Modular monolith boundaries enforced | The `ApplicationModules.of(MvpApplication.class).verify()` test passes. Modules: identity, counselor, career, feed, reflection, intake, admin, settings and platform (shared web/security plumbing), with later ones (guide, assignment) added without touching the existing internals. `settings` depends on no other feature module | `✅` |
+| N4.2 | Cross-module communication only via public APIs or application events | The Modulith verify test catches any access to another module's `internal` package | `✅` |
+| N4.3 | Integration tests per module | Each module has ≥1 `@ApplicationModuleTest`. `./mvnw verify` is green | `✅` |
+| N4.4 | API contract published for the frontend | springdoc serves `/v3/api-docs` and Swagger UI in `dev`, and every endpoint has request/response schemas | `✅` |
+| N4.5 | Continuous integration | A GitHub Actions workflow runs `./mvnw verify` on Java 25 for every push and PR, and a failing build blocks the merge | `🔵` |
 
-### N8: API conventions `⬜`
+### N5: Operability `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N8.1 | List endpoints are paginated | Every list endpoint accepts `page`/`size` (default 20, max 100, larger values clamped) and returns page metadata. This covers R2.4, R5.6 history, R5.7, R8.1, R9.3, R9.6 and R11.8 | `⬜` |
-| N8.2 | List endpoints have a defined default sort | Reflections sort by `updatedAt`, newest first. Counselor students sort by last active, newest first (R8.1). The audit log and the admin activity log (R11.8) sort newest first | `⬜` |
+| N5.1 | Health and metrics | `/actuator/health` is public. `/actuator/prometheus` and the other actuator endpoints require ADMIN (or aren't exposed in prod) | `✅` |
+| N5.2 | Structured logs with a request ID | Every log line is JSON with a `requestId`, and the request ID is returned in an `X-Request-Id` response header | `✅` |
+| N5.3 | Pilot metrics exported to Prometheus | `/actuator/prometheus` exposes gauges matching R9.5 (student count, % ≥3 reflections, % intake completed) | `✅` |
+
+### N6: Cost & portability `🔵`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| N6.1 | Runs on a single small instance | The app starts and passes N1 with `-Xmx512m`, so it fits a t4g.small-class EC2 instance (2 GB) | `🔵` |
+| N6.2 | No paid third-party services in this phase | The dependency list has no paid SaaS. Media is external embeds | `✅` |
+| N6.3 | Profile-based DB switch | The `dev` profile uses H2. The `prod` profile reads Postgres connection settings from env vars, with no code changes | `✅` |
+
+### N7: Data `✅`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| N7.1 | Seed data is idempotent | See R10.3 | `✅` |
+| N7.2 | Timestamps are stored in UTC | Every timestamp column is `TIMESTAMP WITH TIME ZONE`, or an Instant serialized as ISO-8601 UTC | `✅` |
+
+### N8: API conventions `✅`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| N8.1 | List endpoints are paginated | Every list endpoint accepts `page`/`size` (default 20, max 100, larger values clamped) and returns page metadata. This covers R2.4, R5.6 history, R5.7, R8.1, R9.3, R9.6 and R11.8 | `✅` |
+| N8.2 | List endpoints have a defined default sort | Reflections sort by `updatedAt`, newest first. Counselor students sort by last active, newest first (R8.1). The audit log and the admin activity log (R11.8) sort newest first | `✅` |
 
 _Skipped areas:_ accessibility and browser compatibility (backend only, so they belong to the Next.js frontend), usability (frontend concern; the API supports it through clear errors and `intakePromptDue`), i18n (the pilot is English only, X11), scalability beyond the pilot (a single instance covers 300 students; revisit in the EC2 phase).
 
@@ -274,7 +275,7 @@ _Skipped areas:_ accessibility and browser compatibility (backend only, so they 
 - **D14:** Thin career service kept: `CareerService` only passes calls through.
 - **D15:** Editing or viewing the history of an unreflected career returns 409, not 404: this follows from the "one career at a time" rule (R4.2).
 - **D16:** Abandon only applies to the in-progress card: a second tap returns 409 instead of making the career final.
-- **D17:** Re-abandon is final (assumed until O1 is answered): abandoning a resurfaced career removes it for good and applies the penalty again (penalty × 2).
+- **D17:** Re-abandon is final: abandoning a resurfaced career removes it for good and applies the penalty again (penalty × 2).
 - **D18:** `GET /api/intake` added (beyond the spec): returns the student's current intake so the frontend can pre-fill the edit form.
 - **D19:** Intake threshold configurable (beyond the spec): `intake.min-reflections`, default 3 (R7.1).
 - **D20:** No default profile: the app refuses to start without one.
@@ -290,4 +291,4 @@ _Skipped areas:_ accessibility and browser compatibility (backend only, so they 
 
 ## Open Questions
 
-- **O1:** Re-abandoning a resurfaced career (R4.8): if a student abandons a career that came back through R4.8, is it then permanently gone, and does the R6.7 penalty apply again? Recommendation: yes to both, so R4.6 can eventually return `exhausted: true`: the project owner decides; D17 assumes yes until then
+_None open._

@@ -765,3 +765,8 @@ Append-only, newest at bottom. Not read by default; grep by ID.
 - **D43:** Recorded from `DECISIONS.md` § Theme presets (update 2). Why: none stated. Rejected: none stated.
 - **D44:** Recorded from `DECISIONS.md` § Theme presets (update 2). Why: Other users see it on their next full load; an open tab keeps its theme. Rejected: none stated.
 - **D45:** Recorded from `DECISIONS.md` § Theme presets (update 2). Why: It now uses `bg-destructive text-destructive-foreground`, a pair the token check already asserts for all four presets. Rejected: none stated.
+
+## 2026-11-29: Gap-fill after the restructure (N tags, Summary)
+
+- **Status tags:** N6.1 and N6.5 `✅` (`pnpm test`: 219 passed, token check included). Every other N row that was `⬜` is `🔵`: built, with Playwright specs that weren't run this session. N5.3 stays `🟡` (brand check not signed off) and R1–R12 stay `🔵`. Rejected: running the full e2e suite now (the developer deferred it).
+- **Summary Constraints:** added where `[B-…]` IDs point (`../iterative-reflection-backend/docs/REQUIREMENTS.md`), since that line was in the archived intro. Rejected: none stated.

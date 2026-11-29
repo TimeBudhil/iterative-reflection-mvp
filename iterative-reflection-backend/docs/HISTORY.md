@@ -1,4 +1,4 @@
-# Iterative Reflection MVP: History
+# Iterative Reflection Backend: History
 
 Append-only, newest at bottom. Not read by default; grep by ID.
 
@@ -472,3 +472,17 @@ Append-only, newest at bottom. Not read by default; grep by ID.
 - **D27:** Recorded from `DECISIONS.md` § Implementation decisions (2026-11-18, `spec/mvp` build). Why: Three videos are loose matches: Robotics Engineer, Marine Biologist and Small Business Owner. Rejected: none stated.
 - **D28:** Recorded from `DECISIONS.md` § Implementation decisions (2026-11-18, `spec/mvp` build). Why: Rows are written in their own transaction after the action commits (a `SettingChanged` AFTER_COMMIT listener for `THEME_CHANGED`; an after-commit hook in the admin counselor controller for the counselor actions). This deliberately differs from the same-transaction listener rule of `ReflectionSaved`/`IntakeSaved`: an audit row matters less than the admin action. The cost is a rare action with no row. Rejected: none stated.
 - **D29:** Recorded from `DECISIONS.md` § Implementation decisions (2026-11-18, `spec/mvp` build). Why: It stays in `admin.internal`; `settings` has no dependency on `admin`, so the theme row is written by a listener on `settings.SettingChanged`. `app_settings` (V19_1) is generic key/JSON storage owned by `settings`, with `"key"` quoted because it is reserved in H2. Rejected: none stated.
+
+## 2026-11-29: Gap-fill after the restructure (R7.5, N4.1, D17, O1, status tags, Summary)
+
+- **Status tags:** set against the code. R1–R11 `✅` (`./mvnw verify`: 252 tests, 0 failures); N1.1, N1.2, N6.1 `🔵` (`perf/run-perf.sh` exists, not in CI, not run); N4.5 `🔵` (workflow exists, no GitHub run seen); every other N row `✅`. Rejected: none stated.
+- **R7.5:** added. `GET /api/intake` was built (D18) with no row. `🔵`: the 200 path is tested, the 404 path isn't. Rejected: leaving it as D18 only.
+- **N4.1:** module list matched to the code (no `student` module; `platform` added). Rejected: none stated.
+- **N4.1 old text:** Modules: auth/identity, student, counselor, career, feed, reflection, intake, admin, settings, with later ones (guide, assignment) added without touching the existing internals. `settings` depends on no other feature module
+- **D17:** made firm. The code implements it and `AbandonHttpTest` covers it, which answers O1. Rejected: keeping it an assumption.
+- **D17 old text:** Re-abandon is final (assumed until O1 is answered): abandoning a resurfaced career removes it for good and applies the penalty again (penalty × 2).
+- **O1:** closed. Answer: yes to both, a re-abandon is final and the penalty applies again (D17).
+- **O1 old text:** Re-abandoning a resurfaced career (R4.8): if a student abandons a career that came back through R4.8, is it then permanently gone, and does the R6.7 penalty apply again? Recommendation: yes to both, so R4.6 can eventually return `exhausted: true`: the project owner decides; D17 assumes yes until then
+- **Summary Constraints:** the frontend exists now. Rejected: none stated.
+- **Summary Constraints old text:** **Constraints:** No deadline. Backend only: a REST API consumed by a Next.js + React frontend built afterward. Spring Boot modular monolith (Spring Modulith) with Spring Security. This phase runs locally on H2 with seed data. The later production target is a single AWS EC2 instance with Postgres, and it has to stay cost-efficient.
+- **Project name:** docs titled "Iterative Reflection Backend" to match the folder, not the README's "Iterative Reflection MVP".
