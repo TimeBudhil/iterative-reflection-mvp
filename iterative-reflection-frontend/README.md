@@ -6,10 +6,10 @@ Next.js 16 (App Router), React 19, Tailwind + shadcn/ui, TanStack Query. See `SP
 
 Requires Node 24 (`.nvmrc`) and pnpm via corepack (`corepack enable`).
 
-1. Start the backend (frozen, in `../mvp`):
+1. Start the backend (frozen, in `../iterative-reflection-backend`):
 
    ```bash
-   cd ../mvp && ./mvnw spring-boot:run
+   cd ../iterative-reflection-backend && ./mvnw spring-boot:run
    ```
 
    It listens on `http://localhost:8080` and only accepts the browser origin `http://localhost:5173`

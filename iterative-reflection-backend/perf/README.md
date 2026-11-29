@@ -6,7 +6,7 @@ started by `perf/run-perf.sh`.
 ## Run it
 
 ```
-cd mvp
+cd iterative-reflection-backend
 perf/run-perf.sh            # 300 students, 4 client threads
 perf/run-perf.sh 300 8      # other student count / client concurrency
 ```

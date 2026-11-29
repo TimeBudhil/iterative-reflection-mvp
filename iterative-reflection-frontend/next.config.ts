@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// Must match `career.embed-hosts` in mvp/src/main/resources/application.properties.
+// Must match `career.embed-hosts` in iterative-reflection-backend/src/main/resources/application.properties.
 const EMBED_HOSTS = [
   "youtube.com",
   "www.youtube.com",
