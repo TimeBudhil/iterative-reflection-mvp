@@ -6,13 +6,13 @@ _Last updated: 2026-12-04_
 
 ## Next
 
-- **No open phase:** PLAN phases 01 and 02 are both `✅`; phase 02 (Verification close-out, closes R7.5) is archived in [HISTORY.md](HISTORY.md). Nothing is blocked or in progress. See [PLAN.md](PLAN.md).
-- **Next action:** a choice: plan new work with `to-plan` (PLAN parks EC2 deployment and Postgres in production as "a later phase"; the waiting S-items in PLAN's "Not planned" need an `amend` first), or stop here. Phase 02 is merged into `main` (PR #3); `verify` is a required check on `main`, so every change lands through a PR.
-- **After that:** nothing is scheduled; any new phase comes from `to-plan`.
+- **Phase 03: Explore swipe deck and unlock:** `⬜`, blocked by nothing. Closes R12, R9.7. See [PLAN.md § 03](PLAN.md#03-explore-swipe-deck-and-unlock).
+- **Next action:** frontier task [01-explore-cards-seeded](phases/03-explore-swipe-deck-and-unlock/tasks/01-explore-cards-seeded.md) (tasks 02–08 chain behind it); run `implement-phase 03`. Context: [phases/03-explore-swipe-deck-and-unlock/phase.md](phases/03-explore-swipe-deck-and-unlock/phase.md).
+- **After that:** 03 unblocks 05 (then 06). Phase 04 has no blockers and can run in parallel with 03 now; 05 can run alongside 04. 07 needs 03–06; 08 is last.
 
 ## Open questions
 
-None blocking. [REQUIREMENTS.md](REQUIREMENTS.md) lists none open.
+None blocking.
 
 ## Read rules
 
@@ -44,4 +44,4 @@ Bump `_Last updated_` in each doc you change.
 | [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. None exist now: phases 01 and 02 are archived |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. 03 and 04 have phase docs and tasks, all `⬜` |

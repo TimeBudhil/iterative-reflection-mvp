@@ -787,3 +787,38 @@ Append-only, newest at bottom. Not read by default; grep by ID.
 - **Decisions:** D6, D7, D8, D11, D12, D16, D18, D19, D21, D22, D23, D24, D25, D42
 - **Notable choices:** Playwright checks ran on isolated per-worktree stacks (backend 81NN, Next 52NN, worktree-local H2) so tasks could run in parallel; R11.2 was rechecked on 5173 against the default backend in the review-fix pass; The 401 session-expired redirect skips open pages via isProtectedPath/underPrefix (task 05 bug fix; R2.3 amended to match); The N6.4 standalone-boot e2e skips unless pnpm build has run first; The CSP embed hosts are a literal in security-headers.spec with a parity test against the backend's career.embed-hosts (skipped without the backend checkout); Second review left 14 judgement findings open (test-helper duplication; standalone-boot skip; /terms and in-prefix 404 not asserted for the R2.3 open-page rule)
 - **Branch:** phase/frontend-01-shell-auth-and-routing
+
+## 2026-12-04: Release 2 scoped with grill-requirements (R1.4, R2.1, R3.7, R6.1, R10.8, R14–R24, N3.6–N3.8, N4.3, N5.4, N6.7, S1–S3, S6, S7, X1, X3, X10, X13, X21, D46–D53, O2, O3, O4)
+
+- **D46:** The backend is unfrozen for release 2 (backend D32). The release's features need new endpoints. Rejected: a scoped update, staying frozen.
+- **D47:** Explore is the student home: 10 swipes unlock the feed for good, and Explore stays home afterwards. The owner wants a fast, low-commitment first step before the deeper reflection loop. Rejected: the feed as home after the unlock, the feed as home while a career is in progress.
+- **D48:** Dark mode follows the system by default, with a Light/Dark/System toggle stored in `localStorage` only. A per-device preference needs no backend and doesn't conflict with the admin preset (X14). Rejected: system only, an admin-wide switch.
+- **D49:** Phases 02 and 03 are verified before any release 2 work. Explore changes the feed and the student home, so building on unverified pages would break their tests mid-build. Rejected: verifying in parallel, folding verification into the new phases.
+- **D50:** Terms, privacy and contact are static versioned pages, one checkbox, contact by email link. There's no email backend for a form. Rejected: a contact form with an admin inbox, privacy without acceptance.
+- **D51:** Insights is a My Journey tab with no raw affinity numbers. A number like −0.7 is unhelpful to a student, and a tab keeps the nav small. Rejected: a separate `/student/insights` page.
+- **D52:** Comparison is 2–3 reflected careers picked in My Journey. Only reflected careers have scores to compare. The owner chose scores, open answers, career facts and a chart. Rejected: comparing unreflected or swiped-only careers.
+- **D53:** Swipe has button and arrow-key equivalents. Gesture-only input fails keyboard users and N3.2. Rejected: none.
+- **O2 closed:** production is AWS behind CloudFront (backend D38); which runtime serves Next stays open as O3.
+- **O3, O4:** opened: the frontend runtime behind CloudFront, and the real privacy text and contact address.
+- **S1 old text:** **S1: Reflection version history**: a "See earlier versions" drawer on reviewed careers using `GET /api/careers/{id}/reflection/versions`. _Why stretch:_ the API exists, but the student loop works without it.
+- **S2 old text:** **S2: Celebratory "seen it all" screen**: a summary of verdicts plus some celebration instead of the plain R3.4 empty state. _Why stretch:_ polish.
+- **S3 old text:** **S3: Dark mode**: follow the system theme, as a `.dark` variant of each R13 preset's slots (no component changes). _Why stretch:_ not chosen as out, but not needed for the pilot.
+- **X1 old text:** **X1: Backend changes beyond B-R11**: the `../iterative-reflection-backend` API is otherwise frozen. Other gaps (saved careers, student stats) are derived on the client or cut.
+- **X3 old text:** **X3: Student view of top interests and abandoned careers**: only the counselor API exposes them. Needs a backend change (backend S4).
+- **X10 old text:** **X10: Email change, account deletion, data export, admin password reset**: no API (backend X18, S2, S3).
+- **X13 old text:** **X13: Phase 2/3 features (assignments, guides)**: later backend phases (backend X1–X3, S1).
+- **R1.4 old text:** | R1.4 | Sign up with email, password, display name, birthdate, terms checkbox and an optional counselor code | A valid submit gets 201 from `POST /api/auth/signup`, then the app **automatically signs in** with the same credentials (signup doesn't start a session) and lands on `/student/feed` | `✅` |
+- **R2.1 old text:** | R2.1 | Root and role homes | `/` redirects based on `GET /api/me`: 401 → `/signin`, STUDENT → `/student/feed`, COUNSELOR → `/counselor/students`, ADMIN → `/admin/metrics` | `✅` |
+- **R6.1 old text:** | R6.1 | My Journey's data comes only from `GET /api/students/me/reflections` | The page fetches every page at `size=100` and computes everything client-side. My Journey calls no other endpoint (other pages, e.g. R4.5 and R5.4, may reuse the same query) | `🔵` |
+- **O2 old text:** **O2:** Which production host: the same EC2 behind nginx, or another Node host? Either way `/api` must stay same-origin and served over HTTPS: picked with the backend's EC2 phase
+
+## 2026-12-04: Decisions for phase 02 (D54, D55)
+
+- **D54:** Lighthouse (N1.1) is a manual run on the standalone build, scores recorded in HISTORY. It's a one-off measurement for a pilot, the method is already known (cookie set in Playwright Chromium, Lighthouse attached with `--port`, `--disable-storage-reset`), and scores vary between machines, so a scripted gate would be flaky and CI doesn't run e2e anyway. Rejected: adding Lighthouse as a dev dependency with a scripted check.
+- **D55:** The student-loop e2e specs run on all three Playwright engines against the dev backend in phase 02. N4.1 is checked here, and the dev session cookie isn't `Secure`, so WebKit works without HTTPS; axe, keyboard and layout checks are engine-independent enough to stay on Chromium, as they did when built. Rejected: Chromium only, leaving the other engines to phase 04's smoke run (it covers one flow, not every student page).
+
+## 2026-12-04: Decisions for phase 03 (D56, D57, D58)
+
+- **D56:** Phase 03 verifies R10.1–R10.7; R10.8 waits for release 2. R10.8 was added to R10 when release 2 was scoped and needs a new backend field ([B-R9.7]), and D49 puts verification before any release 2 work. Rejected: building R10.8 in phase 03, moving R10.8 to its own capability.
+- **D57:** Phase 03 runs the axe sweep and keyboard-only paths for its own pages and fixes failures, but phase 02 moves the N3.1/N3.2 tags. The specs already cover every role, and splitting one N row's tag between two phases would make its roll-up ambiguous. Rejected: phase 03 owning N3.1/N3.2 for portal pages, skipping accessibility checks in phase 03.
+- **D58:** Verification gaps are fixed in code, not by rewriting the requirement, unless the dev backend makes the criterion impossible (then amend). The rows are the spec the pilot was scoped against. Rejected: amending rows to match the built code, logging gaps for later.

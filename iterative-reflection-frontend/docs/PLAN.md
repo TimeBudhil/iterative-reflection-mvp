@@ -2,7 +2,7 @@
 
 Ordered phases of R-ids from [REQUIREMENTS.md](REQUIREMENTS.md). No task text here; tasks live in `phases/NN-slug/tasks/`.
 
-_Last updated: 2026-12-03_
+_Last updated: 2026-12-04_
 
 ## Phases
 
@@ -20,14 +20,14 @@ _Last updated: 2026-12-03_
 - **Closes:** R3 (career feed), R4 (career experience), R5 (reflection form), R6 (My Journey), R7 (intake), R8 (student settings). Also checks N1 (performance), N3.1–N3.3 (accessibility basics), N4 (browsers and screen sizes), N5.1 (student finishes the core loop unaided) and N5.2 (consistent error copy).
 - **Why here:** it needs the shell and guards from 01. It's the core loop the pilot measures, so its checks come before the deploy close-out.
 - **Done when:** a student goes from sign-up through 3 reflections and the intake to My Journey with no help, every R3–R8 acceptance check passes, and the Lighthouse and accessibility checks pass.
-- **Phase doc:** not written yet
+- **Phase doc:** [phases/02-student-loop/phase.md](phases/02-student-loop/phase.md)
 
 ## 03: Counselor and admin portals
 
 - **Closes:** R9 (counselor portal: join code, linked students, student detail, settings), R10 (admin portal: metrics, counselors, audit log, settings).
 - **Why here:** it needs only 01's shell and guards, so it runs in parallel with 02.
 - **Done when:** every R9 and R10 acceptance check passes against the dev backend.
-- **Phase doc:** not written yet
+- **Phase doc:** [phases/03-counselor-and-admin-portals/phase.md](phases/03-counselor-and-admin-portals/phase.md)
 
 ## 04: Deploy and theme close-out
 
