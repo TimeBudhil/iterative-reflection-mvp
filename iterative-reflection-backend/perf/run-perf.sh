@@ -25,7 +25,13 @@ DB="jdbc:h2:file:$WORK/db/perf;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NU
 java "$HEAP" -jar "$JAR" --spring.profiles.active=dev --server.port="$PORT" --spring.datasource.url="$DB" \
   --logging.level.root=WARN > "$WORK/app.log" 2>&1 &
 APP=$!
-trap 'kill $APP 2>/dev/null || true' EXIT
+stop_app() {
+  kill "$APP" 2>/dev/null || true
+  wait "$APP" 2>/dev/null || true   # wait for the JVM to exit, so the port is free when the script returns
+}
+trap stop_app EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 for _ in $(seq 1 120); do
   curl -fs "http://localhost:$PORT/actuator/health" >/dev/null 2>&1 && break
