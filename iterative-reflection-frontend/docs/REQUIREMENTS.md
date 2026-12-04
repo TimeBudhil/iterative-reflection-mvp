@@ -42,12 +42,12 @@ _Last updated: 2026-12-04_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R3.1 | Shows exactly one career card from `GET /api/feed/next` | The card shows the title, summary, tags (as chips) and "~N min". No other careers are listed or browsable | `🟡` |
-| R3.2 | Start / Continue | The feed card carries both `lastPage` and `lastViewedPage`, so the label comes from the card alone, with no extra fetch. The button reads "Start" when there's no progress yet, and "Continue (page n of m)" otherwise. Viewing a page refreshes the feed, so the label is never stale. It opens `/student/careers/[id]` | `🟡` |
-| R3.3 | The card is stable | Refreshing or signing out and back in shows the same card until it's reflected on or abandoned (backend [B-R4.1]) | `🟡` |
-| R3.4 | Exhausted state | `{career: null, exhausted: true}` shows "You've explored every career." with a link to My Journey, not an error | `🟡` |
-| R3.5 | Intake prompt modal | When `/api/me` returns `intakePromptDue: true` on the feed, a modal offers "Fill it in" (→ `/student/intake`) and "Not now" (`POST /api/intake/dismiss`). After either choice the modal doesn't come back on reload | `🟡` |
-| R3.6 | Progress | While the student has fewer than 3 reflections, the card shows a progress bar and "n of 3 reflections" toward unlocking the intake, and the line goes away after the 3rd. Once n > 0 the feed shows "n career(s) explored" (n = reflections; hidden at 0). There is no "of N" total yet: no endpoint exposes the career count | `🟡` |
+| R3.1 | Shows exactly one career card from `GET /api/feed/next` | The card shows the title, summary, tags (as chips) and "~N min". No other careers are listed or browsable | `✅` |
+| R3.2 | Start / Continue | The feed card carries both `lastPage` and `lastViewedPage`, so the label comes from the card alone, with no extra fetch. The button reads "Start" when there's no progress yet, and "Continue (page n of m)" otherwise. Viewing a page refreshes the feed, so the label is never stale. It opens `/student/careers/[id]` | `✅` |
+| R3.3 | The card is stable | Refreshing or signing out and back in shows the same card until it's reflected on or abandoned (backend [B-R4.1]) | `✅` |
+| R3.4 | Exhausted state | `{career: null, exhausted: true}` shows "You've explored every career." with a link to My Journey, not an error | `✅` |
+| R3.5 | Intake prompt modal | When `/api/me` returns `intakePromptDue: true` on the feed, a modal offers "Fill it in" (→ `/student/intake`) and "Not now" (`POST /api/intake/dismiss`). After either choice the modal doesn't come back on reload | `✅` |
+| R3.6 | Progress | While the student has fewer than 3 reflections, the card shows a progress bar and "n of 3 reflections" toward unlocking the intake, and the line goes away after the 3rd. Once n > 0 the feed shows "n career(s) explored" (n = reflections; hidden at 0). There is no "of N" total yet: no endpoint exposes the career count | `✅` |
 | R3.7 | Locked feed before the unlock | While `GET /api/feed/next` returns `locked: true` [B-R12.6], the feed shows "n of 10 swipes to unlock reflection" with a progress bar and a link to Explore, and no card | `⬜` |
 
 ### R4: Career experience (`/student/careers/[id]`) `🟡`
@@ -74,24 +74,24 @@ _Last updated: 2026-12-04_
 | R5.6 | Stale or locked states | A 409 because the last page wasn't viewed sends the student back to the experience. Any other 409 on submit shows "not open for reflection" with a link to the feed. A 409 from a concurrent `PUT` (the backend's optimistic lock; requests carry no version, so stale tabs can't be detected) shows "Someone saved this reflection at the same time. Reload and try again." and refetches the reflection | `🟡` |
 | R5.7 | Filled scale and verdict control | The 1–10 scale fills segments 1 to n in `primary` and leaves the rest empty (native radios, so keyboard and form state are unchanged). The verdict control picks its selected color from the shared verdict mapping (R6.6) | `🟡` |
 
-### R6: My Journey (`/student/journey`): Saved Careers + Progress `🟡`
+### R6: My Journey (`/student/journey`): Saved Careers + Progress `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R6.1 | My Journey's Reflections tab gets its data only from `GET /api/students/me/reflections` | The page fetches every page at `size=100` and computes everything client-side. The Reflections tab calls no other endpoint (the Insights tab, R15, has its own) (other pages, e.g. R4.5 and R5.4, may reuse the same query) | `🟡` |
-| R6.2 | Progress stat strip | Shows the number of careers reflected on, YES / MAYBE / NO counts, and the average score per dimension. The numbers match the reflection list exactly | `🟡` |
-| R6.3 | "Saved" list = YES + MAYBE by default | Filter tabs are Saved (YES+MAYBE, default), YES, MAYBE, NO and All. Each row shows the career title, verdict badge and last-updated date, newest first | `🟡` |
-| R6.4 | Rows open the career | Clicking a row opens `/student/careers/[id]` in review mode (R4.5). Each row also has an "Edit reflection" action | `🟡` |
-| R6.5 | Empty state | With 0 reflections: "Reflect on your first career to see your journey here." with a link to the feed | `🟡` |
-| R6.6 | Verdict colors and bar | One shared mapping styles every verdict chip, bar and badge: YES `positive`, MAYBE a `highlight` tint chip (painted over an opaque `surface`), NO neutral `muted` (red is reserved for destructive actions and Denied). The stat strip adds a horizontal bar with segment widths proportional to the YES / MAYBE / NO counts, with an accessible label listing them. The counts stay as text. One verdict kind renders a single full-width segment, and 0 reflections shows no bar | `🟡` |
+| R6.1 | My Journey's Reflections tab gets its data only from `GET /api/students/me/reflections` | The page fetches every page at `size=100` and computes everything client-side. The Reflections tab calls no other endpoint (the Insights tab, R15, has its own) (other pages, e.g. R4.5 and R5.4, may reuse the same query) | `✅` |
+| R6.2 | Progress stat strip | Shows the number of careers reflected on, YES / MAYBE / NO counts, and the average score per dimension. The numbers match the reflection list exactly | `✅` |
+| R6.3 | "Saved" list = YES + MAYBE by default | Filter tabs are Saved (YES+MAYBE, default), YES, MAYBE, NO and All. Each row shows the career title, verdict badge and last-updated date, newest first | `✅` |
+| R6.4 | Rows open the career | Clicking a row opens `/student/careers/[id]` in review mode (R4.5). Each row also has an "Edit reflection" action | `✅` |
+| R6.5 | Empty state | With 0 reflections: "Reflect on your first career to see your journey here." with a link to the feed | `✅` |
+| R6.6 | Verdict colors and bar | One shared mapping styles every verdict chip, bar and badge: YES `positive`, MAYBE a `highlight` tint chip (painted over an opaque `surface`), NO neutral `muted` (red is reserved for destructive actions and Denied). The stat strip adds a horizontal bar with segment widths proportional to the YES / MAYBE / NO counts, with an accessible label listing them. The counts stay as text. One verdict kind renders a single full-width segment, and 0 reflections shows no bar | `✅` |
 
-### R7: Intake (`/student/intake`) `🟡`
+### R7: Intake (`/student/intake`) `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R7.1 | Form built from `GET /api/intake/questions` | TAGS questions render as multi-select chips grouped by tag category. TEXT questions render as textareas. Adding a question in the DB shows up without frontend changes | `🟡` |
-| R7.2 | New vs edit | When `GET /api/intake` returns 200, the form is prefilled and saves with `PUT`. On 404 it's empty and saves with `POST`. Success shows a toast and goes to the feed (new) or Settings (edit) | `🟡` |
-| R7.3 | Not yet available | With fewer than 3 reflections (409 on submit), the page shows "The intake opens after your 3rd reflection." instead of the form | `🟡` |
+| R7.1 | Form built from `GET /api/intake/questions` | TAGS questions render as multi-select chips grouped by tag category. TEXT questions render as textareas. Adding a question in the DB shows up without frontend changes | `✅` |
+| R7.2 | New vs edit | When `GET /api/intake` returns 200, the form is prefilled and saves with `PUT`. On 404 it's empty and saves with `POST`. Success shows a toast and goes to the feed (new) or Settings (edit) | `✅` |
+| R7.3 | Not yet available | With fewer than 3 reflections (409 on submit), the page shows "The intake opens after your 3rd reflection." instead of the form | `✅` |
 
 ### R8: Student Settings (`/student/settings`) `🟡`
 
@@ -289,12 +289,12 @@ _Last updated: 2026-12-04_
 
 ## Non-functional
 
-### N1: Performance `🔵`
+### N1: Performance `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N1.1 | Fast first load | Lighthouse desktop performance ≥90 on `/signin` and `/student/feed` (production `standalone` build) | `🔵` |
-| N1.2 | Fast in-app navigation | Client-side navigation between portal pages renders the new page (skeleton or content) in <500 ms against the local dev backend | `🔵` |
+| N1.1 | Fast first load | Lighthouse desktop performance ≥90 on `/signin` and `/student/feed` (production `standalone` build) | `🟡` |
+| N1.2 | Fast in-app navigation | Client-side navigation between portal pages renders the new page (skeleton or content) in <500 ms against the local dev backend | `🟡` |
 
 ### N2: Security & privacy `✅`
 
@@ -333,7 +333,7 @@ _Last updated: 2026-12-04_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | N5.1 | A student finishes the core loop unaided | From a fresh signup, the student reaches a submitted reflection with at most these clicks on top of reading pages: Start → Next × pages → Reflect → Submit | `🔵` |
-| N5.2 | Consistent error copy | Every backend status a page can receive (400/401/403/404/409/429/5xx) has written copy (R1–R10). A raw JSON or stack text never shows, and neither does the backend's free-text `detail`. The one exception is per-field `errors[]` messages, which show under their inputs as R1.5 requires | `🔵` |
+| N5.2 | Consistent error copy | Every backend status a page can receive (400/401/403/404/409/429/5xx) has written copy (R1–R10). A raw JSON or stack text never shows, and neither does the backend's free-text `detail`. The one exception is per-field `errors[]` messages, which show under their inputs as R1.5 requires | `🟡` |
 | N5.3 | No brand look-alikes | Before R13 merges, HISTORY.md records, for each preset, its `primary` + `highlight` pair, the nearest well-known brands that use a similar pairing, and why it isn't a look-alike. Drafted by Claude, signed off by the developer (draft recorded in HISTORY.md under D40–D45, "N5.3 brand check"; developer sign-off pending) | `🟡` brand check drafted; developer sign-off pending |
 | N5.4 | Zero-click start | After signup the student is on Explore and can swipe with no extra click. The unlock progress (R14.5) is visible without scrolling at 1280 px | `⬜` |
 

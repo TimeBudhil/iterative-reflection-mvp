@@ -16,6 +16,11 @@ test("shows stats, tabs and rows from the reflections list and calls nothing els
     const u = new URL(r.url());
     if (u.pathname.startsWith("/api/")) apis.push(`${r.method()} ${u.pathname}`);
   });
+  const listCalls: URL[] = [];
+  page.on("request", (r) => {
+    const u = new URL(r.url());
+    if (u.pathname === "/api/students/me/reflections") listCalls.push(u);
+  });
   await page.goto("/student/journey");
   await expect(page.getByTestId("journey-row")).toHaveCount(3); // Saved = YES + MAYBE
 
@@ -61,8 +66,25 @@ test("shows stats, tabs and rows from the reflections list and calls nothing els
   // The page itself called nothing but the reflections list (and the session probe /api/me).
   expect(apis.filter((c) => c !== "GET /api/me" && c !== "GET /api/settings/theme" && c !== "GET /api/students/me/reflections")).toEqual([]);
 
-  await rows.first().getByRole("link").first().click();
-  await expect(page).toHaveURL(/\/student\/careers\/\d+$/);
+  // R6.1: the page asks the reflections list for page 0 at size=100 (the test's own fetch above is not counted).
+  expect(listCalls.length).toBeGreaterThan(0);
+  expect(listCalls[0].searchParams.get("page")).toBe("0");
+  for (const u of listCalls) expect(u.searchParams.get("size")).toBe("100");
+
+  // R6.4: every row carries "Edit reflection" to that career's form; the title opens review mode.
+  await page.getByRole("tab", { name: "All", exact: true }).click();
+  for (let i = 0; i < 4; i++) {
+    const row = rows.nth(i);
+    const edit = row.getByRole("link", { name: "Edit reflection" });
+    await expect(edit).toBeVisible();
+    await expect(edit).toHaveAttribute("href", /\/student\/careers\/\d+\/reflect$/);
+  }
+  const first = rows.first();
+  const href = await first.getByRole("link").first().getAttribute("href");
+  await first.getByRole("link").first().click();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+  await expect(page.locator("article")).toHaveAttribute("data-mode", "review");
+  await expect(page.getByRole("link", { name: "Edit reflection" }).or(page.getByRole("button", { name: "Edit reflection" }))).toBeVisible();
 
 });
 
@@ -74,4 +96,63 @@ test("zero reflections shows the empty state linking to the feed", async ({ page
   await expect(page.getByRole("img", { name: /^Verdict split:/ })).toHaveCount(0);
   await page.getByRole("link", { name: "Go to the feed" }).click();
   await expect(page).toHaveURL(/\/student\/feed$/);
+});
+
+const paint = (loc: import("@playwright/test").Locator) =>
+  loc.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { bg: cs.backgroundColor, image: cs.backgroundImage };
+  });
+
+test("verdict colors: YES positive, MAYBE a highlight tint over opaque surface, NO muted and never red; bar proportional", async ({ page }) => {
+  const student = await seedLinkedStudent({ reflections: 4, abandon: false, intake: false }); // YES, MAYBE, NO, YES
+  await signIn(page, student);
+  await page.goto("/student/journey");
+  await page.getByRole("tab", { name: "All", exact: true }).click();
+  const rows = page.getByTestId("journey-row");
+  await expect(rows).toHaveCount(4);
+
+  const token = (name: string) =>
+    page.evaluate((n) => {
+      const probe = document.createElement("div");
+      probe.style.backgroundColor = `var(${n})`;
+      document.body.appendChild(probe);
+      const c = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return c;
+    }, name);
+  const [positive, muted, surface, highlight] = await Promise.all([token("--positive"), token("--muted"), token("--surface"), token("--highlight")]);
+  const badge = (v: string) => rows.locator("span", { hasText: new RegExp(`^${v}$`) }).first();
+
+  expect((await paint(badge("YES"))).bg).toBe(positive);
+  expect((await paint(badge("NO"))).bg).toBe(muted);
+  const maybe = await paint(badge("MAYBE"));
+  expect(maybe.bg).toBe(surface); // opaque surface underneath
+  expect(maybe.image).toContain("linear-gradient"); // the highlight tint on top
+  expect(maybe.image).not.toBe("none");
+  // NO is never red.
+  const no = await paint(badge("NO"));
+  const [r, g, b] = no.bg.match(/\d+/g)!.map(Number);
+  expect(r > g + 40 && r > b + 40).toBe(false);
+
+  const bar = page.getByRole("img", { name: /^Verdict split:/ });
+  const segs = bar.locator("> div");
+  await expect(segs).toHaveCount(3);
+  const total = (await bar.boundingBox())!.width;
+  const widths = await Promise.all([0, 1, 2].map(async (i) => (await segs.nth(i).boundingBox())!.width / total));
+  expect(widths[0]).toBeCloseTo(0.5, 1); // YES 2 of 4
+  expect(widths[1]).toBeCloseTo(0.25, 1);
+  expect(widths[2]).toBeCloseTo(0.25, 1);
+  expect((await paint(segs.nth(1))).bg).toBe(highlight);
+});
+
+test("one verdict kind fills the whole bar", async ({ page }) => {
+  const student = await seedLinkedStudent({ reflections: 1, abandon: false, intake: false }); // YES only
+  await signIn(page, student);
+  await page.goto("/student/journey");
+  const bar = page.getByRole("img", { name: "Verdict split: 1 YES" });
+  const segs = bar.locator("> div");
+  await expect(segs).toHaveCount(1);
+  const [barBox, segBox] = await Promise.all([bar.boundingBox(), segs.first().boundingBox()]);
+  expect(segBox!.width).toBeCloseTo(barBox!.width, 0);
 });
