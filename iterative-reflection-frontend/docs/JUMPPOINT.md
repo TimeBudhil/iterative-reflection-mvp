@@ -2,17 +2,17 @@
 
 Read this first, every session. It points to the rest; read only what the task needs.
 
-_Last updated: 2026-12-03_
+_Last updated: 2026-12-04_
 
 ## Next
 
 - **Phase 02: Student loop:** `⬜`, blocked by nothing (01 is `✅`). Closes R3, R4, R5, R6, R7, R8. See [PLAN.md § 02](PLAN.md#02-student-loop).
-- **Next action:** first merge this branch (`phase/frontend-01-shell-auth-and-routing`) into `main` via a PR, since `main` now requires the `verify` CI check. Then no phase doc yet: run `to-phase-doc` on phase 02, and on phase 03 Counselor and admin portals (R9, R10), then `to-tasks` on each. Phase 01 is built and archived.
-- **After that:** 02 and 03 can run in parallel (both need only 01); then 04 Deploy and theme close-out (R12, R13), blocked by 02 and 03.
+- **Next action:** frontier tasks [01](phases/02-student-loop/tasks/01-verify-feed.md), [02](phases/02-student-loop/tasks/02-verify-experience.md), [03](phases/02-student-loop/tasks/03-verify-reflection-form.md), [04](phases/02-student-loop/tasks/04-verify-my-journey.md), [05](phases/02-student-loop/tasks/05-verify-intake.md), [06](phases/02-student-loop/tasks/06-verify-student-settings.md), [07](phases/02-student-loop/tasks/07-student-a11y-and-widths.md), [08](phases/02-student-loop/tasks/08-student-error-copy.md), [09](phases/02-student-loop/tasks/09-student-performance.md); then run `implement-phase 02`. Context: [phases/02-student-loop/phase.md](phases/02-student-loop/phase.md).
+- **After that:** 03 Counselor and admin portals can run in parallel with 02 now (its tasks are written); 04 Deploy and theme close-out follows once 02 and 03 are `✅`.
 
 ## Open questions
 
-- **O1:** the real terms text and version (R1.7); a placeholder ships, so it stays open and must be settled before any school uses the app. Not a blocker for 02 or 03. See [REQUIREMENTS.md § Open Questions](REQUIREMENTS.md#open-questions).
+None blocking.
 
 ## Read rules
 
@@ -44,4 +44,4 @@ Bump `_Last updated_` in each doc you change.
 | [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. None now: phase 01 is archived, 02 and 03 have no phase docs yet |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Now: 02-student-loop (11 tasks, all `⬜`) and 03-counselor-and-admin-portals (7 tasks, all `⬜`) |

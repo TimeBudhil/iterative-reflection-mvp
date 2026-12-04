@@ -25,7 +25,7 @@ class InProgressGuardHttpTest extends FeedTestSupport {
 
 	@Test
 	void doubleTappedAbandonIsRejectedTheSecondTime() {
-		Session s = signedInStudent();
+		Session s = unlockedStudent();
 		long served = nextId(s);
 		viewPage(s, served, 1).expectStatus().isOk();
 		abandon(s, served).expectStatus().isNoContent();
@@ -34,7 +34,7 @@ class InProgressGuardHttpTest extends FeedTestSupport {
 
 	@Test
 	void careerNeverServedCannotBeOpenedViewedAbandonedOrReflectedOn() {
-		Session s = signedInStudent();
+		Session s = unlockedStudent();
 		long other = careerId("Fixture Career Alpha");
 		serve(s, careerId("Fixture Career Beta"));
 		experience(s, other).expectStatus().isEqualTo(409);
@@ -45,7 +45,7 @@ class InProgressGuardHttpTest extends FeedTestSupport {
 
 	@Test
 	void noCardStoredMeansNoCareerIsOpenable() {
-		Session s = signedInStudent();
+		Session s = unlockedStudent();
 		long career = careerId("Fixture Career Alpha");
 		experience(s, career).expectStatus().isEqualTo(409);
 		viewPage(s, career, 1).expectStatus().isEqualTo(409);
@@ -54,7 +54,7 @@ class InProgressGuardHttpTest extends FeedTestSupport {
 
 	@Test
 	void reflectedCareerStaysOpenableForReview() {
-		Session s = signedInStudent();
+		Session s = unlockedStudent();
 		long career = careerId("Fixture Career Alpha");
 		serve(s, career);
 		reflect(s, career, 7);

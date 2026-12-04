@@ -24,6 +24,12 @@ public interface CareerCatalog {
 	/** The tags with these ids (unknown ids are absent), one query. */
 	java.util.Map<Long, TagView> tagsByIds(java.util.Collection<Long> tagIds);
 
+	/** The career's explore card; empty if the career doesn't exist or has none. */
+	Optional<ExploreCard> exploreCard(long careerId);
+
+	/** The explore cards of these careers, keyed by career id (careers without a card are absent), one query. */
+	java.util.Map<Long, ExploreCard> exploreCards(java.util.Collection<Long> careerIds);
+
 	/** Every taxonomy tag (all categories, clusters included), ordered by category then name. */
 	List<TagView> allTags();
 

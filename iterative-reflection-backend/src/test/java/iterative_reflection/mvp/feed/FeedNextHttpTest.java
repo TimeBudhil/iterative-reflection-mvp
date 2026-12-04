@@ -15,7 +15,7 @@ class FeedNextHttpTest extends FeedTestSupport {
 
 	@Test
 	void newStudentGetsFirstCareerInDefaultOrderWithCardFields() {
-		Session s = signedInStudent();
+		Session s = unlockedStudent();
 		long first = activeOrder().get(0);
 		next(s).expectStatus().isOk().expectBody()
 				.jsonPath("$.exhausted").isEqualTo(false)
@@ -32,6 +32,7 @@ class FeedNextHttpTest extends FeedTestSupport {
 		String email = uniqueEmail();
 		createUser(email, "correct horse battery", "STUDENT", false);
 		Session s = signIn(email, "correct horse battery");
+		unlock(s);
 		Long first = nextId(s);
 		assertThat(nextId(s)).isEqualTo(first);
 		Session again = signIn(email, "correct horse battery");
@@ -40,7 +41,7 @@ class FeedNextHttpTest extends FeedTestSupport {
 
 	@Test
 	void requestingOrStartingADifferentCareerWhileOneIsInProgressIs409() {
-		Session s = signedInStudent();
+		Session s = unlockedStudent();
 		long served = nextId(s);
 		long other = activeOrder().stream().filter(id -> id != served).findFirst().orElseThrow();
 		http.get().uri("/api/careers/{id}/experience", other).headers(s::apply).exchange()
@@ -53,7 +54,7 @@ class FeedNextHttpTest extends FeedTestSupport {
 
 	@Test
 	void reflectingClearsInProgressAndNeverReappears() {
-		Session s = signedInStudent();
+		Session s = unlockedStudent();
 		List<Long> order = activeOrder();
 		long first = nextId(s);
 		assertThat(first).isEqualTo(order.get(0));
@@ -65,7 +66,7 @@ class FeedNextHttpTest extends FeedTestSupport {
 
 	@Test
 	void walksWholeActiveCatalogInOrderSkipsRetiredThenIsExhausted() {
-		Session s = signedInStudent();
+		Session s = unlockedStudent();
 		List<Long> expected = activeOrder();
 		List<Long> retired = jdbc.queryForList("select id from careers where active = false", Long.class);
 		List<Long> served = new ArrayList<>();
@@ -80,12 +81,13 @@ class FeedNextHttpTest extends FeedTestSupport {
 		assertThat(served).containsExactlyInAnyOrderElementsOf(expected).doesNotContainAnyElementsOf(retired);
 		next(s).expectStatus().isOk().expectBody()
 				.jsonPath("$.career").isEmpty()
-				.jsonPath("$.exhausted").isEqualTo(true);
+				.jsonPath("$.exhausted").isEqualTo(true)
+				.jsonPath("$.locked").isEqualTo(false);
 	}
 
 	@Test
 	void careerRetiredWhileInProgressIsReplacedByNextActive() {
-		Session s = signedInStudent();
+		Session s = unlockedStudent();
 		long first = nextId(s);
 		jdbc.update("update careers set active = false where id = ?", first);
 		try {

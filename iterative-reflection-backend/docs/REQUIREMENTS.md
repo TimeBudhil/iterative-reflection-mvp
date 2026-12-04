@@ -1,19 +1,19 @@
 # Iterative Reflection Backend: Requirements
 
-_Last updated: 2026-12-03_
+_Last updated: 2026-12-04_
 
 ## Summary
 
 **Problem:** Students don't know what careers fit them, and school counselors (≈1:328 ratio) can't give individualized guidance. Students need a self-directed way to test careers against their own interests, values and lifestyle, and counselors need a summary of that self-discovery so they can step in with real opportunities.
-**Users:** High-school students (13+) who work through immersive career "experiences" on their own and reflect on each one. Counselors get a read-only view of the students who linked to them. A minimal admin manages counselor accounts.
-**Success looks like:** In a pilot of 15–300 students, ≥60% of signed-up students reflect on ≥3 careers and ≥20% complete the intake form (measured by R9.5). Each student narrows down at least one career at a time with a Yes/Maybe/No verdict.
-**Constraints:** No deadline. Backend only: a REST API consumed by the Next.js frontend in `../iterative-reflection-frontend`. Frozen after the MVP; changes only where the frontend's requirements ask for one (R11, update 2). Spring Boot modular monolith (Spring Modulith) with Spring Security. Runs locally on H2 with seed data. The later production target is a single AWS EC2 instance with Postgres, and it has to stay cost-efficient.
+**Users:** High-school students (13+) who work through immersive career "experiences" on their own and reflect on each one. Before that they swipe through short Explore cards, which unlock the reflection feed (R12). Counselors get a read-only view of the students who linked to them. A minimal admin manages counselor accounts and student account deletions.
+**Success looks like:** In a pilot of 15–300 students, ≥60% of signed-up students reflect on ≥3 careers and ≥20% complete the intake form (measured by R9.5). Each student narrows down at least one career at a time with a Yes/Maybe/No verdict. Release 2 (R12–R18): ≥60% of signed-up students reach the 10-swipe unlock (R9.7), and ≥30% of students with ≥3 reflections open a comparison at least once.
+**Constraints:** No deadline. Backend only: a REST API consumed by the Next.js frontend in `../iterative-reflection-frontend`. Unfrozen for release 2 (D32): new capabilities R12–R18 are added freely, and existing behaviour changes only through these rows. Spring Boot modular monolith (Spring Modulith) with Spring Security. Runs locally on H2 with seed data. Production is AWS Lambda behind CloudFront (D38, R18), re-architected only after the release 2 features are built and verified, within ≤ $20/month (N6.4).
 
 **Status tags:** `⬜` new · `🟡` partial · `🔵` built, not verified · `✅` verified.
 
 ## In-Scope
 
-### R1: Accounts & authentication `✅`
+### R1: Accounts & authentication `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -30,6 +30,7 @@ _Last updated: 2026-12-03_
 | R1.9 | Any signed-in user can change their own password | `PUT /api/me/password {currentPassword, newPassword}` returns 204. A wrong current password returns 400. The new password follows R1.3. The session ID rotates | `✅` |
 | R1.10 | Forced password change on a temporary password | A user flagged `mustChangePassword` (counselors created by R9.2) gets 403 on every endpoint except `GET /api/me`, `PUT /api/me/password` and `POST /api/auth/signout`. A successful change clears the flag | `✅` |
 | R1.11 | A student can change their display name | `PATCH /api/me {displayName}` returns 200. Other fields in the payload (email, role) are ignored. Changing the email is out of scope (X18) | `✅` |
+| R1.14 | Privacy-policy acceptance is recorded at signup (D37) | A signup without `acceptedPrivacyVersion` returns 400. The accepted version and a UTC timestamp are stored on the user, alongside the R1.12 terms version. Existing users aren't forced to accept (X16) | `⬜` |
 
 ### R2: Counselor linking (student-consented access) `✅`
 
@@ -127,6 +128,7 @@ _Last updated: 2026-12-03_
 | R9.4 | The admin can deactivate and reactivate a counselor (no hard delete) | `PATCH /api/admin/counselors/{id} {active:false}` invalidates the counselor's sessions. Their sign-in then returns the generic 401, and their links grant no access (R2.9). `{active:true}` restores sign-in and existing links | `✅` |
 | R9.5 | Pilot-metrics endpoint | `GET /api/admin/pilot-metrics` returns total students, % with ≥3 reflections, % intake completed and the YES/MAYBE/NO distribution. It counts only active STUDENT accounts not flagged `demo`, all-time by default, with optional `from`/`to` filters on signup date | `✅` |
 | R9.6 | The admin can view the counselor audit log | `GET /api/admin/audit?studentId=` returns the R8.6 rows, newest first, paginated per N8.1. Rows are kept indefinitely (retention policy: X17) | `✅` |
+| R9.7 | Pilot metrics report the Explore unlock rate | `GET /api/admin/pilot-metrics` also returns the % of counted students who are unlocked (R12.6), under the same filters as R9.5 | `✅` |
 
 ### R10: Local dev environment & seed data `✅`
 
@@ -151,20 +153,92 @@ _Last updated: 2026-12-03_
 | R11.8 | The admin reads the activity log | `GET /api/admin/activity` returns rows `{createdAt, adminName, action, detail}`, newest first, paginated per N8.1. A non-admin gets 403 | `✅` |
 | R11.9 | The backend stores only the preset id | No colors are stored or returned. Palettes live in the frontend | `✅` |
 
+### R12: Explore (swipe deck) and the reflection unlock (release 2) `✅`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R12.1 | Every active career has a seeded explore card (D39) | Each card has a 1–2 sentence hook, at most one VIDEO_EMBED or IMAGE_URL block (allowlisted per R3.3) and at most 2 EXTERNAL_LINK blocks. A card breaking any of these fails validation and the app refuses to seed it. The R10.2 seed gives every seeded career a card | `✅` |
+| R12.2 | `GET /api/explore/next` serves the next card | Returns the card plus the career's title, tags and duration for the highest-affinity career the student hasn't swiped, reflected on or abandoned (R4.4 ranking, no exploration slot; ties in catalog order). With none left it returns 200 `{card: null, exhausted: true}` | `✅` |
+| R12.3 | A swipe records a direction and nudges affinity (D33) | `POST /api/explore/{careerId}/swipe {direction: INTERESTED \| NOT_FOR_ME}` returns 204 and moves each of the career's tags by `+affinity.swipe-nudge` or `−affinity.swipe-nudge` (default 0.1), in the same transaction as the swipe. The career stays unseen for the feed. A test with an overridden property covers it | `✅` |
+| R12.4 | Swiping again replaces the earlier nudge (D34) | Swiping a career INTERESTED, then NOT_FOR_ME, leaves each tag at −0.1 from that career, not 0 or −0.2 | `✅` |
+| R12.5 | Undo the last swipe (D34) | `DELETE /api/explore/swipes/last` returns 204, removes the student's most recent swipe and its nudge, and the career comes back to the deck. A second undo in a row returns 409 | `✅` |
+| R12.6 | 10 swipes unlock the reflection feed, permanently (D40) | `GET /api/me` returns `swipeCount` and `exploreUnlocked`. A student is unlocked once they reach 10 swipes, or if they have ≥1 reflection or abandon. Once unlocked they stay unlocked, even after an undo. Before unlock, `GET /api/feed/next` returns 200 `{career: null, locked: true, swipeCount, required: 10}`, and starting a career returns 409 | `✅` |
+| R12.7 | Swipes stay private to the student (D42) | No counselor endpoint and no pilot metric except R9.7 returns swipes. Swipes appear only in the student's own export (R16.3) | `✅` |
+
+### R13: Student self-insight (release 2) `⬜`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R13.1 | `GET /api/students/me/insights` returns the student's own insight data | Returns the top 5 tags by affinity (tag + category, no scores), abandoned careers (title, `lastViewedPage`, abandon count) and the per-dimension average score by calendar month of the reflection's `updatedAt`. Another student's data is never returned | `⬜` |
+
+### R14: Career comparison (release 2) `⬜`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R14.1 | `GET /api/students/me/compare?careerIds=` returns 2–3 reflected careers side by side | For each career: title, summary, tags, duration, verdict, the current score per dimension and the open answers. Fewer than 2 or more than 3 ids returns 400. Any id the student hasn't reflected on returns 409 | `⬜` |
+
+### R15: Guides (release 2) `⬜`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R15.1 | Guides are seeded read-only content in a `guide` module | A Flyway seed adds ≥3 guides (LinkedIn basics, talking to a professional, informational interviews), each with a slug, title, summary and ordered pages of R3.2 content blocks, validated like R3.3. No create/update/delete endpoints exist | `⬜` |
+| R15.2 | Any student can read the guides | `GET /api/guides` lists slug, title and summary. `GET /api/guides/{slug}` returns the pages. An unknown slug returns 404. Guides aren't gated by the unlock, and no progress is tracked | `⬜` |
+
+### R16: Student privacy: access log, consent preview and export (release 2) `⬜`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R16.1 | A student can see who viewed their data | `GET /api/students/me/access-log` returns the R8.6 rows about the student: counselor display name, outcome (allowed/denied) and UTC timestamp, newest first, paginated per N8.1 | `⬜` |
+| R16.2 | Consent preview before linking | `GET /api/counselors/preview?code=` returns the counselor's display name for a valid, active code, so the frontend can show the consent screen. An unknown or deactivated code returns 404 and counts toward the R2.6 rate limit | `⬜` |
+| R16.3 | A student downloads their own data | `GET /api/students/me/export` returns one JSON file (`Content-Disposition: attachment`) with profile (no password hash), counselor links, every reflection with its version history, intake, swipes, abandons and page progress | `⬜` |
+| R16.4 | A linked counselor downloads a student's export (D41) | `GET /api/counselor/students/{id}/export` returns the R16.3 file minus swipes for a linked, active counselor. It writes an R8.6 audit row, including on 403 for an unlinked student. It's a GET, so R8.4 still holds | `⬜` |
+
+### R17: Account deletion, run by the admin (release 2) `⬜`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R17.1 | The admin lists students (D35) | `GET /api/admin/students?q=` returns display name, email, signup date, status (`ACTIVE` / `PENDING_DELETION`) and `purgeAt`, paginated per N8.1. `q` matches name or email case-insensitively. A non-admin gets 403 | `⬜` |
+| R17.2 | The admin deactivates a student for deletion (D36) | `POST /api/admin/students/{id}/deactivate` sets `PENDING_DELETION` with `purgeAt` = now + 30 days. The student's sessions end and sign-in returns the generic 401. The student drops out of counselor lists, counselor detail returns 403, and pilot metrics no longer count them | `⬜` |
+| R17.3 | The admin restores a student within the window | `POST /api/admin/students/{id}/restore` before `purgeAt` returns the student to `ACTIVE` with every row intact. After the purge it returns 404 | `⬜` |
+| R17.4 | A daily job purges students past `purgeAt` | The job hard-deletes the user, reflections and their history, affinity, intake, swipes, abandons, page progress and links. Counselor-view audit rows stay, with the student replaced by a "deleted student" placeholder (no id link, no name). This is the one exception to N3.3 | `⬜` |
+| R17.5 | Deletion actions go into the admin activity log | `STUDENT_DEACTIVATED`, `STUDENT_RESTORED` (by the admin) and `STUDENT_PURGED` (by the job, attributed to the system) are written per R11.6/R11.7, with the student id only, never the email or name | `⬜` |
+
+### R18: AWS Lambda deployment (release 2, last phase) `⬜`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R18.1 | The backend runs on AWS Lambda (D38) | The `prod` build deploys as a Lambda function with SnapStart. A cold request to `/actuator/health` answers in < 5 s, and warm requests meet N1.1 | `⬜` |
+| R18.2 | One origin behind CloudFront | CloudFront serves the frontend and sends `/api/*` to the backend, so the browser sees one HTTPS origin and cookies stay same-site. The frontend runtime behind it is decided in this phase (O2) | `⬜` |
+| R18.3 | Sessions and rate limits work across instances | The 6th failed sign-in within 15 min returns 429 even when attempts land on different Lambda instances, and a session created on one instance works on another. Where that state lives is decided in this phase (O3) | `⬜` |
+| R18.4 | The R17.4 purge runs on a schedule | An EventBridge (or equivalent) daily schedule triggers the purge, and a run's result is logged per N5.2 | `⬜` |
+| R18.5 | Smoke test passes against the deployed stack | The frontend `pnpm e2e:smoke` flow (frontend R12.5) passes against the CloudFront URL | `⬜` |
+
+### R19: Content quality pass (after the release 2 features) `⬜`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R19.1 | Every external link and embed in the seed is checked (D27) | A link-check script run over all careers, explore cards and guides reports zero dead links or non-allowlisted hosts. The 27 bls.gov links written from memory are each opened and corrected | `⬜` |
+| R19.2 | A larger, balanced catalog | ≥40 active careers, with ≥3 in each of the 9 clusters (D12), each with a seeded explore card (R12.1) | `⬜` |
+| R19.3 | Richer experiences | Every career has ≥4 pages and ≥2 media embeds, and at least one page covers a day in the job and one covers the path into it (education, cost, time) | `⬜` |
+| R19.4 | Explore cards that make a 30-second decision possible | Every hook names what the person actually does all day, in ≤ 2 sentences and ≤ 40 words, with no salary or prestige framing alone. Checked by hand against a written checklist, signed off by the project owner | `⬜` |
+| R19.5 | Content changes stay safe for existing students | New and changed content arrives through new Flyway migrations only (R3.6). Existing reflections, swipes and page progress survive (R3.7, R3.8), shown by migrating the dev H2 with data in place | `⬜` |
+
 ## Stretch
 
-- **S1: Static guides (Phase 2 preview)**: read-only guide content such as the LinkedIn/networking guide, delivered as a Guide module. _Why stretch:_ it's cheap, read-only content, but the core loop doesn't need it.
+- **S1:** _Retired 2026-12-04: promoted to In-Scope as R15._
 - **S2: Password reset (manual)**: an admin endpoint to reset a user's password. _Why stretch:_ there's no email in the MVP, and it's only needed if pilot users get locked out.
-- **S3: Student data export & account deletion**: a student downloads their data as JSON and can delete their account. _Why stretch:_ good privacy hygiene, but not required for a pilot.
-- **S4: Student self-insight summary**: a student sees their own top tags and their YES/MAYBE/NO history. _Why stretch:_ useful for self-awareness, but secondary to the feed + reflection loop.
+- **S3:** _Retired 2026-12-04: promoted to In-Scope as R16.3 (export) and R17 (admin-run deletion)._
+- **S4:** _Retired 2026-12-04: promoted to In-Scope as R13._
 - **S5: Testcontainers Postgres test**: run the integration suite against real Postgres. _Why stretch:_ a safety net for the later EC2 move.
 - **S6: Backfill `COUNSELOR_CREATED` activity rows**: a one-off migration adds rows for counselors that existed before R11.6, attributed to the bootstrap admin at the counselor's creation time. _Why stretch:_ the log starting empty is fine for a pilot, and the attribution is a guess.
+- **S7: Phase 2 assignments**: research-a-professional, interview assignments, reflect & iterate, plus "assignments in progress" on the counselor dashboard (was X1, X3). _Why stretch:_ wanted after release 2, but the Explore, comparison and privacy work comes first.
+- **S8: Counselor notes and nudges**: a counselor keeps private notes on a student or suggests a career. _Why stretch:_ it breaks the read-only counselor rule (R8.4), so it needs its own decision first.
 
 ## Out-of-Scope
 
-- **X1: Phase 2 assignments**: research-a-professional, interview assignments, reflect & iterate. _Later phase:_ next release after the career-feed loop is proven.
+- **X1:** _Retired 2026-12-04: moved to Stretch as S7._
 - **X2: Phase 3 counselor-required workflows**: skill analysis, resume creation, internship/shadowing search, counselor guidance/approval. _Later phase:_ needs a full counselor workflow.
-- **X3: "Assignments in progress" on the counselor dashboard**: _Later phase:_ depends on X1.
+- **X3:** _Retired 2026-12-04: moved to Stretch as S7._
 - **X4: Admin UI for content management**: _Later phase:_ the seed agent and Flyway migrations cover content for now.
 - **X5: Email (verification, password-reset links, notifications)**: _Later phase:_ avoids provider cost/setup in the MVP.
 - **X6: Connecting students to real professionals**: _Later phase:_ the long-term vision, built once the content model is proven.
@@ -173,27 +247,29 @@ _Last updated: 2026-12-03_
 - **X9: Media upload / self-hosted media**: _Later phase:_ the MVP uses external embeds only, at $0 cost.
 - **X10: AI-generated content / ML recommendations**: _Later phase:_ rule-based tag affinity is enough for MVP data volumes.
 - **X11: Internationalization**: _Later phase:_ the pilot is English only.
-- **X12: AWS EC2 deployment + Postgres**: _Later phase:_ the next phase after the MVP. This phase keeps the app Postgres-ready (R10.4, N6).
+- **X12:** _Retired 2026-12-04: replaced by R18 (AWS Lambda behind CloudFront, D38)._
 - **X13: Frontend (Next.js + React)**: _Later phase:_ built separately against this API's OpenAPI contract.
 - **X14: Recomputing affinity when career tags change**: _Later phase:_ easier once semantic embeddings replace the tag model (see R6.8).
 - **X15: Verdict-weighted affinity**: _Later phase:_ verdicts are stored now, so the weighting can be tuned from pilot data.
 - **X16: Forced re-acceptance of new terms versions**: _Later phase:_ the MVP only records the accepted version (R1.12).
 - **X17: Audit-log retention policy**: _Later phase:_ decide alongside the FERPA / district data review before a real school pilot. Covers the R11.6 admin activity log too, as do exports of either log.
 - **X18: Email change**: _Later phase:_ needs email verification (X5).
-- **X19: Student-visible "who viewed my data" log**: _Later phase:_ the audit rows (R8.6) already exist, so this is just an endpoint later.
+- **X19:** _Retired 2026-12-04: promoted to In-Scope as R16.1._
 - **X20: Storing theme colors, per-user or per-school themes**: _Not planned:_ the backend stores one app-wide preset id (R11.9).
 - **X21: Logging other admin actions**: _Not planned for now:_ sign-ins and profile/password changes aren't logged. The R11.6 action list can grow later.
 
 ## Non-functional
 
-### N1: Performance `✅`
+### N1: Performance `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | N1.1 | API latency | p95 < 300 ms for every endpoint, measured locally with seed data plus a synthetic load of 300 students × 20 reflections | `✅` |
 | N1.2 | Feed query latency | `GET /api/feed/next` p95 < 100 ms under the N1.1 dataset | `✅` |
+| N1.3 | Swipe latency | `POST /api/explore/{careerId}/swipe` and `GET /api/explore/next` p95 < 100 ms under the N1.1 dataset | `✅` |
+| N1.4 | Export latency | `GET /api/students/me/export` for a student with 30 reflections (with history) and 27 swipes returns in < 2 s | `⬜` |
 
-### N2: Security & privacy `✅`
+### N2: Security & privacy `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -204,16 +280,18 @@ _Last updated: 2026-12-03_
 | N2.5 | Login rate limiting | The 6th failed attempt within 15 min for the same account or IP returns 429. Rate-limit counters (here and R2.6) are kept in memory and may reset on restart | `✅` |
 | N2.6 | Role- and ownership-based authorization on every endpoint | Tests cover: a student can't read another student's data, a counselor gets 403 on unlinked students, and non-admins get 403 on `/api/admin/**` | `✅` |
 | N2.7 | Error responses don't leak internals | No stack traces or SQL in any response body | `✅` |
-| N2.8 | Minors' data minimization | Only the fields in R1–R9 and R11 are stored (R11 holds no student data). The birthdate is used only for the age gate and never persisted (R1.13). No third-party tracking | `✅` |
+| N2.8 | Minors' data minimization | Only the fields in R1–R9, R11–R17 are stored (R11 holds no student data). Release 2 adds swipes (student, career, direction, UTC timestamp) and `acceptedPrivacyVersion`. The birthdate is used only for the age gate and never persisted (R1.13). No third-party tracking | `🟡` release 2 fields not yet checked |
+| N2.9 | Exports hold only their own student's data | A test exports two seeded students (R16.3, R16.4) and asserts neither file contains the other's id, email, reflections or swipes, and no file contains a password hash | `⬜` |
 
-### N3: Reliability `✅`
+### N3: Reliability `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | N3.1 | Consistent error format | Every error is RFC 7807 `application/problem+json`. Validation errors list each failing field | `✅` |
 | N3.2 | No partial writes on multi-step operations | Reflection + affinity (R6.5) and intake + seeding (R7.4) are transactional, and tests force a failure to prove the rollback | `✅` |
-| N3.3 | Reflection history is never hard-deleted | Edits create new versions, and no endpoint deletes reflection history | `✅` |
+| N3.3 | Reflection history is never hard-deleted, except by the account purge | Edits create new versions, and no endpoint deletes reflection history. The only path that removes it is the R17.4 purge of a whole account | `✅` |
 | N3.4 | Concurrent edits don't double-count | Reflections and affinity rows use optimistic locking (`@Version`), so a stale edit returns 409. A unique (student, career) constraint means a double-submitted reflection can't create two reflections. A test fires two concurrent submits and asserts that only one counts toward affinity | `✅` |
+| N3.5 | The purge is idempotent and self-healing | Running the R17.4 job twice purges nothing extra. A run that fails part-way leaves no half-deleted student (one transaction per student), and the next daily run purges what was missed | `⬜` |
 
 ### N4: Maintainability & extensibility `✅`
 
@@ -233,13 +311,14 @@ _Last updated: 2026-12-03_
 | N5.2 | Structured logs with a request ID | Every log line is JSON with a `requestId`, and the request ID is returned in an `X-Request-Id` response header | `✅` |
 | N5.3 | Pilot metrics exported to Prometheus | `/actuator/prometheus` exposes gauges matching R9.5 (student count, % ≥3 reflections, % intake completed) | `✅` |
 
-### N6: Cost & portability `✅`
+### N6: Cost & portability `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | N6.1 | Runs on a single small instance | The app starts and passes N1 with `-Xmx512m`, so it fits a t4g.small-class EC2 instance (2 GB) | `✅` |
 | N6.2 | No paid third-party services in this phase | The dependency list has no paid SaaS. Media is external embeds | `✅` |
 | N6.3 | Profile-based DB switch | The `dev` profile uses H2. The `prod` profile reads Postgres connection settings from env vars, with no code changes | `✅` |
+| N6.4 | Hosting stays within budget (D43) | The deployed stack (R18: CloudFront, frontend, backend, datastore, schedule) costs ≤ $20/month at pilot load (300 students), shown by the AWS cost explorer for the first full month | `⬜` |
 
 ### N7: Data `✅`
 
@@ -255,7 +334,7 @@ _Last updated: 2026-12-03_
 | N8.1 | List endpoints are paginated | Every list endpoint accepts `page`/`size` (default 20, max 100, larger values clamped) and returns page metadata. This covers R2.4, R5.6 history, R5.7, R8.1, R9.3, R9.6 and R11.8 | `✅` |
 | N8.2 | List endpoints have a defined default sort | Reflections sort by `updatedAt`, newest first. Counselor students sort by last active, newest first (R8.1). The audit log and the admin activity log (R11.8) sort newest first | `✅` |
 
-_Skipped areas:_ accessibility and browser compatibility (backend only, so they belong to the Next.js frontend), usability (frontend concern; the API supports it through clear errors and `intakePromptDue`), i18n (the pilot is English only, X11), scalability beyond the pilot (a single instance covers 300 students; revisit in the EC2 phase).
+_Skipped areas:_ backups and uptime (move to the R18 deploy phase), accessibility and browser compatibility (backend only, so they belong to the Next.js frontend), usability (frontend concern; the API supports it through clear errors and `intakePromptDue`), i18n (the pilot is English only, X11), scalability beyond the pilot (a single instance covers 300 students; revisit in the EC2 phase).
 
 ## Decisions
 
@@ -290,7 +369,32 @@ _Skipped areas:_ accessibility and browser compatibility (backend only, so they 
 - **D29:** `admin` module's first table (update 2): `admin_activity` (V20_1) is the first table owned by `admin`, which until now only orchestrated other modules.
 - **D30:** N1.1 "every endpoint" means every endpoint: the perf check is extended to drive the 14 endpoints it doesn't measure today (update 2's admin activity and theme settings, plus the remaining writes) before the N1 run counts (phase 02).
 - **D31:** N4.5's "blocks the merge" is enforced by a required status check on `main` naming the backend `verify` job, and proved once by a throwaway PR with a deliberately failing test that GitHub refuses to merge, closed unmerged (phase 02).
+- **D32:** Backend unfrozen for release 2: new capabilities R12–R18 are added freely instead of a scoped "update 3".
+- **D33:** A swipe is a small, configurable affinity nudge (`affinity.swipe-nudge`, ±0.1 per tag); the career stays unseen for the feed (R12.3).
+- **D34:** The Explore deck holds careers not swiped, reflected on or abandoned; one undo; a re-swipe replaces the earlier nudge (R12.2, R12.4, R12.5).
+- **D35:** Only the admin deletes accounts; students ask through the contact page (R17.1).
+- **D36:** Deletion is deactivate for 30 days (restorable), then a hard delete; counselor-view audit rows are kept, anonymized (R17.2–R17.4).
+- **D37:** Signup records an accepted privacy-policy version next to the terms version (R1.14); the pages themselves are static in the frontend.
+- **D38:** Production moves from EC2 to AWS Lambda behind CloudFront, as the last phase of release 2, after the features are built and verified (R18).
+- **D39:** Explore cards are their own seeded content per career, not derived from page 1 (R12.1).
+- **D40:** The reflection feed unlocks permanently at 10 swipes; students with a reflection or abandon count as unlocked (R12.6).
+- **D41:** A linked counselor can download a student's export, audit-logged; the admin can't (R16.4).
+- **D42:** Swipes are visible only to the student and their export; counselors and pilot metrics don't see them, except the R9.7 unlock rate (R12.7).
+- **D43:** Hosting budget: ≤ $20/month for the deployed stack (N6.4).
+- **D44:** A content quality pass (R19) follows the release 2 features, to improve both Explore and the reflection feed through better seed content.
+- **D45:** Insights and comparison live in a new `insight` module with no tables, reading only the feed, reflection and career public APIs (R13.1, R14.1).
+- **D46:** Insights: top tags are those with affinity > 0 only (up to 5, ties by tag id); abandoned careers are every abandon row, as the counselor view lists them; score trends use each reflection's current version, grouped by question key and the UTC calendar month of `updatedAt`, unrounded (R13.1).
+- **D47:** Compare takes `careerIds` comma-separated or repeated; duplicates count once, non-numeric ids return 400, the 400 checks run before the 409 check, careers come back in request order and a reflected career that is now retired is still compared (R14.1).
+- **D48:** Guides have their own tables in the `guide` module with a seeded display order; career exposes its content-block rules as public API and guide's own after-migrate check applies them plus slug, title, summary and page rules; guide pages use the experience's block shape (R15.1, R15.2).
+- **D49:** Phase 04's Flyway migrations are numbered V40_n; before its branch merges, they must sort above every version already on `main`, or are renumbered (R15.1).
+- **D50:** Explore's swipes, deck, unlock and feed lock live in the `feed` module; explore card content lives in the `career` module, in its own tables, checked by the catalog's after-migrate validation and read through `CareerCatalog` (R12.1–R12.6).
+- **D51:** Each student has one explore state row holding the unlock time (set in the swipe transaction that reaches 10 swiped careers) and the career the next undo removes (cleared by an undo); `swipeCount` is the number of careers the student currently has a swipe on, so a re-swipe doesn't add one and an undo takes one away (R12.4–R12.6).
+- **D52:** A student holding an in-progress feed card counts as unlocked, alongside a reflection or abandon, so no career started before release 2 is stranded (R12.6, R9.7).
+- **D53:** Swipe and undo errors: an unknown or retired career returns 404; a reflected or abandoned career returns 409; a missing or unknown direction returns 400; re-swiping an already swiped career is allowed (D34); undo with nothing to undo returns 409 (R12.3, R12.5).
+- **D54:** Response shapes: `GET /api/explore/next` returns `{card: {careerId, title, tags, estimatedMinutes, hook, blocks}, exhausted: false}`, with the card's blocks in the experience's block shape; `GET /api/feed/next` always carries `locked` (false once unlocked); `GET /api/me` gives non-students `swipeCount: 0` and `exploreUnlocked: false`; pilot metrics add `studentsExploreUnlocked` and `percentExploreUnlocked` (R12.2, R12.6, R9.7).
+- **D55:** Phase 03's Flyway migrations are numbered V30_n; before its branch merges, they must sort above every version already on `main`, or are renumbered (R12.1, R12.3).
 
 ## Open Questions
 
-_None open._
+- **O2:** Which runtime serves the Next frontend behind CloudFront (OpenNext on Lambda or another)? Decided in the R18 deploy phase
+- **O3:** Where do sessions and rate-limit counters live on Lambda (leaning DynamoDB; alternative: serverless Postgres)? Decided in the R18 deploy phase; blocks R18.3

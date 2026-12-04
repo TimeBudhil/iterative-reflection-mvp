@@ -100,6 +100,24 @@ public class PerfCheck {
 			each(pool, students, i -> get(st.get(i), "/api/feed/next", "GET /api/feed/next (card stored)", 200));
 		}
 
+		// 1b. explore deck (N1.3): next card, swipe it, re-swipe the other way, undo, swipe again. The seed left each
+		// deck with 3 careers; this phase swipes at most one more, so no deck is ever exhausted.
+		each(pool, students, i -> {
+			Session s = st.get(i);
+			get(s, "/api/explore/next", "GET /api/explore/next", 200);
+			Res card = get(s, "/api/explore/next", "GET /api/explore/next", 200);
+			long careerId = num(card.body, "\"careerId\":(\\d+)");
+			post(s, "/api/explore/" + careerId + "/swipe", "{\"direction\":\"INTERESTED\"}",
+					"POST /api/explore/{careerId}/swipe", 204);
+			post(s, "/api/explore/" + careerId + "/swipe", "{\"direction\":\"NOT_FOR_ME\"}",
+					"POST /api/explore/{careerId}/swipe", 204);
+			call("DELETE", s, "/api/explore/swipes/last", null, "DELETE /api/explore/swipes/last", 204);
+			post(s, "/api/explore/" + careerId + "/swipe", "{\"direction\":\"INTERESTED\"}",
+					"POST /api/explore/{careerId}/swipe", 204);
+			get(s, "/api/explore/next", "GET /api/explore/next", 200);
+			get(s, "/api/feed/next", "GET /api/feed/next (card stored)", 200);
+		});
+
 		// 2. student reads
 		for (int round = 0; round < 2; round++) {
 			each(pool, students, i -> {
@@ -249,8 +267,9 @@ public class PerfCheck {
 			double p50 = v.get((int) Math.floor(0.50 * (v.size() - 1))) / 1e6;
 			double p95 = v.get((int) Math.ceil(0.95 * v.size()) - 1) / 1e6;
 			double max = v.get(v.size() - 1) / 1e6;
-			boolean feed = e.getKey().startsWith("GET /api/feed/next");
-			double target = feed ? 100 : 300;
+			boolean fast = e.getKey().startsWith("GET /api/feed/next") || e.getKey().startsWith("GET /api/explore/next")
+					|| e.getKey().startsWith("POST /api/explore/");
+			double target = fast ? 100 : 300;
 			boolean pass = p95 < target;
 			ok &= pass;
 			sb.append(String.format("| %s | %d | %.1f | %.1f | %.1f | < %.0f | %s |%n", e.getKey(), v.size(), p50, p95,
@@ -678,6 +697,17 @@ public class PerfCheck {
 			s.execute("insert into affinity_contributions (student_id, tag_id, source_type, source_id, delta) "
 					+ "select a.student_id, ct.tag_id, 'ABANDON', a.id, -1 from abandons a "
 					+ "join career_tags ct on ct.career_id = a.career_id where a.student_id in " + perf);
+			// explore: every perf student is unlocked, with 2 swiped careers (default order 23 and 24) and their nudges,
+			// which leaves 3 unswiped careers in each deck (27 careers less 20 reflected, 2 abandoned, 2 swiped)
+			s.execute("insert into explore_state (student_id, unlocked_at, last_swiped_career_id) select u.id, " + now
+					+ ", null from users u where u.email " + like);
+			s.execute("insert into explore_swipes (student_id, career_id, direction, swiped_at) select u.id, k.id, "
+					+ "case mod(u.id + k.id, 2) when 0 then 'INTERESTED' else 'NOT_FOR_ME' end, " + now
+					+ " from users u, careers k where u.email " + like + " and k.default_order in (23, 24) and k.active");
+			s.execute("insert into affinity_contributions (student_id, tag_id, source_type, source_id, delta) "
+					+ "select w.student_id, ct.tag_id, 'SWIPE', w.career_id, case w.direction when 'INTERESTED' then 0.1 "
+					+ "else -0.1 end from explore_swipes w join career_tags ct on ct.career_id = w.career_id "
+					+ "where w.student_id in " + perf);
 			// intake for every student with an even id
 			s.execute("insert into intake_responses (student_id, created_at, updated_at) select id, " + now + ", " + now
 					+ " from users where email " + like + " and mod(id, 2) = 0");

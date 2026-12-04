@@ -28,14 +28,17 @@ public class FeedController {
 	}
 
 	@GetMapping("/api/feed/next")
-	NextResponse next(@AuthenticationPrincipal AppUserPrincipal user) {
+	FeedNextResponse next(@AuthenticationPrincipal AppUserPrincipal user) {
 		FeedCard card = feed.next(user.id());
+		if (card.locked()) {
+			return new LockedResponse(null, true, card.swipeCount(), FeedCard.UNLOCK_THRESHOLD);
+		}
 		if (card.exhausted()) {
-			return new NextResponse(null, true);
+			return new NextResponse(null, true, false);
 		}
 		CareerSummary c = card.career();
 		return new NextResponse(new CardView(c.id(), c.title(), c.summary(), c.estimatedMinutes(), c.tags(),
-				c.lastPage(), catalog.lastViewedPage(user.id(), c.id())), false);
+				c.lastPage(), catalog.lastViewedPage(user.id(), c.id())), false, false);
 	}
 
 	@PostMapping("/api/careers/{id}/abandon")
@@ -44,7 +47,14 @@ public class FeedController {
 		feed.abandon(user.id(), id);
 	}
 
-	record NextResponse(CardView career, boolean exhausted) {
+	/** The body of {@code GET /api/feed/next}: the locked shape or the card-or-exhausted shape [D54]. */
+	sealed interface FeedNextResponse permits NextResponse, LockedResponse {
+	}
+
+	record NextResponse(CardView career, boolean exhausted, boolean locked) implements FeedNextResponse {
+	}
+
+	record LockedResponse(CardView career, boolean locked, int swipeCount, int required) implements FeedNextResponse {
 	}
 
 	record CardView(long id, String title, String summary, int estimatedMinutes, List<TagView> tags, int lastPage,
