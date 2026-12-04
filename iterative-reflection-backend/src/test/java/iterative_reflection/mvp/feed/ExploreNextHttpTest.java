@@ -133,7 +133,7 @@ class ExploreNextHttpTest extends FeedTestSupport {
 
 	@Test
 	void inProgressFeedCardIsNotExcluded() {
-		Session s = signedInStudent();
+		Session s = unlockedStudent();
 		long served = nextId(s);
 		assertThat(cardId(s)).isEqualTo(served);
 	}

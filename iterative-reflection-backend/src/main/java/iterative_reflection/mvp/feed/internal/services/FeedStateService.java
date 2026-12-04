@@ -43,8 +43,11 @@ public class FeedStateService implements FeedService {
 
 	private final AbandonService abandons;
 
+	private final ExploreUnlockService unlock;
+
 	FeedStateService(FeedStateRepository feedState, AbandonRepository abandonRows, CareerCatalog catalog, ReflectionReader reflections, CardPicker picker,
-			Clock clock, AffinityApplier affinity, AbandonService abandons) {
+			Clock clock, AffinityApplier affinity, AbandonService abandons, ExploreUnlockService unlock) {
+		this.unlock = unlock;
 		this.abandons = abandons;
 		this.affinity = affinity;
 		this.feedState = feedState;
@@ -57,6 +60,9 @@ public class FeedStateService implements FeedService {
 
 	@Override
 	public FeedCard next(long studentId) {
+		if (!unlock.exploreUnlocked(studentId)) {
+			return FeedCard.locked(unlock.swipeCount(studentId));
+		}
 		Set<Long> reflected = reflections.reflectedCareerIds(studentId);
 		Optional<Long> stored = storedCareerId(studentId);
 		if (stored.isPresent()) {
