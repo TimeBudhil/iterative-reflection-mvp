@@ -1,23 +1,22 @@
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Set;
-import java.util.TreeSet;
-import java.util.stream.Stream;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -26,6 +25,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * Manual latency check (ticket 19, N1 / N6.1). NOT part of the Maven build or CI: run it through perf/run-perf.sh.
@@ -49,11 +49,23 @@ public class PerfCheck {
 	}
 
 	public static void main(String[] args) throws Exception {
+		if (args[0].equals("--self-test")) {
+			selfTest();
+			return;
+		}
 		base = args[0];
 		String jdbc = args[1];
 		int students = args.length > 2 ? Integer.parseInt(args[2]) : 300;
 		int threads = args.length > 3 ? Integer.parseInt(args[3]) : 4;
-		controllersDir = args.length > 4 ? args[4] : null;
+		if (args.length <= 4) {
+			System.err.println("usage: baseUrl jdbcUrl students threads controllersDir  (or --self-test)");
+			System.exit(2);
+		}
+		controllersDir = args[4];
+		if (routes(Path.of(controllersDir)).isEmpty()) {
+			System.err.println("no controller routes found under " + controllersDir + ": cannot check route coverage");
+			System.exit(2);
+		}
 		long t0 = System.currentTimeMillis();
 		seed(jdbc, students);
 		System.out.println("seeded in " + (System.currentTimeMillis() - t0) + " ms");
@@ -145,14 +157,15 @@ public class PerfCheck {
 			get(s, "/api/feed/next", "GET /api/feed/next (after abandoning)", 200);
 		});
 		// students with an odd id have no intake yet
-		each(pool, Math.min(40, students / 2), i -> {
-			Session s = st.get(students - 1 - 2 * i);
+		int intakeStudents = Math.min(40, students / 2);
+		each(pool, intakeStudents, i -> {
+			Session s = withoutIntake(st, i);
 			post(s, "/api/intake", "{\"answers\":{\"goals\":{\"text\":\"Find a career that fits me\"}}}", "POST /api/intake",
 					201, 409);
 		});
 		// intake edit (after the submit above, so every student has an intake) and dismiss (idempotent)
-		each(pool, Math.min(40, students / 2), i -> {
-			Session s = st.get(students - 1 - 2 * i);
+		each(pool, intakeStudents, i -> {
+			Session s = withoutIntake(st, i);
 			put(s, "/api/intake", "{\"answers\":{\"goals\":{\"text\":\"Find a career that fits me better\"}}}",
 					"PUT /api/intake", 200);
 		});
@@ -254,34 +267,213 @@ public class PerfCheck {
 		System.exit(ok && clean ? 0 : 1);
 	}
 
+	/** The i-th student that has no intake yet: every second student, counting back from the last. */
+	static Session withoutIntake(List<Session> students, int i) {
+		return students.get(students.size() - 1 - 2 * i);
+	}
+
 	// ---------- route coverage (D30) ----------
 
 	/** Every "METHOD /path" mapped by a controller under controllersDir that no recorded row starts with. */
 	static Set<String> missingRoutes() {
-		Set<String> routes = new TreeSet<>();
-		if (controllersDir == null) {
-			routes.add("(no controllers directory given: cannot compare routes)");
-			return routes;
-		}
-		Pattern mapping = Pattern.compile("@(Get|Post|Put|Patch|Delete)Mapping\\(\"([^\"]+)\"");
-		try (Stream<Path> files = Files.walk(Path.of(controllersDir))) {
-			for (Path f : (Iterable<Path>) files.filter(x -> x.toString().endsWith(".java"))::iterator) {
-				Matcher m = mapping.matcher(Files.readString(f));
-				while (m.find()) {
-					routes.add(m.group(1).toUpperCase() + " " + normalize(m.group(2)));
-				}
-			}
-		}
-		catch (IOException e) {
-			throw new RuntimeException(e);
-		}
+		Set<String> routes = routes(Path.of(controllersDir));
 		Set<String> rows = new TreeSet<>();
 		for (String label : samples.keySet()) {
 			String[] parts = label.split(" ", 3);
 			rows.add(parts[0] + " " + normalize(parts[1]));
 		}
 		routes.removeAll(rows);
+		// a mapping with no method restriction is covered by a row for any method on that path
+		routes.removeIf(r -> r.startsWith("* ") && rows.stream().anyMatch(x -> x.endsWith(r.substring(1))));
 		return routes;
+	}
+
+	private static final Pattern MAPPING = Pattern.compile("@(Get|Post|Put|Patch|Delete|Request)Mapping\\b");
+	private static final Pattern STRING_LITERAL = Pattern.compile("\"([^\"]*)\"");
+	private static final Pattern REQUEST_METHOD = Pattern.compile("RequestMethod\\.(\\w+)");
+
+	/**
+	 * "METHOD /path" for every mapping in the .java sources under dir: handles value=/path=, several paths, other
+	 * attributes (produces, consumes), a class-level @RequestMapping prefix and @RequestMapping(method=...). A path
+	 * that is not a string literal is reported as "METHOD (unresolved path: ...)" so it shows up as a missing row.
+	 */
+	static Set<String> routes(Path dir) {
+		Set<String> routes = new TreeSet<>();
+		try (Stream<Path> files = Files.walk(dir)) {
+			for (Path f : (Iterable<Path>) files.filter(x -> x.toString().endsWith(".java"))::iterator) {
+				routes.addAll(routesIn(Files.readString(f)));
+			}
+		}
+		catch (IOException e) {
+			throw new RuntimeException(e);
+		}
+		return routes;
+	}
+
+	record Found(String kind, String args, boolean onClass) {
+	}
+
+	static Set<String> routesIn(String src) {
+		List<Found> found = new ArrayList<>();
+		Matcher m = MAPPING.matcher(src);
+		while (m.find()) {
+			int i = m.end();
+			while (i < src.length() && Character.isWhitespace(src.charAt(i))) {
+				i++;
+			}
+			String args = "";
+			int end = m.end();
+			if (i < src.length() && src.charAt(i) == '(') {
+				end = closingParen(src, i);
+				args = src.substring(i + 1, end);
+			}
+			int decl = end + 1;
+			while (decl < src.length() && "{;".indexOf(src.charAt(decl)) < 0) {
+				decl++;
+			}
+			boolean onClass = Pattern.compile("\\b(class|interface)\\b").matcher(src.substring(end + 1, decl)).find();
+			found.add(new Found(m.group(1), args, onClass));
+		}
+		List<String> prefixes = new ArrayList<>();
+		for (Found f : found) {
+			if (f.onClass()) {
+				prefixes.addAll(pathsOf(f.args()));
+			}
+		}
+		if (prefixes.isEmpty()) {
+			prefixes.add("");
+		}
+		Set<String> routes = new TreeSet<>();
+		for (Found f : found) {
+			if (f.onClass()) {
+				continue;
+			}
+			String method = f.kind().equals("Request") ? requestMethod(f.args()) : f.kind().toUpperCase();
+			for (String path : pathsOf(f.args())) {
+				for (String prefix : prefixes) {
+					routes.add(path.startsWith("(unresolved") ? method + " " + path
+							: method + " " + normalize(prefix + path));
+				}
+			}
+		}
+		return routes;
+	}
+
+	/** The path literals of one mapping annotation's arguments; "" when it names none (the class prefix alone). */
+	static List<String> pathsOf(String args) {
+		List<String> paths = new ArrayList<>();
+		for (String attr : splitTopLevel(args)) {
+			String a = attr.strip();
+			String value;
+			if (a.matches("(?s)(value|path)\\s*=.*")) {
+				value = a.substring(a.indexOf('=') + 1);
+			}
+			else if (a.matches("(?s)\\w+\\s*=.*") || a.isEmpty()) {
+				continue;
+			}
+			else {
+				value = a;
+			}
+			Matcher lit = STRING_LITERAL.matcher(value);
+			boolean any = false;
+			while (lit.find()) {
+				paths.add(lit.group(1));
+				any = true;
+			}
+			if (!any) {
+				paths.add("(unresolved path: " + value.strip() + ")");
+			}
+		}
+		if (paths.isEmpty()) {
+			paths.add("");
+		}
+		return paths;
+	}
+
+	static String requestMethod(String args) {
+		Matcher m = REQUEST_METHOD.matcher(args);
+		return m.find() ? m.group(1) : "*";
+	}
+
+	/** Index of the ')' that closes the '(' at open, skipping string literals. */
+	static int closingParen(String s, int open) {
+		int depth = 0;
+		for (int i = open; i < s.length(); i++) {
+			char c = s.charAt(i);
+			if (c == '"') {
+				i = s.indexOf('"', i + 1);
+			}
+			else if (c == '(') {
+				depth++;
+			}
+			else if (c == ')' && --depth == 0) {
+				return i;
+			}
+		}
+		throw new IllegalArgumentException("unbalanced parenthesis in controller source");
+	}
+
+	/** Splits annotation arguments on commas outside strings, braces and parentheses. */
+	static List<String> splitTopLevel(String args) {
+		List<String> parts = new ArrayList<>();
+		int depth = 0;
+		int from = 0;
+		for (int i = 0; i < args.length(); i++) {
+			char c = args.charAt(i);
+			if (c == '"') {
+				i = args.indexOf('"', i + 1);
+			}
+			else if (c == '{' || c == '(') {
+				depth++;
+			}
+			else if (c == '}' || c == ')') {
+				depth--;
+			}
+			else if (c == ',' && depth == 0) {
+				parts.add(args.substring(from, i));
+				from = i + 1;
+			}
+		}
+		parts.add(args.substring(from));
+		return parts;
+	}
+
+	// ---------- self-test of the route scan: java perf/PerfCheck.java --self-test ----------
+
+	static void selfTest() throws IOException {
+		Path dir = Files.createTempDirectory("perfcheck-routes");
+		Files.writeString(dir.resolve("PrefixedController.java"), """
+				@RestController
+				@RequestMapping("/api/x")
+				class PrefixedController {
+					@GetMapping("/a") void a() {}
+					@PostMapping(value = "/b/{id}") void b() {}
+					@PutMapping(path = {"/c", "/d"}) void c() {}
+					@DeleteMapping void d() {}
+					@RequestMapping(value = "/e", method = RequestMethod.PATCH) void e() {}
+					@GetMapping(value = "/f", produces = "application/json") void f() {}
+					@GetMapping(PATH) void g() {}
+				}
+				""");
+		Files.writeString(dir.resolve("PlainController.java"), """
+				@RestController
+				class PlainController {
+					@GetMapping("/api/plain") void p() {}
+					@PostMapping(consumes = "application/json", value = "/api/plain2") void q() {}
+				}
+				""");
+		Set<String> expected = new TreeSet<>(List.of("GET /api/x/a", "POST /api/x/b/{}", "PUT /api/x/c",
+				"PUT /api/x/d", "DELETE /api/x", "PATCH /api/x/e", "GET /api/x/f", "GET /api/plain",
+				"POST /api/plain2"));
+		Set<String> actual = routes(dir);
+		Set<String> unresolved = new TreeSet<>();
+		actual.removeIf(r -> r.contains("(unresolved") && unresolved.add(r));
+		if (!actual.equals(expected) || unresolved.size() != 1) {
+			System.out.println("SELF-TEST FAIL\n expected " + expected + "\n actual   " + actual + "\n unresolved "
+					+ unresolved);
+			System.exit(1);
+		}
+		System.out.println("SELF-TEST PASS");
 	}
 
 	static String normalize(String path) {

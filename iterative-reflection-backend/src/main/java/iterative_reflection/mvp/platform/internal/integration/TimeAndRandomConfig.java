@@ -1,7 +1,7 @@
 package iterative_reflection.mvp.platform.internal.integration;
 
+import iterative_reflection.mvp.platform.MicrosecondClock;
 import java.time.Clock;
-import java.time.Duration;
 import java.util.Random;
 import java.util.random.RandomGenerator;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,13 +16,10 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 public class TimeAndRandomConfig {
 
-	/**
-	 * UTC, ticking in whole microseconds: the database keeps microseconds, and Linux's system clock has nanoseconds,
-	 * so an untruncated "now" would differ from the same timestamp read back after a save.
-	 */
+	/** UTC in whole microseconds, the precision the database keeps (see {@link MicrosecondClock}). */
 	@Bean
 	Clock clock() {
-		return Clock.tick(Clock.systemUTC(), Duration.ofNanos(1_000));
+		return MicrosecondClock.utc();
 	}
 
 	@Bean

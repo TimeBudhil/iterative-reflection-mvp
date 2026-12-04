@@ -3,6 +3,7 @@ package iterative_reflection.mvp.settings;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import iterative_reflection.mvp.platform.MicrosecondClock;
 import java.time.Clock;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -28,7 +29,7 @@ class SettingsModuleTest {
 
 		@Bean
 		Clock clock() {
-			return Clock.tick(Clock.systemUTC(), java.time.Duration.ofNanos(1_000));
+			return MicrosecondClock.utc();
 		}
 
 	}
