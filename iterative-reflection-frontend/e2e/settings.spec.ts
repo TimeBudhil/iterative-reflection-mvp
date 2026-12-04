@@ -30,6 +30,17 @@ for (const r of ROLES) {
   });
 }
 
+test("student settings: Profile, Password, My counselors and Interests are each reachable by anchor", async ({ page }) => {
+  const email = await signUpFreshStudent(page);
+  await signIn(page, email, PASSWORD);
+  for (const anchor of ["profile", "password", "my-counselors", "interests"]) {
+    await page.goto(`/student/settings#${anchor}`);
+    const card = page.locator(`#${anchor}`);
+    await expect(card).toBeVisible();
+    await expect(card).toBeInViewport();
+  }
+});
+
 test("changing the display name updates the user menu without a reload", async ({ page }) => {
   const email = await signUpFreshStudent(page);
   await signIn(page, email, PASSWORD);
