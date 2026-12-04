@@ -239,3 +239,10 @@ test.describe("app theme", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test("R2.1: a signed-out visitor opening / is sent to /signin", async ({ page }) => {
+  await page.context().clearCookies();
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/signin$/);
+  await expect(page.getByRole("tab", { name: "Sign in" })).toHaveAttribute("aria-selected", "true");
+});
