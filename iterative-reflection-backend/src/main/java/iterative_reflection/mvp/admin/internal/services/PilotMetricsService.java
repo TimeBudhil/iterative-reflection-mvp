@@ -1,6 +1,7 @@
 package iterative_reflection.mvp.admin.internal.services;
 
 import iterative_reflection.mvp.admin.internal.dto.PilotMetrics;
+import iterative_reflection.mvp.feed.ExploreUnlockReader;
 import iterative_reflection.mvp.identity.UserService;
 import iterative_reflection.mvp.intake.IntakeReader;
 import iterative_reflection.mvp.reflection.PilotReflectionStats;
@@ -29,6 +30,8 @@ public class PilotMetricsService {
 
 	private final IntakeReader intake;
 
+	private final ExploreUnlockReader exploreUnlock;
+
 	private final Duration ttl;
 
 	private volatile PilotMetrics cached;
@@ -36,10 +39,12 @@ public class PilotMetricsService {
 	private volatile long cachedAtNanos;
 
 	PilotMetricsService(UserService users, ReflectionReader reflections, IntakeReader intake,
+			ExploreUnlockReader exploreUnlock,
 			@Value("${pilot.metrics.cache-ttl:PT30S}") Duration ttl) {
 		this.users = users;
 		this.reflections = reflections;
 		this.intake = intake;
+		this.exploreUnlock = exploreUnlock;
 		this.ttl = ttl;
 	}
 
@@ -51,8 +56,10 @@ public class PilotMetricsService {
 		long total = cohort.size();
 		PilotReflectionStats r = reflections.pilotStats(MIN_REFLECTIONS, cohort);
 		long withIntake = intake.studentsWithIntake(cohort).size();
+		long unlocked = exploreUnlock.countUnlocked(cohort);
 		return new PilotMetrics(total, r.studentsWithMinReflections(), percent(r.studentsWithMinReflections(), total),
-				withIntake, percent(withIntake, total), new PilotMetrics.Verdicts(r.yes(), r.maybe(), r.no()));
+				withIntake, percent(withIntake, total), unlocked,
+				percent(unlocked, total), new PilotMetrics.Verdicts(r.yes(), r.maybe(), r.no()));
 	}
 
 	/** All-time metrics, at most {@code ttl} old. */

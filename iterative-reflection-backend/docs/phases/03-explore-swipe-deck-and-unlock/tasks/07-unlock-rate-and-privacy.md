@@ -6,10 +6,10 @@
 
 **Covers:** R9.7, R12.7
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/backend-03-explore-swipe-deck-and-unlock`)
 
-- [ ] With a mix of locked, swipe-unlocked and grandfathered students plus an unlocked demo student, the endpoint reports the right count and percent (R9.7's criterion holds)
-- [ ] With `from`/`to` set, the count and percent cover only students who signed up in the window
-- [ ] After a linked student swipes, the counselor's student list and student detail contain no swipe data (R12.7's criterion holds)
-- [ ] The data-minimisation and route-inventory tests pass, with the explore routes STUDENT-only
-- [ ] The modularity test passes, with `admin` reading only a count from `feed`
+- [x] With a mix of locked, swipe-unlocked and grandfathered students plus an unlocked demo student, the endpoint reports the right count and percent (R9.7's criterion holds)
+- [x] With `from`/`to` set, the count and percent cover only students who signed up in the window
+- [x] After a linked student swipes, the counselor's student list and student detail contain no swipe data (R12.7's criterion holds)
+- [x] The data-minimisation and route-inventory tests pass, with the explore routes STUDENT-only
+- [x] The modularity test passes, with `admin` reading only a count from `feed`
