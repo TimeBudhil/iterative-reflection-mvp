@@ -8,7 +8,7 @@
 
 **Status:** `🟡` in progress (branch `phase/frontend-01-shell-auth-and-routing-t02`)
 
-- [ ] R11.2's criterion holds: from `pnpm dev` on 5173, `GET /api/me` reaches the dev backend through the rewrite with no CORS rejection.
-- [ ] R11.3: from a clean browser with no cookies, a demo account signs in on the first try.
-- [ ] R11.3: from a clean browser with no cookies, a unique-email signup succeeds and the auto sign-in after it succeeds.
-- [ ] N2.2: the backend runs with CSRF enabled for these flows, and the first mutation after sign-in does not fail on a missing token.
+- [x] R11.2's criterion holds: from `pnpm dev` on 5173, `GET /api/me` reaches the dev backend through the rewrite with no CORS rejection.
+- [x] R11.3: from a clean browser with no cookies, a demo account signs in on the first try.
+- [x] R11.3: from a clean browser with no cookies, a unique-email signup succeeds and the auto sign-in after it succeeds.
+- [x] N2.2: the backend runs with CSRF enabled for these flows, and the first mutation after sign-in does not fail on a missing token.
