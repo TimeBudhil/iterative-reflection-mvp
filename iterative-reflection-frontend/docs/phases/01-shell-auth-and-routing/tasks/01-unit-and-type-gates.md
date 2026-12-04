@@ -8,9 +8,9 @@
 
 **Status:** `🟡` in progress (branch `phase/frontend-01-shell-auth-and-routing-t01`)
 
-- [ ] N6.1's criterion holds: `pnpm test` is green.
-- [ ] R11.4's criterion holds: `pnpm typecheck` passes against the committed generated schema (D19).
-- [ ] R11.3 and N2.2: client tests cover credentials, the `X-XSRF-TOKEN` header on POST/PUT/PATCH/DELETE only, priming via `GET /api/me` when the cookie is missing, one retry on a changed token and none on an unchanged one (D21, D22), problem+json parsing, and no session-expired handler on sign-in/sign-up 401s (D23); all pass.
-- [ ] N2.1: a client test asserts nothing is written to `localStorage` or `sessionStorage` (the `ir-theme` hint is not auth-related, D42); it passes.
-- [ ] R2.2 and N2.5: the guard decision is tested for every role/prefix pair and look-alike prefixes, and return-path safety rejects `https://evil.com`, `//evil.com` and another role's prefix; all pass.
-- [ ] R1.5 and R11.5: the signup model blocks an 11-char password, and the shared page model's page/size logic is tested; both pass.
+- [x] N6.1's criterion holds: `pnpm test` is green.
+- [x] R11.4's criterion holds: `pnpm typecheck` passes against the committed generated schema (D19).
+- [x] R11.3 and N2.2: client tests cover credentials, the `X-XSRF-TOKEN` header on POST/PUT/PATCH/DELETE only, priming via `GET /api/me` when the cookie is missing, one retry on a changed token and none on an unchanged one (D21, D22), problem+json parsing, and no session-expired handler on sign-in/sign-up 401s (D23); all pass.
+- [x] N2.1: a client test asserts nothing is written to `localStorage` or `sessionStorage` (the `ir-theme` hint is not auth-related, D42); it passes.
+- [x] R2.2 and N2.5: the guard decision is tested for every role/prefix pair and look-alike prefixes, and return-path safety rejects `https://evil.com`, `//evil.com` and another role's prefix; all pass.
+- [x] R1.5 and R11.5: the signup model blocks an 11-char password, and the shared page model's page/size logic is tested; both pass.
