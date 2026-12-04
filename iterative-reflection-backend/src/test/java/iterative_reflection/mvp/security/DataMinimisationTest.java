@@ -39,6 +39,8 @@ class DataMinimisationTest extends HttpIntegrationTest {
 			Map.entry("career_tags", Set.of("career_id", "tag_id")),
 			Map.entry("career_pages", Set.of("id", "career_id", "page_number", "title")),
 			Map.entry("content_blocks", Set.of("id", "page_id", "block_order", "block_type", "body", "url", "label")),
+			Map.entry("explore_cards", Set.of("career_id", "hook")),
+			Map.entry("explore_card_blocks", Set.of("career_id", "block_order", "block_type", "url", "label")),
 			Map.entry("page_progress", Set.of("student_id", "career_id", "last_viewed_page", "updated_at")),
 			// R5: reflections
 			Map.entry("reflection_questions", Set.of("id", "question_key", "version", "prompt", "open_prompt",
