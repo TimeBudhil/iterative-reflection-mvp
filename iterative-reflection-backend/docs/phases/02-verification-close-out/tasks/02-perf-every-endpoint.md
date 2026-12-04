@@ -6,7 +6,7 @@
 
 **Covers:** N1.1 [perf check drives every endpoint, D30]
 
-**Status:** `🟡` in progress (branch `phase/backend-02-verification-close-out-t02`)
+**Status:** `✅` verified (branch `phase/backend-02-verification-close-out`)
 
 - [x] Every route the app's controllers expose appears as at least one row in the perf table (compare the route list against the table)
 - [x] Each new row's requests return only the status(es) the check expects for that call; any other status fails the run with a non-zero exit
