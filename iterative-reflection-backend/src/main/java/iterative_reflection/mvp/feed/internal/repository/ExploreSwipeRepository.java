@@ -1,0 +1,47 @@
+package iterative_reflection.mvp.feed.internal.repository;
+
+import java.time.Instant;
+import java.util.Set;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+/** Rows in {@code explore_swipes} (one per student and career) and the student's {@code explore_state} row. */
+@Repository
+public class ExploreSwipeRepository {
+
+	private final JdbcClient jdbc;
+
+	ExploreSwipeRepository(JdbcClient jdbc) {
+		this.jdbc = jdbc;
+	}
+
+	/** Inserts or overwrites the student's swipe on the career. */
+	public void upsertSwipe(long studentId, long careerId, String direction, Instant at) {
+		int updated = jdbc.sql("""
+				update explore_swipes set direction = :d, swiped_at = :at where student_id = :s and career_id = :c""")
+				.param("d", direction).param("at", java.sql.Timestamp.from(at)).param("s", studentId)
+				.param("c", careerId).update();
+		if (updated == 0) {
+			jdbc.sql("""
+					insert into explore_swipes (student_id, career_id, direction, swiped_at)
+					values (:s, :c, :d, :at)""").param("s", studentId).param("c", careerId).param("d", direction)
+					.param("at", java.sql.Timestamp.from(at)).update();
+		}
+	}
+
+	public Set<Long> swipedCareerIds(long studentId) {
+		return Set.copyOf(jdbc.sql("select career_id from explore_swipes where student_id = :s").param("s", studentId)
+				.query(Long.class).list());
+	}
+
+	/** Marks the career the next undo removes. */
+	public void setLastSwiped(long studentId, long careerId) {
+		int updated = jdbc.sql("update explore_state set last_swiped_career_id = :c where student_id = :s")
+				.param("c", careerId).param("s", studentId).update();
+		if (updated == 0) {
+			jdbc.sql("insert into explore_state (student_id, last_swiped_career_id) values (:s, :c)")
+					.param("s", studentId).param("c", careerId).update();
+		}
+	}
+
+}

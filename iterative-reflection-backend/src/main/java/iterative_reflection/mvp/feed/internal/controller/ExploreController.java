@@ -4,10 +4,16 @@ import iterative_reflection.mvp.career.CareerSummary;
 import iterative_reflection.mvp.career.ExploreCard;
 import iterative_reflection.mvp.career.TagView;
 import iterative_reflection.mvp.feed.internal.services.ExploreDeck;
+import iterative_reflection.mvp.feed.internal.services.SwipeService;
 import iterative_reflection.mvp.identity.AppUserPrincipal;
 import java.util.List;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -15,8 +21,21 @@ public class ExploreController {
 
 	private final ExploreDeck deck;
 
-	ExploreController(ExploreDeck deck) {
+	private final SwipeService swipes;
+
+	ExploreController(ExploreDeck deck, SwipeService swipes) {
 		this.deck = deck;
+		this.swipes = swipes;
+	}
+
+	@PostMapping("/api/explore/{careerId}/swipe")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void swipe(@AuthenticationPrincipal AppUserPrincipal user, @PathVariable long careerId,
+			@RequestBody(required = false) SwipeRequest request) {
+		swipes.swipe(user.id(), careerId, request == null ? null : request.direction());
+	}
+
+	record SwipeRequest(String direction) {
 	}
 
 	@GetMapping("/api/explore/next")
