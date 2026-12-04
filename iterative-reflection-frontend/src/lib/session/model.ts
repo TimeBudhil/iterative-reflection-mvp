@@ -20,6 +20,11 @@ export const CHANGE_PASSWORD_PATH = "/change-password";
 export const landingFor = (me: { role: Role; mustChangePassword: boolean }): string =>
   me.mustChangePassword ? CHANGE_PASSWORD_PATH : HOME[me.role];
 
+/** Pages that need a session: the role prefixes and the forced password change. Everything else (404, /terms) is open. */
+export const isProtectedPath = (pathname: string): boolean =>
+  pathname === CHANGE_PASSWORD_PATH ||
+  Object.values(PREFIX).some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+
 /**
  * Whether the user may view `pathname`; otherwise where to send them. While `mustChangePassword`, only
  * `/change-password` is allowed (sign-out is an action, not a route). Otherwise `role` must own the route prefix.
