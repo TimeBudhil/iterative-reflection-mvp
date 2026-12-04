@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { guardDecision, identityChanged, landingFor, postSignInPath, navFor, roleHome, safeReturnPath, signInHref } from "./model";
+import { underPrefix, guardDecision, isProtectedPath, identityChanged, landingFor, postSignInPath, navFor, roleHome, rolePrefix, safeReturnPath, signInHref, type Role } from "./model";
+
+describe("underPrefix", () => {
+  it("matches the prefix itself and its sub-paths, never a look-alike", () => {
+    expect(underPrefix("/admin", "/admin")).toBe(true);
+    expect(underPrefix("/admin/audit", "/admin")).toBe(true);
+    expect(underPrefix("/administrator", "/admin")).toBe(false);
+    expect(underPrefix("/x/admin", "/admin")).toBe(false);
+  });
+});
 
 describe("roleHome", () => {
   it("maps each role to its home", () => {
@@ -19,6 +28,20 @@ describe("guardDecision", () => {
     expect(guardDecision("STUDENT", "/counselor/students")).toEqual({ allow: false, redirectTo: "/student/feed" });
     expect(guardDecision("COUNSELOR", "/student/feed")).toEqual({ allow: false, redirectTo: "/counselor/students" });
     expect(guardDecision("ADMIN", "/counselor/settings")).toEqual({ allow: false, redirectTo: "/admin/metrics" });
+  });
+  it("allows or redirects every role/prefix pair, and rejects look-alikes for every role", () => {
+    const roles: Role[] = ["STUDENT", "COUNSELOR", "ADMIN"];
+    for (const role of roles) {
+      for (const owner of roles) {
+        const prefix = rolePrefix(owner);
+        const path = `${prefix}/x`;
+        expect(guardDecision(role, path)).toEqual(
+          role === owner ? { allow: true } : { allow: false, redirectTo: roleHome(role) },
+        );
+        expect(guardDecision(role, `${prefix}s/x`)).toEqual({ allow: false, redirectTo: roleHome(role) });
+        expect(guardDecision(role, `${prefix}x`)).toEqual({ allow: false, redirectTo: roleHome(role) });
+      }
+    }
   });
   it("does not treat a look-alike prefix as the role's own", () => {
     expect(guardDecision("STUDENT", "/students/x")).toEqual({ allow: false, redirectTo: "/student/feed" });
@@ -110,5 +133,16 @@ describe("postSignInPath", () => {
   it("honours a safe next, else role home", () => {
     expect(postSignInPath({ role: "STUDENT", mustChangePassword: false }, "/student/careers/1")).toBe("/student/careers/1");
     expect(postSignInPath({ role: "STUDENT", mustChangePassword: false }, "/admin/x")).toBe("/student/feed");
+  });
+});
+
+describe("isProtectedPath", () => {
+  it("is true for role prefixes and the forced password change, false for unmatched and public paths", () => {
+    for (const p of ["/student", "/student/feed", "/counselor/students/3", "/admin/metrics", "/change-password"]) {
+      expect(isProtectedPath(p)).toBe(true);
+    }
+    for (const p of ["/no/such/page", "/terms", "/students", "/administrator", "/signin"]) {
+      expect(isProtectedPath(p)).toBe(false);
+    }
   });
 });

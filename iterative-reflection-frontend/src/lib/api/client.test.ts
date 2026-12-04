@@ -193,6 +193,13 @@ describe("api client", () => {
     expect(onUnauthorized).not.toHaveBeenCalled();
   });
 
+  it("a sign-up 401 is wrong input, not an expired session: onUnauthorized stays silent", async () => {
+    document.cookie = "XSRF-TOKEN=t; path=/";
+    const { api, onUnauthorized } = setup(() => json({ detail: "Authentication is required.", status: 401 }, 401));
+    await expect(api.POST("/api/auth/signup", { body: {} as never })).rejects.toMatchObject({ status: 401 });
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
   it("a 403 on a GET fires onForbidden without retrying", async () => {
     const { api, calls, onForbidden } = setup(() => json({ detail: "Access is denied.", status: 403 }, 403));
     await expect(api.GET("/api/me")).rejects.toMatchObject({ status: 403 });

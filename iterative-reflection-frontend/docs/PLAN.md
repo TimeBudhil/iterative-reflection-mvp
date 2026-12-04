@@ -8,19 +8,12 @@ _Last updated: 2026-12-03_
 
 | # | Phase | R-ids | N-ids checked here | Blocked by | Status |
 |---|---|---|---|---|---|
-| 01 | Shell, auth and routing | R1, R2, R11 | N2, N6.1, N6.4 | none | `⬜` |
+| 01 | Shell, auth and routing | R1, R2, R11 | N2, N6.1, N6.4 | none | `✅` |
 | 02 | Student loop | R3, R4, R5, R6, R7, R8 | N1, N3.1, N3.2, N3.3, N4, N5.1, N5.2 | 01 | `⬜` |
 | 03 | Counselor and admin portals | R9, R10 | none | 01 | `⬜` |
 | 04 | Deploy and theme close-out | R12, R13 | N3.4, N3.5, N5.3, N6.2, N6.3, N6.5, N6.6 | 02, 03 | `⬜` |
 
 **Parallel:** 02 and 03 can run at the same time once 01 is done.
-
-## 01: Shell, auth and routing
-
-- **Closes:** R1 (sign-in / sign-up page), R2 (routing, guards and session handling), R11 (shared shell and typed API client). Also checks N2 (security and privacy), N6.1 (unit and component tests) and N6.4 (config by env).
-- **Why here:** it's built, but nothing is verified yet. Every portal page runs inside this shell, client and set of guards, so verify them first.
-- **Done when:** the R1, R2 and R11 acceptance checks and their unit tests pass against the dev backend, including the CSRF bootstrap from a clean browser.
-- **Phase doc:** [phases/01-shell-auth-and-routing/phase.md](phases/01-shell-auth-and-routing/phase.md)
 
 ## 02: Student loop
 

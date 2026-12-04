@@ -6,13 +6,13 @@ _Last updated: 2026-12-03_
 
 ## Next
 
-- **Phase 01: Shell, auth and routing:** `⬜`, blocked by nothing. Closes R1, R2, R11. See [PLAN.md § 01](PLAN.md#01-shell-auth-and-routing).
-- **Next action:** run `to-tasks` on phase 01 (the phase doc exists; no tasks yet). Context: [phases/01-shell-auth-and-routing/phase.md](phases/01-shell-auth-and-routing/phase.md).
-- **After that:** 02 Student loop and 03 Counselor and admin portals, in parallel once 01 is done; then 04 Deploy and theme close-out.
+- **Phase 02: Student loop:** `⬜`, blocked by nothing (01 is `✅`). Closes R3, R4, R5, R6, R7, R8. See [PLAN.md § 02](PLAN.md#02-student-loop).
+- **Next action:** first merge this branch (`phase/frontend-01-shell-auth-and-routing`) into `main` via a PR, since `main` now requires the `verify` CI check. Then no phase doc yet: run `to-phase-doc` on phase 02, and on phase 03 Counselor and admin portals (R9, R10), then `to-tasks` on each. Phase 01 is built and archived.
+- **After that:** 02 and 03 can run in parallel (both need only 01); then 04 Deploy and theme close-out (R12, R13), blocked by 02 and 03.
 
 ## Open questions
 
-- **O1:** the real terms text and version (R1.7). See [REQUIREMENTS.md § Open Questions](REQUIREMENTS.md#open-questions).
+- **O1:** the real terms text and version (R1.7); a placeholder ships, so it stays open and must be settled before any school uses the app. Not a blocker for 02 or 03. See [REQUIREMENTS.md § Open Questions](REQUIREMENTS.md#open-questions).
 
 ## Read rules
 
@@ -44,4 +44,4 @@ Bump `_Last updated_` in each doc you change.
 | [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Only 01-shell-auth-and-routing exists: phase doc written, no tasks yet |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. None now: phase 01 is archived, 02 and 03 have no phase docs yet |
