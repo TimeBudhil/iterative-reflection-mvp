@@ -6,7 +6,7 @@
 
 **Covers:** R2.3, R2.4, N2.5 [Playwright part]
 
-**Status:** `🟡` in progress (branch `phase/frontend-01-shell-auth-and-routing-t06`)
+**Status:** `✅` verified (branch `phase/frontend-01-shell-auth-and-routing`)
 
 - [x] R2.3's criterion holds: an expired session mid-use goes to `/signin?next=<path>` with "Your session expired. Please sign in again." and returns to that path after sign-in.
 - [x] R2.3: a 401 on sign-in shows the wrong-credentials copy, not the expiry notice.
