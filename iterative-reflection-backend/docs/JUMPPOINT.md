@@ -6,13 +6,13 @@ _Last updated: 2026-12-03_
 
 ## Next
 
-- **Phase 02: Verification close-out:** `🟡`, blocked by nothing (01 is `✅`). Closes R7.5. Tasks 01-03 are `✅`; task 04 is in progress. See [PLAN.md § 02](PLAN.md#02-verification-close-out).
-- **Next action:** finish task [04](phases/02-verification-close-out/tasks/04-ci-required-check.md) (`🟡`, claimed by branch `phase/backend-02-verification-close-out-t04`), done without `gh`: the owner opens the PRs and sets the `verify` required-check rule on `main` in the GitHub web UI, then push `ci-check/failing-test` (local only; `ci-check/green` is already on origin), confirm the merge is blocked, close both PRs and delete both branches. Then review and archive phase 02 via `implement-phase`. Context: [phases/02-verification-close-out/phase.md](phases/02-verification-close-out/phase.md).
-- **After that:** nothing; 02 is the last open phase, so no parallel work.
+- **No open phase:** PLAN phases 01 and 02 are both `✅`; phase 02 (Verification close-out, closes R7.5) is archived in [HISTORY.md](HISTORY.md). Nothing is blocked or in progress. See [PLAN.md](PLAN.md).
+- **Next action:** a choice. (1) Merge `phase/backend-02-verification-close-out` into `main` through a PR: `verify` is now a required check on `main`, so the PR also gives the final code its first GitHub CI run. (2) Then either plan new work with `to-plan` (PLAN parks EC2 deployment and Postgres in production as "a later phase"; the waiting S-items in PLAN's "Not planned" need an `amend` first), or stop here.
+- **After that:** nothing is scheduled; any new phase comes from `to-plan`.
 
 ## Open questions
 
-None blocking.
+None blocking. [REQUIREMENTS.md](REQUIREMENTS.md) lists none open.
 
 ## Read rules
 
@@ -44,4 +44,4 @@ Bump `_Last updated_` in each doc you change.
 | [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Only `02-verification-close-out/` exists: tasks 01-03 `✅`, task 04 `🟡` |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. None exist now: phases 01 and 02 are archived |
