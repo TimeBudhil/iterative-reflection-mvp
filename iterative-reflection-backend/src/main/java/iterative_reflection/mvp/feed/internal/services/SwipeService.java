@@ -77,4 +77,14 @@ public class SwipeService {
 		events.publishEvent(new CareerSwiped(studentId, careerId));
 	}
 
+	/** Takes back the last swipe: its row and nudge go, the marker clears; 409 when there is nothing to undo [D51, D53]. */
+	@Transactional
+	public void undoLast(long studentId) {
+		long careerId = swipes.lastSwiped(studentId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "Nothing to undo."));
+		affinity.remove(studentId, AffinitySource.SWIPE, careerId);
+		swipes.deleteSwipe(studentId, careerId);
+		swipes.clearLastSwiped(studentId);
+	}
+
 }

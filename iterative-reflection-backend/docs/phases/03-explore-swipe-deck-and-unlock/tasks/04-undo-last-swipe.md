@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/backend-03-explore-swipe-deck-and-unlock-t04`)
 
-- [ ] Undo returns 204, the career is back in `GET /api/explore/next`, and its nudge is gone from the student's affinity
-- [ ] R12.5's criterion holds: a second undo in a row returns 409
-- [ ] Undo before any swipe returns 409 (D53)
-- [ ] After an undo, a fresh swipe makes undo available again, and undoing a re-swipe leaves the career with no swipe and no nudge (D34)
-- [ ] A counselor and an admin get 403, an anonymous request gets 401, and the route-inventory test lists the route as STUDENT-only
+- [x] Undo returns 204, the career is back in `GET /api/explore/next`, and its nudge is gone from the student's affinity
+- [x] R12.5's criterion holds: a second undo in a row returns 409
+- [x] Undo before any swipe returns 409 (D53)
+- [x] After an undo, a fresh swipe makes undo available again, and undoing a re-swipe leaves the career with no swipe and no nudge (D34)
+- [x] A counselor and an admin get 403, an anonymous request gets 401, and the route-inventory test lists the route as STUDENT-only
