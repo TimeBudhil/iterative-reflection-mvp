@@ -1,5 +1,6 @@
 package iterative_reflection.mvp.platform.internal.integration;
 
+import iterative_reflection.mvp.platform.MicrosecondClock;
 import java.time.Clock;
 import java.util.Random;
 import java.util.random.RandomGenerator;
@@ -15,9 +16,10 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 public class TimeAndRandomConfig {
 
+	/** UTC in whole microseconds, the precision the database keeps (see {@link MicrosecondClock}). */
 	@Bean
 	Clock clock() {
-		return Clock.systemUTC();
+		return MicrosecondClock.utc();
 	}
 
 	@Bean

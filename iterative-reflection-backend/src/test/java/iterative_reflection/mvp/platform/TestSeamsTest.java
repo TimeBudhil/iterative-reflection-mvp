@@ -37,6 +37,16 @@ class TestSeamsTest {
 			assertThat(clock.instant()).isCloseTo(Instant.now(), within(5, ChronoUnit.SECONDS));
 		}
 
+		/**
+		 * Timestamps are stored with microsecond precision, so "now" must not carry more: on Linux the system clock
+		 * has nanoseconds, and a value returned before a save would differ from the same value read back.
+		 */
+		@Test
+		void clockTicksInWholeMicroseconds() {
+			assertThat(clock).isEqualTo(MicrosecondClock.utc());
+			IntStream.range(0, 1_000).forEach(i -> assertThat(clock.instant().getNano() % 1_000).isZero());
+		}
+
 		@Test
 		void randomSourceIsAvailable() {
 			assertThat(random.nextInt(10)).isBetween(0, 9);

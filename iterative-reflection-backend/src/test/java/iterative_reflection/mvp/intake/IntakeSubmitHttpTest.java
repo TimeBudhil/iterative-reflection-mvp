@@ -123,9 +123,7 @@ class IntakeSubmitHttpTest extends IntakeTestSupport {
 				Map.of("text", "be an engineer")))).expectStatus().isOk();
 		assertThat(score(st.id(), "Fixture health")).isEqualTo(healthBefore);
 		assertThat(score(st.id(), "Fixture technology") - techBefore).isEqualTo(0.5);
-		String body = http.get().uri("/api/intake").headers(st.session()::apply).exchange().expectStatus().isOk()
-				.returnResult(String.class).getResponseBody();
-		assertThat(body).contains("be an engineer").doesNotContain("be a nurse");
+		assertThat(intakeJson(st.session())).contains("be an engineer").doesNotContain("be a nurse");
 		assertThat(intakeRows(st.id())).isEqualTo(1);
 	}
 
