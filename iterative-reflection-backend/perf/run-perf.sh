@@ -33,5 +33,5 @@ for _ in $(seq 1 120); do
   sleep 1
 done
 
-java -cp "$WORK/lib/h2.jar" "$PERF_DIR/PerfCheck.java" "http://localhost:$PORT" "$DB" "$STUDENTS" "$THREADS" \
+java -cp "$WORK/lib/h2.jar" "$PERF_DIR/PerfCheck.java" "http://localhost:$PORT" "$DB" "$STUDENTS" "$THREADS" "$PERF_DIR/../src/main/java" \
   | tee "$WORK/results.txt"

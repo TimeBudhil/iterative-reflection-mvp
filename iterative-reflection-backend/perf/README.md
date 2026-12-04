@@ -9,11 +9,12 @@ started by `perf/run-perf.sh`.
 cd iterative-reflection-backend
 perf/run-perf.sh            # 300 students, 4 client threads
 perf/run-perf.sh 300 8      # other student count / client concurrency
+PORT=18102 perf/run-perf.sh 12 2   # small, quick smoke run on another port
 ```
 
 Needs JDK 25+ (`java` on the PATH), `curl`, `unzip`. Environment: `PORT` (default 18080), `HEAP` (default
-`-Xmx512m`). Takes about 2 minutes. Exit code 0 only if every p95 target is met and no request returned an
-unexpected status; the table is also saved to `target/perf/results.txt` (app log: `target/perf/app.log`).
+`-Xmx512m`). Takes about 2 minutes. Exit code 0 only if every p95 target is met, no request returned an
+unexpected status and every route has a row; the table is also saved to `target/perf/results.txt` (app log: `target/perf/app.log`).
 
 What it does:
 
@@ -22,12 +23,18 @@ What it does:
 2. `PerfCheck.java` seeds, with plain SQL, on top of the 27 seed careers: 300 students (password `demo`), each with
    20 reflections (1 version and 5 answers each), page progress, 2 abandoned careers, affinity contributions, a link
    to the demo counselor, and an intake for every second student. That is 6,000 reflections, 30,000 answers.
-3. Signs everyone in over HTTP (real sessions, CSRF cookie and header) and drives the API: feed (first call that
-   picks a card, then stored card), experience, page viewed, reflect, edit, abandon, intake, reflection list and
-   history, counselor dashboard (list at three page positions, detail for all 300 students), admin metrics, audit and
-   counselor list, plus sign-in.
+3. Signs everyone in over HTTP (real sessions, CSRF cookie and header) and drives every endpoint the API serves (D30):
+   feed (first call that picks a card, then stored card), experience, page viewed, reflect, edit, abandon, intake
+   submit, **intake edit and dismiss**, reflection list and history, counselor dashboard (list at three page positions,
+   detail for all students), admin metrics, audit and counselor list, **admin activity log**, **admin and public theme
+   settings** (read, and save harbor then grove), plus sign-in. The write phase then runs the rest: **link and unlink**
+   (each student unlinks, then links again by join code), **profile edit** (`PATCH /api/me`), **join-code rotate**,
+   **signup** and **password change** (on freshly signed-up students whose sessions nothing else uses, because D23
+   signs out the other sessions), and **counselor create and deactivate/reactivate** (only counselors it created). Reads
+   run again afterwards, so a broken write phase shows up as an unexpected status.
 4. Prints p50 / p95 / max per endpoint. Targets: p95 < 100 ms for `GET /api/feed/next`, p95 < 300 ms for every
-   other endpoint.
+   other endpoint. It also scans the controllers under `src/main/java` for every `@Get/Post/Put/Patch/DeleteMapping`
+   route and fails with `MISSING ROW` if one has no row in the table, so new endpoints can't slip past the check.
 
 ## Results
 
