@@ -22,6 +22,9 @@ public class SwipeService {
 		INTERESTED, NOT_FOR_ME
 	}
 
+	/** Swiped careers that unlock the feed; fixed, not a property [D40]. */
+	public static final int UNLOCK_THRESHOLD = 10;
+
 	private final ExploreSwipeRepository swipes;
 
 	private final CareerCatalog catalog;
@@ -74,6 +77,9 @@ public class SwipeService {
 		double nudge = direction == Direction.INTERESTED ? props.swipeNudge() : -props.swipeNudge();
 		affinity.replaceForCareer(studentId, AffinitySource.SWIPE, careerId, careerId, nudge);
 		swipes.setLastSwiped(studentId, careerId);
+		if (swipes.swipeCount(studentId) >= UNLOCK_THRESHOLD) {
+			swipes.recordUnlock(studentId, clock.instant());
+		}
 		events.publishEvent(new CareerSwiped(studentId, careerId));
 	}
 
