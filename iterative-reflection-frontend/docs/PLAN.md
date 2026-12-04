@@ -2,7 +2,7 @@
 
 Ordered phases of R-ids from [REQUIREMENTS.md](REQUIREMENTS.md). No task text here; tasks live in `phases/NN-slug/tasks/`.
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-03_
 
 ## Phases
 
@@ -20,7 +20,7 @@ _Last updated: 2026-11-30_
 - **Closes:** R1 (sign-in / sign-up page), R2 (routing, guards and session handling), R11 (shared shell and typed API client). Also checks N2 (security and privacy), N6.1 (unit and component tests) and N6.4 (config by env).
 - **Why here:** it's built, but nothing is verified yet. Every portal page runs inside this shell, client and set of guards, so verify them first.
 - **Done when:** the R1, R2 and R11 acceptance checks and their unit tests pass against the dev backend, including the CSRF bootstrap from a clean browser.
-- **Phase doc:** not written yet
+- **Phase doc:** [phases/01-shell-auth-and-routing/phase.md](phases/01-shell-auth-and-routing/phase.md)
 
 ## 02: Student loop
 

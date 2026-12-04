@@ -486,3 +486,8 @@ Append-only, newest at bottom. Not read by default; grep by ID.
 - **Summary Constraints:** the frontend exists now. Rejected: none stated.
 - **Summary Constraints old text:** **Constraints:** No deadline. Backend only: a REST API consumed by a Next.js + React frontend built afterward. Spring Boot modular monolith (Spring Modulith) with Spring Security. This phase runs locally on H2 with seed data. The later production target is a single AWS EC2 instance with Postgres, and it has to stay cost-efficient.
 - **Project name:** docs titled "Iterative Reflection Backend" to match the folder, not the README's "Iterative Reflection MVP".
+
+## 2026-12-03: Decisions for phase 02 (D30, D31)
+
+- **D30:** N1.1 is checked against every endpoint, so the perf check gains the 14 endpoints it doesn't drive (admin activity, admin and public theme settings, signup, password change, profile edit, link and unlink, join-code rotate, counselor create and deactivate/reactivate, intake edit and dismiss). Why: N1.1's criterion says every endpoint, and update 2 added endpoints after the last recorded perf table; made by to-phase-doc without the owner's review, following the row's wording. Rejected: counting the current endpoint set as enough (leaves update 2 unmeasured).
+- **D31:** A required status check on `main` naming the backend `verify` job enforces N4.5, proved by a throwaway PR with a failing test that can't be merged, then closed. Why: a workflow alone reports failures but doesn't block a merge; made by to-phase-doc without the owner's review. Rejected: trusting reviewers to see the red check (not a block); also requiring the frontend job here (that's the frontend project's call).

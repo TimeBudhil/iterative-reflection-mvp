@@ -7,8 +7,8 @@ _Last updated: 2026-12-03_
 ## Next
 
 - **Phase 02: Verification close-out:** `⬜`, blocked by nothing (01 is `✅`). Closes R7.5. See [PLAN.md § 02](PLAN.md#02-verification-close-out).
-- **Next action:** run `to-phase-doc` on phase 02 (no phase folder yet).
-- **After that:** none; 02 is the only open phase, so nothing runs in parallel.
+- **Next action:** run `to-tasks` on phase 02 (its phase doc exists, no tasks yet). Context: [phases/02-verification-close-out/phase.md](phases/02-verification-close-out/phase.md).
+- **After that:** nothing; 02 is the last open phase, so no parallel work.
 
 ## Open questions
 
@@ -44,4 +44,4 @@ Bump `_Last updated_` in each doc you change.
 | [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. None yet (01 predates the pack; 02 has no phase doc). |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Only `02-verification-close-out/` exists: phase doc written, no tasks yet |

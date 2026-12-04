@@ -2,7 +2,7 @@
 
 Ordered phases of R-ids from [REQUIREMENTS.md](REQUIREMENTS.md). No task text here; tasks live in `phases/NN-slug/tasks/`.
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-03_
 
 ## Phases
 
@@ -18,7 +18,7 @@ _Last updated: 2026-11-30_
 - **Closes:** R7.5 (a student reads their own intake via `GET /api/intake`). Also checks N1.1 (API p95 latency), N1.2 (feed p95 latency), N4.5 (CI on every push and PR) and N6.1 (runs with `-Xmx512m`).
 - **Why here:** everything else was built and verified before the pack (phase 01, see the 2026-11-29 restructure entry in HISTORY). These rows are built but their checks never ran. The load checks need the full API and seed data from 01. EC2 itself waits for a later phase.
 - **Done when:** the R7.5 test passes, a load run on the N1 dataset under `-Xmx512m` meets both p95 targets, and a GitHub Actions run of `./mvnw verify` is green and blocks a failing PR.
-- **Phase doc:** not written yet
+- **Phase doc:** [phases/02-verification-close-out/phase.md](phases/02-verification-close-out/phase.md)
 
 ## Not planned
 
