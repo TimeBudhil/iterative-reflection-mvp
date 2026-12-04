@@ -1,6 +1,6 @@
 # Iterative Reflection Backend: Requirements
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-12-03_
 
 ## Summary
 
@@ -288,6 +288,8 @@ _Skipped areas:_ accessibility and browser compatibility (backend only, so they 
 - **D27:** Seed content to check by hand: the 27 bls.gov links were written from memory.
 - **D28:** Admin activity log is best-effort and written after commit (update 2): `AdminActivity` swallows a failed insert and logs it at WARN with the request ID.
 - **D29:** `admin` module's first table (update 2): `admin_activity` (V20_1) is the first table owned by `admin`, which until now only orchestrated other modules.
+- **D30:** N1.1 "every endpoint" means every endpoint: the perf check is extended to drive the 14 endpoints it doesn't measure today (update 2's admin activity and theme settings, plus the remaining writes) before the N1 run counts (phase 02).
+- **D31:** N4.5's "blocks the merge" is enforced by a required status check on `main` naming the backend `verify` job, and proved once by a throwaway PR with a deliberately failing test that GitHub refuses to merge, closed unmerged (phase 02).
 
 ## Open Questions
 
