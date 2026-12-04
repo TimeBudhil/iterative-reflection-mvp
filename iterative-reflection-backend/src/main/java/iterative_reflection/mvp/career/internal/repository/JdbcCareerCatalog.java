@@ -4,6 +4,7 @@ import iterative_reflection.mvp.career.internal.domain.CareerPage;
 import iterative_reflection.mvp.career.internal.domain.ContentBlock;
 import iterative_reflection.mvp.career.CareerCatalog;
 import iterative_reflection.mvp.career.CareerSummary;
+import iterative_reflection.mvp.career.ExploreCard;
 import iterative_reflection.mvp.career.TagView;
 import iterative_reflection.mvp.career.ViewActivity;
 import java.sql.ResultSet;
@@ -95,6 +96,32 @@ public class JdbcCareerCatalog implements CareerCatalog {
 				.query((rs, n) -> new TagView(rs.getLong("id"), rs.getString("category"), rs.getString("name")))
 				.list().forEach(t -> out.put(t.id(), t));
 		return out;
+	}
+
+	@Override
+	public Optional<ExploreCard> exploreCard(long careerId) {
+		return Optional.ofNullable(exploreCards(List.of(careerId)).get(careerId));
+	}
+
+	@Override
+	public Map<Long, ExploreCard> exploreCards(java.util.Collection<Long> careerIds) {
+		Map<Long, ExploreCard> result = new LinkedHashMap<>();
+		if (careerIds.isEmpty()) {
+			return result;
+		}
+		jdbc.sql("select career_id, hook from explore_cards where career_id in (:ids)").param("ids", careerIds)
+				.query((rs, n) -> {
+					result.put(rs.getLong("career_id"),
+							new ExploreCard(rs.getLong("career_id"), rs.getString("hook"), new ArrayList<>()));
+					return 0;
+				}).list();
+		jdbc.sql("select career_id, block_type, url, label from explore_card_blocks where career_id in (:ids) "
+				+ "order by career_id, block_order").param("ids", careerIds).query((rs, n) -> {
+					result.get(rs.getLong("career_id")).blocks().add(new ExploreCard.Block(rs.getString("block_type"),
+							rs.getString("url"), rs.getString("label")));
+					return 0;
+				}).list();
+		return result;
 	}
 
 	@Override

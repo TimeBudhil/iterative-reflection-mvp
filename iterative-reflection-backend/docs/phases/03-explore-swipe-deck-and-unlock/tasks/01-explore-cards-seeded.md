@@ -8,9 +8,9 @@
 
 **Status:** `🟡` in progress (branch `phase/backend-03-explore-swipe-deck-and-unlock-t01`)
 
-- [ ] The pure validator rejects a card whose hook has 0 or 3 sentences (R12.1's criterion holds: a breaking card fails validation)
-- [ ] The validator rejects a card with 2 media blocks (VIDEO_EMBED or IMAGE_URL), and one with 3 EXTERNAL_LINK blocks
-- [ ] The validator rejects a card whose embed host isn't on the R3.3 allowlist, and an active career with no card
-- [ ] The seed-content test passes over the real migrations: all 27 seeded careers have a card that passes every rule
-- [ ] The app starts on the dev profile with the new migrations, every phase 03 migration is numbered V30_n, and it sorts above every version on `main` (D55)
-- [ ] The modularity test passes, with card content read only through `CareerCatalog` (D50)
+- [x] The pure validator rejects a card whose hook has 0 or 3 sentences (R12.1's criterion holds: a breaking card fails validation)
+- [x] The validator rejects a card with 2 media blocks (VIDEO_EMBED or IMAGE_URL), and one with 3 EXTERNAL_LINK blocks
+- [x] The validator rejects a card whose embed host isn't on the R3.3 allowlist, and an active career with no card
+- [x] The seed-content test passes over the real migrations: all 27 seeded careers have a card that passes every rule
+- [x] The app starts on the dev profile with the new migrations, every phase 03 migration is numbered V30_n, and it sorts above every version on `main` (D55)
+- [x] The modularity test passes, with card content read only through `CareerCatalog` (D50)

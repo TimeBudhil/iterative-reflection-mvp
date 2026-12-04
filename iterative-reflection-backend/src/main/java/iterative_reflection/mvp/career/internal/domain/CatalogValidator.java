@@ -3,6 +3,7 @@ package iterative_reflection.mvp.career.internal.domain;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -68,7 +69,48 @@ public class CatalogValidator {
 				problems.add(where + ": " + error);
 			}
 		}
+		validateCards(catalog, problems);
 		return problems;
+	}
+
+	private void validateCards(CatalogSnapshot catalog, List<String> problems) {
+		Set<Long> withCard = new HashSet<>();
+		for (CatalogSnapshot.CardRow card : catalog.cards()) {
+			withCard.add(card.careerId());
+			String where = "Career '" + card.careerTitle() + "' explore card";
+			int sentences = countSentences(card.hook());
+			if (sentences < 1 || sentences > 2) {
+				problems.add(where + ": hook must be 1-2 sentences but has " + sentences);
+			}
+			int media = 0;
+			int links = 0;
+			for (CatalogSnapshot.CardBlockRow block : card.blocks()) {
+				String at = where + " block " + block.blockOrder();
+				switch (block.type()) {
+					case "VIDEO_EMBED", "IMAGE_URL" -> media++;
+					case "EXTERNAL_LINK" -> links++;
+					default -> {
+						problems.add(at + ": " + block.type() + " is not allowed on a card");
+						continue;
+					}
+				}
+				String error = block.url() == null ? "needs a url" : urlError(block.type(), block.url());
+				if (error != null) {
+					problems.add(at + ": " + error);
+				}
+			}
+			if (media > 1) {
+				problems.add(where + ": at most one media block (VIDEO_EMBED or IMAGE_URL) but has " + media);
+			}
+			if (links > 2) {
+				problems.add(where + ": at most 2 EXTERNAL_LINK blocks (links) but has " + links);
+			}
+		}
+		for (CatalogSnapshot.CareerRow career : catalog.careers()) {
+			if (career.active() && !withCard.contains(career.id())) {
+				problems.add("Career '" + career.title() + "': active career has no explore card");
+			}
+		}
 	}
 
 	private String urlError(String type, String url) {

@@ -20,6 +20,9 @@ class SeedContentTest extends HttpIntegrationTest {
 	@Autowired
 	CatalogValidation validator;
 
+	@Autowired
+	iterative_reflection.mvp.career.CareerCatalog catalog;
+
 	int count(String sql) {
 		Integer n = jdbc.queryForObject(sql, Integer.class);
 		return n == null ? 0 : n;
@@ -60,6 +63,20 @@ class SeedContentTest extends HttpIntegrationTest {
 		assertThat(count("""
 				select count(*) from career_tags ct join tags t on t.id = ct.tag_id
 				where t.name = 'Skilled Trades (Trade School)'""")).isEqualTo(3);
+	}
+
+	@Test
+	void everySeedCareerHasAValidExploreCardReadableThroughTheCatalog() {
+		assertThat(count("select count(*) from careers c join explore_cards e on e.career_id = c.id where " + SEED))
+				.isEqualTo(27);
+		assertThat(count("select count(*) from careers c where " + SEED
+				+ " and not exists (select 1 from explore_cards e where e.career_id = c.id)")).isZero();
+		assertThat(validator.validate(jdbc)).isEmpty();
+		long nurse = jdbc.queryForObject("select id from careers where title = 'Registered Nurse'", Long.class);
+		var card = catalog.exploreCard(nurse).orElseThrow();
+		assertThat(card.hook()).isNotBlank();
+		assertThat(card.blocks()).extracting(b -> b.type()).containsExactly("VIDEO_EMBED", "EXTERNAL_LINK");
+		assertThat(catalog.exploreCard(-1)).isEmpty();
 	}
 
 	@Test

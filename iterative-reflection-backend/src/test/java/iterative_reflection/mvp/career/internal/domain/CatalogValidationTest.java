@@ -42,6 +42,8 @@ class CatalogValidationTest extends HttpIntegrationTest {
 		j.update("insert into content_blocks (page_id, block_order, block_type, body) "
 				+ "select p.id, 1, 'TEXT', 'hi' from career_pages p join careers c on c.id = p.career_id where c.title = ?",
 				title);
+		j.update("insert into explore_cards (career_id, hook) select id, 'A hook.' from careers where title = ?",
+				title);
 	}
 
 	@Test
