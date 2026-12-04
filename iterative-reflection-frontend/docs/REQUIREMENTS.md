@@ -1,6 +1,6 @@
 # Iterative Reflection Frontend: Requirements
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-12-03_
 
 ## Summary
 
@@ -136,7 +136,7 @@ _Last updated: 2026-11-29_
 | R11.3 | One typed fetch client | Every request goes through `src/lib/api`, which sends `credentials: 'include'`, copies the `XSRF-TOKEN` cookie into the `X-XSRF-TOKEN` header on POST/PUT/PATCH/DELETE, and parses problem+json into `{status, detail, fieldErrors, requestId}`. Sign-in, sign-out and password change clear the `XSRF-TOKEN` cookie instead of rotating it, so before any mutation where the cookie is missing, the client runs `GET /api/me` to get it back. A CSRF 403 looks the same as a role denial, so after a 403 the client refetches the token and retries once, but only if the token changed | `✅` |
 | R11.4 | Generated API types | `pnpm gen:api` runs openapi-typescript against the **dev** backend's `/v3/api-docs` (OpenAPI is off in prod) and writes `src/lib/api/schema.d.ts`, which is committed. `pnpm typecheck` fails if a call doesn't match the schema | `✅` |
 | R11.5 | Server state through TanStack Query | Lists use one reusable paginated-table component (page/size and page metadata). Mutations invalidate the queries they affect, so no manual reload is needed after any action | `✅` |
-| R11.6 | Loading and error states | Every data page shows a skeleton while loading. An unexpected error (5xx or network) shows a retry panel with the `X-Request-Id` value from the response for support | `✅` |
+| R11.6 | Loading and error states | Every data page shows a skeleton while loading. An unexpected error shows a retry panel: on a 5xx it shows the `X-Request-Id` value from the response for support; on a network failure (no response, so no ID) it says the server couldn't be reached and shows no ID | `✅` |
 
 ### R12: Deployment & local prod rehearsal `🔵`
 

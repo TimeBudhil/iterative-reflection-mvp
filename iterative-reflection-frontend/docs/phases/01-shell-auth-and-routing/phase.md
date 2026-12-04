@@ -39,7 +39,7 @@ Run, and where needed fix or complete, the acceptance checks for R1, R2 and R11 
 25. As a user, I want a 401 on sign-in or sign-up treated as wrong credentials, not an expired session (R2.3, D23).
 26. As a developer, I want `pnpm typecheck` to fail when a call doesn't match the committed generated schema, so that backend drift shows up at build time (R11.4, D19).
 27. As a user, I want lists paged through one shared table and mutations to refresh what they affect, so that I never reload by hand (R11.5).
-28. As a user, I want a skeleton while a data page loads and a retry panel with the `X-Request-Id` on a 5xx or network failure, so that I can retry or quote the ID to support (R11.6).
+28. As a user, I want a skeleton while a data page loads and a retry panel on a 5xx or network failure, with the `X-Request-Id` on a 5xx (a network failure has no response, so it says the server couldn't be reached instead), so that I can retry or quote the ID to support (R11.6).
 29. As a user, I want nothing auth-related in web storage, only the HttpOnly session cookie and the JS-readable CSRF cookie (N2.1).
 30. As a user, I want the backend to stay the only enforcer of permissions, with the frontend just not requesting what my role can't see (N2.3).
 31. As a user, I want a CSP on every page that limits framing and embeds, and sandboxed embeds with safe external links, so that a bad embed can't reach my session (N2.4, D16).
@@ -84,7 +84,7 @@ Run, and where needed fix or complete, the acceptance checks for R1, R2 and R11 
   - R11.3: Vitest covers credentials, the header on mutations only, priming when the cookie is missing, the single retry on a changed token, no retry on an unchanged one, and problem+json parsing; Playwright signs in from a clean browser with no cookies.
   - R11.4: `pnpm typecheck` passes against the committed schema.
   - R11.5: the shared paginated table's page model is unit-tested; a mutation in a shell-level flow (profile or password) shows its result without reload.
-  - R11.6: a slow data page shows a skeleton; an intercepted 5xx and a network failure each show the retry panel with the request ID, and Try again refetches.
+  - R11.6: a slow data page shows a skeleton; an intercepted 5xx shows the retry panel with the request ID, a network failure shows it with the couldn't-reach-the-server message and no ID, and Try again refetches in both.
   - N2.1: Vitest asserts the client writes nothing to web storage; a Playwright pass over sign-in and sign-out finds no auth value in `localStorage` or `sessionStorage`.
   - N2.2: the Vitest CSRF-header test passes and every Playwright flow above succeeds with CSRF on.
   - N2.3: review check: no page hides data it received, and no portal requests endpoints outside its role.

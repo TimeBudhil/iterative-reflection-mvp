@@ -770,3 +770,8 @@ Append-only, newest at bottom. Not read by default; grep by ID.
 
 - **Status tags:** N6.1 and N6.5 `✅` (`pnpm test`: 219 passed, token check included). Every other N row that was `⬜` is `🔵`: built, with Playwright specs that weren't run this session. N5.3 stays `🟡` (brand check not signed off) and R1–R12 stay `🔵`. Rejected: running the full e2e suite now (the developer deferred it).
 - **Summary Constraints:** added where `[B-…]` IDs point (`../iterative-reflection-backend/docs/REQUIREMENTS.md`), since that line was in the archived intro. Rejected: none stated.
+
+## 2026-12-03: Amended R11.6 (R11.6)
+
+- **R11.6:** now: Loading and error states | criterion: Every data page shows a skeleton while loading. An unexpected error shows a retry panel: on a 5xx it shows the `X-Request-Id` value from the response for support; on a network failure (no response, so no ID) it says the server couldn't be reached and shows no ID. A network failure has no response, so no X-Request-Id exists to show; the built panel and its test already show a couldn't-reach-the-server message instead (found in phase 01 task 08).
+- **R11.6 old text:** Loading and error states | criterion: Every data page shows a skeleton while loading. An unexpected error (5xx or network) shows a retry panel with the `X-Request-Id` value from the response for support
