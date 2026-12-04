@@ -18,8 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class FeedController {
 
-	private static final int UNLOCK_THRESHOLD = iterative_reflection.mvp.feed.internal.services.SwipeService.UNLOCK_THRESHOLD;
-
 	private final FeedService feed;
 
 	private final CareerCatalog catalog;
@@ -30,10 +28,10 @@ public class FeedController {
 	}
 
 	@GetMapping("/api/feed/next")
-	Object next(@AuthenticationPrincipal AppUserPrincipal user) {
+	FeedNextResponse next(@AuthenticationPrincipal AppUserPrincipal user) {
 		FeedCard card = feed.next(user.id());
 		if (card.locked()) {
-			return new LockedResponse(null, true, card.swipeCount(), UNLOCK_THRESHOLD);
+			return new LockedResponse(null, true, card.swipeCount(), FeedCard.UNLOCK_THRESHOLD);
 		}
 		if (card.exhausted()) {
 			return new NextResponse(null, true, false);
@@ -49,10 +47,14 @@ public class FeedController {
 		feed.abandon(user.id(), id);
 	}
 
-	record NextResponse(CardView career, boolean exhausted, boolean locked) {
+	/** The body of {@code GET /api/feed/next}: the locked shape or the card-or-exhausted shape [D54]. */
+	sealed interface FeedNextResponse permits NextResponse, LockedResponse {
 	}
 
-	record LockedResponse(CardView career, boolean locked, int swipeCount, int required) {
+	record NextResponse(CardView career, boolean exhausted, boolean locked) implements FeedNextResponse {
+	}
+
+	record LockedResponse(CardView career, boolean locked, int swipeCount, int required) implements FeedNextResponse {
 	}
 
 	record CardView(long id, String title, String summary, int estimatedMinutes, List<TagView> tags, int lastPage,

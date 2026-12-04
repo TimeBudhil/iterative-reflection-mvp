@@ -2,6 +2,7 @@ package iterative_reflection.mvp.feed.internal.services;
 
 import iterative_reflection.mvp.feed.internal.domain.CardPicker;
 import iterative_reflection.mvp.feed.internal.domain.FeedProperties;
+import iterative_reflection.mvp.feed.internal.domain.TagScores;
 
 import iterative_reflection.mvp.career.CareerSummary;
 import iterative_reflection.mvp.reflection.ReflectionReader;
@@ -18,8 +19,6 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class AffinityPicker implements CardPicker {
-
-	private static final double EPSILON = 1e-9;
 
 	private final AffinityApplier affinity;
 
@@ -51,16 +50,7 @@ public class AffinityPicker implements CardPicker {
 			return Optional.of(pool.get(random.nextInt(pool.size())));
 		}
 		Map<Long, Double> scores = affinity.scores(studentId);
-		CareerSummary best = null;
-		double bestScore = 0;
-		for (CareerSummary c : pool) {
-			double s = c.tags().stream().mapToDouble(t -> scores.getOrDefault(t.id(), 0.0)).sum();
-			if (best == null || s > bestScore + EPSILON) {
-				best = c;
-				bestScore = s;
-			}
-		}
-		return Optional.of(best);
+		return TagScores.best(pool, scores);
 	}
 
 }
