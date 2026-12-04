@@ -6,7 +6,7 @@
 
 **Covers:** R11.2, R11.3 [clean-browser Playwright bootstrap], N2.2 [Playwright flows succeed with CSRF on]
 
-**Status:** `🟡` in progress (branch `phase/frontend-01-shell-auth-and-routing-t02`)
+**Status:** `✅` verified (branch `phase/frontend-01-shell-auth-and-routing`)
 
 - [x] R11.2's criterion holds: from `pnpm dev` on 5173, `GET /api/me` reaches the dev backend through the rewrite with no CORS rejection.
 - [x] R11.3: from a clean browser with no cookies, a demo account signs in on the first try.
