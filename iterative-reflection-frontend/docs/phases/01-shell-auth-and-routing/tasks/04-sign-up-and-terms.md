@@ -8,7 +8,9 @@
 
 **Status:** `🟡` in progress (branch `phase/frontend-01-shell-auth-and-routing-t04`)
 
-- [ ] R1.4's criterion holds: a unique-email signup gets 201, auto-signs in and lands on `/student/feed`.
-- [ ] R1.5's criterion holds in the browser: the "12+ characters" hint shows, an 11-char password is blocked before submit, and each `errors[]` field of a 400 shows under its own input.
-- [ ] R1.6's criterion holds: the under-13 copy shows from both the client check and the backend's field-less 400; a 409 shows the existing-email copy; a 404 shows on the code field with other values kept and no account created.
-- [ ] R1.7's criterion holds: `/terms` shows the build's terms version and "Draft — not legal text"; submit is disabled until the box is ticked; the request payload's `acceptedTermsVersion` equals the build's version.
+- [x] R1.4's criterion holds: a unique-email signup gets 201, auto-signs in and lands on `/student/feed`.
+- [x] R1.5's criterion holds in the browser: the "12+ characters" hint shows, an 11-char password is blocked before submit, and each `errors[]` field of a 400 shows under its own input.
+- [x] R1.6's criterion holds: the under-13 copy shows from both the client check and the backend's field-less 400; a 409 shows the existing-email copy; a 404 shows on the code field with other values kept and no account created.
+- [x] R1.7's criterion holds: `/terms` shows the build's terms version and "Draft — not legal text"; submit is disabled until the box is ticked; the request payload's `acceptedTermsVersion` equals the build's version.
+
+_Note:_ the 400 `errors[]` mapping and the field-less under-13 400 are checked with intercepted backend responses (the client blocks the same inputs before the backend sees them); the 201, 409 and 404 cases run against the real dev backend.
