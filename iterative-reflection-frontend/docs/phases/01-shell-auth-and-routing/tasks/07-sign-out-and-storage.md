@@ -6,7 +6,7 @@
 
 **Covers:** R2.5, N2.1 [Playwright part], R11.5 [mutation refresh in a shell-level flow]
 
-**Status:** `🟡` in progress (branch `phase/frontend-01-shell-auth-and-routing-t07`)
+**Status:** `✅` verified (branch `phase/frontend-01-shell-auth-and-routing`)
 
 - [x] R2.5's criterion holds: Sign out lands on `/signin`, and the browser Back button shows no portal or protected data.
 - [x] N2.1's criterion holds: after sign-in and after sign-out, `localStorage` and `sessionStorage` hold no auth value.
