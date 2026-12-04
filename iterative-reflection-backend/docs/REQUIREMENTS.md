@@ -118,7 +118,7 @@ _Last updated: 2026-12-04_
 | R8.5 | A counselor can see their own join code | `GET /api/counselor/me` returns the profile and join code | `✅` |
 | R8.6 | Counselor reads of student detail are audit-logged | Every `GET /api/counselor/students/{id}` writes an audit row (counselor, student, UTC timestamp), including on 403. Students can't see audit rows (X19) | `✅` |
 
-### R9: Admin `🟡`
+### R9: Admin `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -128,7 +128,7 @@ _Last updated: 2026-12-04_
 | R9.4 | The admin can deactivate and reactivate a counselor (no hard delete) | `PATCH /api/admin/counselors/{id} {active:false}` invalidates the counselor's sessions. Their sign-in then returns the generic 401, and their links grant no access (R2.9). `{active:true}` restores sign-in and existing links | `✅` |
 | R9.5 | Pilot-metrics endpoint | `GET /api/admin/pilot-metrics` returns total students, % with ≥3 reflections, % intake completed and the YES/MAYBE/NO distribution. It counts only active STUDENT accounts not flagged `demo`, all-time by default, with optional `from`/`to` filters on signup date | `✅` |
 | R9.6 | The admin can view the counselor audit log | `GET /api/admin/audit?studentId=` returns the R8.6 rows, newest first, paginated per N8.1. Rows are kept indefinitely (retention policy: X17) | `✅` |
-| R9.7 | Pilot metrics report the Explore unlock rate | `GET /api/admin/pilot-metrics` also returns the % of counted students who are unlocked (R12.6), under the same filters as R9.5 | `🟡` |
+| R9.7 | Pilot metrics report the Explore unlock rate | `GET /api/admin/pilot-metrics` also returns the % of counted students who are unlocked (R12.6), under the same filters as R9.5 | `✅` |
 
 ### R10: Local dev environment & seed data `✅`
 
@@ -163,7 +163,7 @@ _Last updated: 2026-12-04_
 | R12.4 | Swiping again replaces the earlier nudge (D34) | Swiping a career INTERESTED, then NOT_FOR_ME, leaves each tag at −0.1 from that career, not 0 or −0.2 | `✅` |
 | R12.5 | Undo the last swipe (D34) | `DELETE /api/explore/swipes/last` returns 204, removes the student's most recent swipe and its nudge, and the career comes back to the deck. A second undo in a row returns 409 | `✅` |
 | R12.6 | 10 swipes unlock the reflection feed, permanently (D40) | `GET /api/me` returns `swipeCount` and `exploreUnlocked`. A student is unlocked once they reach 10 swipes, or if they have ≥1 reflection or abandon. Once unlocked they stay unlocked, even after an undo. Before unlock, `GET /api/feed/next` returns 200 `{career: null, locked: true, swipeCount, required: 10}`, and starting a career returns 409 | `🟡` |
-| R12.7 | Swipes stay private to the student (D42) | No counselor endpoint and no pilot metric except R9.7 returns swipes. Swipes appear only in the student's own export (R16.3) | `🟡` |
+| R12.7 | Swipes stay private to the student (D42) | No counselor endpoint and no pilot metric except R9.7 returns swipes. Swipes appear only in the student's own export (R16.3) | `✅` |
 
 ### R13: Student self-insight (release 2) `⬜`
 

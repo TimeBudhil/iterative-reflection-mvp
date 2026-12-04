@@ -6,7 +6,7 @@
 
 **Covers:** R9.7, R12.7
 
-**Status:** `🟡` in progress (branch `phase/backend-03-explore-swipe-deck-and-unlock-t07`)
+**Status:** `✅` verified (branch `phase/backend-03-explore-swipe-deck-and-unlock`)
 
 - [x] With a mix of locked, swipe-unlocked and grandfathered students plus an unlocked demo student, the endpoint reports the right count and percent (R9.7's criterion holds)
 - [x] With `from`/`to` set, the count and percent cover only students who signed up in the window
