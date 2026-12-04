@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/backend-03-explore-swipe-deck-and-unlock-t05`)
 
-- [ ] `swipeCount` counts up with each newly swiped career; a re-swipe doesn't raise it and an undo lowers it by one (D51)
-- [ ] The 10th swiped career sets `exploreUnlocked: true`, and an undo after that keeps it true
-- [ ] A student with one reflection, one with one abandon, and one with a stored feed card each show `exploreUnlocked: true` at 0 swipes (D52)
-- [ ] A counselor and an admin get `swipeCount: 0` and `exploreUnlocked: false` (D54)
-- [ ] The modularity test passes, with `identity` depending only on its own provider interface
+- [x] `swipeCount` counts up with each newly swiped career; a re-swipe doesn't raise it and an undo lowers it by one (D51)
+- [x] The 10th swiped career sets `exploreUnlocked: true`, and an undo after that keeps it true
+- [x] A student with one reflection, one with one abandon, and one with a stored feed card each show `exploreUnlocked: true` at 0 swipes (D52)
+- [x] A counselor and an admin get `swipeCount: 0` and `exploreUnlocked: false` (D54)
+- [x] The modularity test passes, with `identity` depending only on its own provider interface

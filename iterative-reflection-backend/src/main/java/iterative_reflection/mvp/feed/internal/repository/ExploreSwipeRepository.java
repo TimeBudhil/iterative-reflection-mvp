@@ -60,4 +60,21 @@ public class ExploreSwipeRepository {
 		}
 	}
 
+	public int swipeCount(long studentId) {
+		return jdbc.sql("select count(*) from explore_swipes where student_id = :s").param("s", studentId)
+				.query(Integer.class).single();
+	}
+
+	/** True when the unlock time was set; it is set once and never cleared [D40]. */
+	public boolean isUnlockRecorded(long studentId) {
+		return jdbc.sql("select count(*) from explore_state where student_id = :s and unlocked_at is not null")
+				.param("s", studentId).query(Integer.class).single() > 0;
+	}
+
+	/** Sets the unlock time unless already set; needs the student's explore_state row. */
+	public void recordUnlock(long studentId, Instant at) {
+		jdbc.sql("update explore_state set unlocked_at = :at where student_id = :s and unlocked_at is null")
+				.param("at", java.sql.Timestamp.from(at)).param("s", studentId).update();
+	}
+
 }
