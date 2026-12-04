@@ -6,7 +6,7 @@
 
 **Covers:** R7.1, R7.2, R7.3
 
-**Status:** `🟡` in progress (branch `phase/frontend-02-student-loop-t05`)
+**Status:** `✅` verified (branch `phase/frontend-02-student-loop`)
 
 - [x] R7.1's criterion holds: TAGS questions render as multi-select chips grouped by category, TEXT questions as textareas, built only from the intake questions
 - [x] R7.2's criterion holds: no intake yet is empty and saves with POST, toast and feed; an existing intake is prefilled and saves with PUT, toast and Settings
