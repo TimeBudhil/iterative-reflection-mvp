@@ -6,7 +6,7 @@
 
 **Covers:** N5.2 [student pages]
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/frontend-02-student-loop`)
 
-- [ ] N5.2's criterion holds: injected 400/401/403/404/409/429/5xx responses with a poison `detail` show written status copy on every student page, never raw JSON, a stack or the `detail`
-- [ ] Per-field 400 errors on the reflection, intake and password forms show under their inputs
+- [x] N5.2's criterion holds: injected 400/401/403/404/409/429/5xx responses with a poison `detail` show written status copy on every student page, never raw JSON, a stack or the `detail`
+- [x] Per-field 400 errors on the reflection, intake and password forms show under their inputs

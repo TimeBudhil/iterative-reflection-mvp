@@ -92,3 +92,31 @@ test("intake progress and explored count follow the reflection count", async ({ 
   await expect(page.getByRole("progressbar")).toHaveCount(0);
   await expect(page.getByText(/reflections until your interests form unlocks/)).toHaveCount(0);
 });
+
+test("R3.1: no other careers are listed or browsable next to the one card", async ({ page }) => {
+  const email = await freshStudent(page);
+  await signIn(page, email);
+  await expect(page.getByTestId("career-card")).toHaveCount(1);
+  await expect(page.locator('a[href^="/student/careers/"]')).toHaveCount(1);
+});
+
+test("R3.2: coming back from the experience shows the Continue label current, without a reload", async ({ page }) => {
+  const email = await freshStudent(page);
+  await signIn(page, email);
+  await page.getByRole("link", { name: "Start", exact: true }).click();
+  const indicator = page.getByTestId("page-indicator");
+  await expect(indicator).toHaveText(/^Page 1 of \d+$/, { timeout: 30_000 });
+  const last = Number((await indicator.textContent())!.match(/of (\d+)/)![1]);
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(indicator).toHaveText(`Page 2 of ${last}`);
+
+  await page.getByRole("link", { name: "Feed", exact: true }).first().click();
+  await expect(page).toHaveURL(/\/student\/feed$/);
+  await expect(page.getByRole("link", { name: `Continue (page 2 of ${last})`, exact: true })).toBeVisible();
+});
+
+test("R3.6: the visible line reads n of 3 reflections below 3", async ({ page }) => {
+  const email = await freshStudent(page);
+  await signIn(page, email);
+  await expect(page.getByTestId("intake-progress").getByText("0 of 3 reflections until your interests form unlocks")).toBeVisible();
+});

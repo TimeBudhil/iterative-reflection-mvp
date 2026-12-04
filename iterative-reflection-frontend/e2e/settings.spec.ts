@@ -30,6 +30,17 @@ for (const r of ROLES) {
   });
 }
 
+test("student settings: Profile, Password, My counselors and Interests are each reachable by anchor", async ({ page }) => {
+  const email = await signUpFreshStudent(page);
+  await signIn(page, email, PASSWORD);
+  for (const anchor of ["profile", "password", "my-counselors", "interests"]) {
+    await page.goto(`/student/settings#${anchor}`);
+    const card = page.locator(`#${anchor}`);
+    await expect(card).toBeVisible();
+    await expect(card).toBeInViewport();
+  }
+});
+
 test("changing the display name updates the user menu without a reload", async ({ page }) => {
   const email = await signUpFreshStudent(page);
   await signIn(page, email, PASSWORD);
@@ -121,7 +132,10 @@ test.describe("app theme card", () => {
     await expect(save).toBeEnabled();
 
     await page.evaluate(() => ((window as unknown as { __m: boolean }).__m = true));
-    await save.click();
+    // Safari doesn't focus a button on mouse click, so focus Save and press Enter:
+    // the check is that focus stays on Save after a save, on every engine.
+    await save.focus();
+    await page.keyboard.press("Enter");
     await expect(page.getByText("Theme saved.")).toBeVisible();
     await expect(html(page)).toHaveAttribute("data-theme", "harbor");
     await expect(save).toBeFocused();
@@ -170,7 +184,9 @@ test.describe("app theme card", () => {
     const card = page.locator("#app-theme");
     await card.getByRole("radio", { name: "Plum" }).check();
     const save = card.getByRole("button", { name: "Save" });
-    await save.click();
+    // Safari doesn't focus a button on mouse click; focus Save first (same as above).
+    await save.focus();
+    await page.keyboard.press("Enter");
     await expect(page.getByText("Something went wrong on our side. Please try again.")).toBeVisible();
     await expect(card.getByRole("radio", { name: "Grove" })).toBeChecked();
     await expect(save).toBeFocused();

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { freshStudent as freshStudentFor, xsrf } from "./support/helpers";
+import { freshStudent as freshStudentFor, signIn, xsrf } from "./support/helpers";
+import { seedLinkedStudent } from "./support/seed-student";
 
 // Needs the dev backend. Each test signs up a fresh student through the API.
 const freshStudent = (page: Page) => freshStudentFor(page, "viewer", "Viewer Tester");
@@ -142,3 +143,49 @@ test("an unexpected error loading the experience shows the shared retry panel wi
   await expect(page.getByTestId("retry-panel")).toBeVisible();
   await expect(page.getByTestId("request-id")).toHaveText("req-viewer-1");
 });
+
+test("R4.7: the progress bar follows Next and Previous", async ({ page }) => {
+  const id = await freshStudent(page);
+  await page.goto(`/student/careers/${id}`);
+  const indicator = page.getByTestId("page-indicator");
+  await expect(indicator).toHaveText(/^Page 1 of (\d+)$/);
+  const last = Number((await indicator.textContent())!.match(/of (\d+)/)![1]);
+  const bar = page.getByRole("progressbar");
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(bar).toHaveAccessibleName(`Page 2 of ${last}`);
+  await expect(bar).toHaveAttribute("aria-valuenow", "2");
+  await page.getByRole("button", { name: "Previous" }).click();
+  await expect(bar).toHaveAccessibleName(`Page 1 of ${last}`);
+  await expect(bar).toHaveAttribute("aria-valuenow", "1");
+});
+
+test("R4.5/D36: from My Journey the review page jumper marks the current page with aria-current, and Previous/Next move the bar", async ({ page }) => {
+  const student = await seedLinkedStudent({ reflections: 1, abandon: false, intake: false });
+  await signIn(page, student.email, student.password, /\/student\/feed$/);
+  await page.goto("/student/journey");
+  await page.getByRole("tab", { name: "All", exact: true }).click();
+  await page.getByTestId("journey-row").first().getByRole("link").first().click();
+  await expect(page.locator("article")).toHaveAttribute("data-mode", "review");
+  const jump = page.getByRole("list", { name: "Jump to page" });
+  await expect(jump.locator('[aria-current="page"]')).toHaveText("1");
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(jump.locator('[aria-current="page"]')).toHaveText("2");
+  await expect(jump.locator('[aria-current="page"]')).toHaveCount(1);
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "2");
+  await page.getByRole("button", { name: "Previous" }).click();
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
+  await expect(page.getByRole("button", { name: /isn't for me/i })).toHaveCount(0);
+});
+
+for (const status of [404, 409]) {
+  test(`R4.6: a ${status} loading the experience shows the unavailable copy and a feed link`, async ({ page }) => {
+    const id = await freshStudent(page);
+    await page.route(`**/api/careers/${id}/experience`, (route) =>
+      route.fulfill({ status, contentType: "application/problem+json", body: JSON.stringify({ status, detail: "poison detail" }) }),
+    );
+    await page.goto(`/student/careers/${id}`);
+    await expect(page.getByText("This career isn't available right now.")).toBeVisible();
+    await expect(page.getByText("poison detail")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Back to the feed" })).toHaveAttribute("href", "/student/feed");
+  });
+}

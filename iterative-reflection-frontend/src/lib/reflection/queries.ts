@@ -17,9 +17,11 @@ export function useSubmitReflection(careerId: number) {
     mutationFn: async (body: SubmitRequest) =>
       (await api.POST("/api/careers/{careerId}/reflection", { params: { path: { careerId } }, body })).data,
     onSuccess: async () => {
+      // Drop the cached feed card outright: invalidating would still show it, stale, until the refetch lands,
+      // and a fast keyboard user could press Start on the career they just reflected on.
+      qc.removeQueries({ queryKey: queryKeys.feed });
       await Promise.all([
         qc.invalidateQueries({ queryKey: queryKeys.reflections }),
-        qc.invalidateQueries({ queryKey: queryKeys.feed }),
         qc.invalidateQueries({ queryKey: queryKeys.me }),
       ]);
     },
