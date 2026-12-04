@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import { queryKeys } from "@/lib/query/keys";
 import { hasOwnForbiddenCopy, isSigningOut, setAccessDenied } from "./access";
-import { identityChanged, signInHref } from "./model";
+import { identityChanged, isProtectedPath, signInHref } from "./model";
 import { fetchMe, type Me } from "./session";
 
 const currentPath =() => window.location.pathname + window.location.search;
@@ -25,6 +25,8 @@ export function SessionEvents() {
     api.setHooks({
       onUnauthorized: () => {
         if (isSigningOut() || window.location.pathname.startsWith("/signin")) return;
+        // Open pages (the 404, /terms) have nothing to protect, so a signed-out visitor stays on them.
+        if (!isProtectedPath(window.location.pathname)) return;
         router.replace(signInHref(currentPath()));
         qc.clear();
       },

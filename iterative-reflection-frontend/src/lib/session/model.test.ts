@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guardDecision, identityChanged, landingFor, postSignInPath, navFor, roleHome, safeReturnPath, signInHref } from "./model";
+import { guardDecision, isProtectedPath, identityChanged, landingFor, postSignInPath, navFor, roleHome, safeReturnPath, signInHref } from "./model";
 
 describe("roleHome", () => {
   it("maps each role to its home", () => {
@@ -124,5 +124,16 @@ describe("postSignInPath", () => {
   it("honours a safe next, else role home", () => {
     expect(postSignInPath({ role: "STUDENT", mustChangePassword: false }, "/student/careers/1")).toBe("/student/careers/1");
     expect(postSignInPath({ role: "STUDENT", mustChangePassword: false }, "/admin/x")).toBe("/student/feed");
+  });
+});
+
+describe("isProtectedPath", () => {
+  it("is true for role prefixes and the forced password change, false for unmatched and public paths", () => {
+    for (const p of ["/student", "/student/feed", "/counselor/students/3", "/admin/metrics", "/change-password"]) {
+      expect(isProtectedPath(p)).toBe(true);
+    }
+    for (const p of ["/no/such/page", "/terms", "/students", "/administrator", "/signin"]) {
+      expect(isProtectedPath(p)).toBe(false);
+    }
   });
 });

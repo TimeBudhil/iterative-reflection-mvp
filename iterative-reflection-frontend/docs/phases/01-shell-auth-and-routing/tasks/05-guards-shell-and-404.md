@@ -8,7 +8,7 @@
 
 **Status:** `🟡` in progress (branch `phase/frontend-01-shell-auth-and-routing-t05`)
 
-- [ ] R2.2's criterion holds: for every role/prefix mismatch, the user is redirected to their role home and no protected page content renders before the redirect.
-- [ ] R11.1's criterion holds: each role's sidebar lists its Page map items with exactly one active item.
-- [ ] R11.1: the user menu shows the display name, Settings and Sign out for each role.
-- [ ] R2.6's criterion holds: an unmatched path shows the 404 page with a link to the user's role home, signed in and signed out.
+- [x] R2.2's criterion holds: for every role/prefix mismatch, the user is redirected to their role home and no protected page content renders before the redirect.
+- [x] R11.1's criterion holds: each role's sidebar lists its Page map items with exactly one active item.
+- [x] R11.1: the user menu shows the display name, Settings and Sign out for each role.
+- [x] R2.6's criterion holds: an unmatched path shows the 404 page with a link to the user's role home, signed in and signed out.
