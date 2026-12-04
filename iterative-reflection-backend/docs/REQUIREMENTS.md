@@ -96,7 +96,7 @@ _Last updated: 2026-12-03_
 | R6.7 | Abandoning a career applies a configurable penalty | Each tag on the abandoned career moves by `affinity.abandon-penalty` (default −0.5), in the same transaction as the abandon. Covered by a test with an overridden property | `✅` |
 | R6.8 | Affinity isn't recomputed when a career's tags change | A migration that changes a career's tags leaves existing affinity scores untouched. Recomputing them is a later phase (X14) | `✅` |
 
-### R7: Intake form `🟡`
+### R7: Intake form `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -104,7 +104,7 @@ _Last updated: 2026-12-03_
 | R7.2 | Intake questions are DB-defined: interests (multi-select from the tag taxonomy), favorite subjects, free-text goals, "Why are you using this app?", "What do you expect from it?" | `GET /api/intake/questions` returns the seeded set. You can add questions without code changes | `✅` |
 | R7.3 | The intake is optional. The student can dismiss the prompt | After `POST /api/intake/dismiss`, `intakePromptDue` is false, and the intake can still be submitted later | `✅` |
 | R7.4 | The intake is editable after submission | `PUT /api/intake` updates the answers and re-applies the R6.4 interest seeding (replacing the previous seeding, not adding to it) | `✅` |
-| R7.5 | A student can read their own intake | `GET /api/intake` returns 200 with the current answers, or 404 when none was submitted | `🟡` |
+| R7.5 | A student can read their own intake | `GET /api/intake` returns 200 with the current answers, or 404 when none was submitted | `✅` |
 
 ### R8: Counselor dashboard (read-only) `✅`
 
