@@ -6,7 +6,7 @@
 
 **Covers:** N4.1 [student loop]
 
-**Status:** `🟡` in progress (branch `phase/frontend-02-student-loop-t11`)
+**Status:** `🔵` built, not verified (branch `phase/frontend-02-student-loop`)
 
 - [ ] N4.1's criterion holds: every student-loop spec (feed, experience, abandon, reflect, edit, My Journey, intake, Settings, counselor links) passes on Firefox
 - [x] N4.1's criterion holds: every student-loop spec passes on WebKit
