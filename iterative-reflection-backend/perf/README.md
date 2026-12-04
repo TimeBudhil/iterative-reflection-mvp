@@ -38,44 +38,60 @@ What it does:
 
 ## Results
 
-Run on a developer laptop (macOS, Java 26), client and server on the same machine, H2 file database, app on
-`-Xmx512m`, 4 concurrent client threads. The app started and served all of this within the 512 MB heap.
+Run 2026-12-03 at commit `0636a32`, on a developer laptop (macOS), client and server on the same machine, fresh H2 file
+database, dev profile, default 300 students × 20 reflections, 4 concurrent client threads, app on `-Xmx512m` for the
+whole run (`PORT=18103 perf/run-perf.sh`). Exit code 0; the app stayed up and its log has no out-of-memory error.
 
 | Endpoint | n | p50 ms | p95 ms | max ms | target | result |
 |---|---|---|---|---|---|---|
-| GET /api/admin/audit | 20 | 5.3 | 16.3 | 30.4 | < 300 | PASS |
-| GET /api/admin/counselors | 20 | 7.2 | 25.5 | 63.7 | < 300 | PASS |
-| GET /api/admin/pilot-metrics | 20 | 25.5 | 62.5 | 82.9 | < 300 | PASS |
-| GET /api/careers/{id}/experience | 600 | 2.2 | 7.7 | 76.9 | < 300 | PASS |
-| GET /api/careers/{id}/reflection/versions | 300 | 3.2 | 10.0 | 75.1 | < 300 | PASS |
-| GET /api/counselor/me | 20 | 3.2 | 5.7 | 5.8 | < 300 | PASS |
-| GET /api/counselor/students (last page) | 20 | 82.6 | 113.7 | 118.4 | < 300 | PASS |
-| GET /api/counselor/students (page of 20) | 20 | 83.0 | 104.2 | 106.1 | < 300 | PASS |
-| GET /api/counselor/students (size 100) | 20 | 85.1 | 102.8 | 120.8 | < 300 | PASS |
-| GET /api/counselor/students/{id} | 300 | 5.7 | 23.6 | 79.2 | < 300 | PASS |
-| GET /api/feed/next (after abandoning) | 100 | 2.8 | 8.0 | 21.4 | < 100 | PASS |
-| GET /api/feed/next (after reflecting) | 100 | 3.5 | 9.2 | 61.3 | < 100 | PASS |
-| GET /api/feed/next (card stored) | 900 | 2.9 | 8.9 | 24.1 | < 100 | PASS |
-| GET /api/feed/next (first call, picks card) | 300 | 5.5 | 19.8 | 68.5 | < 100 | PASS |
-| GET /api/intake | 600 | 2.1 | 7.8 | 23.4 | < 300 | PASS |
-| GET /api/intake/questions | 600 | 1.9 | 5.8 | 16.4 | < 300 | PASS |
-| GET /api/me | 600 | 2.0 | 6.3 | 15.9 | < 300 | PASS |
-| GET /api/reflection-questions | 600 | 1.8 | 6.0 | 76.1 | < 300 | PASS |
-| GET /api/students/me/counselors | 600 | 2.5 | 8.3 | 76.1 | < 300 | PASS |
-| GET /api/students/me/reflections (page of 20) | 600 | 3.2 | 10.3 | 34.5 | < 300 | PASS |
-| GET /api/students/me/reflections (size 100) | 600 | 3.1 | 9.2 | 18.9 | < 300 | PASS |
-| POST /api/auth/signin (admin) | 1 | 105.6 | 105.6 | 105.6 | < 300 | PASS |
-| POST /api/auth/signin (counselor) | 1 | 88.5 | 88.5 | 88.5 | < 300 | PASS |
-| POST /api/auth/signin (student) | 300 | 91.6 | 113.5 | 178.7 | < 300 | PASS |
-| POST /api/careers/{id}/abandon | 100 | 2.4 | 10.9 | 13.7 | < 300 | PASS |
-| POST /api/careers/{id}/pages/{n}/viewed | 400 | 2.3 | 7.5 | 23.9 | < 300 | PASS |
-| POST /api/careers/{id}/reflection | 100 | 4.9 | 61.1 | 208.6 | < 300 | PASS |
-| POST /api/intake | 40 | 4.1 | 30.1 | 30.1 | < 300 | PASS |
-| PUT /api/careers/{id}/reflection | 100 | 4.5 | 16.3 | 70.2 | < 300 | PASS |
+| DELETE /api/students/me/counselors/{id} | 50 | 0.9 | 4.4 | 4.5 | < 300 | PASS |
+| GET /api/admin/activity | 20 | 1.0 | 1.4 | 3.3 | < 300 | PASS |
+| GET /api/admin/audit | 20 | 0.6 | 1.6 | 2.4 | < 300 | PASS |
+| GET /api/admin/counselors | 25 | 1.1 | 1.8 | 8.8 | < 300 | PASS |
+| GET /api/admin/pilot-metrics | 25 | 22.4 | 26.9 | 33.5 | < 300 | PASS |
+| GET /api/admin/settings/theme | 20 | 0.5 | 0.8 | 0.9 | < 300 | PASS |
+| GET /api/careers/{id}/experience | 600 | 0.9 | 1.6 | 6.4 | < 300 | PASS |
+| GET /api/careers/{id}/reflection/versions | 300 | 1.1 | 1.7 | 17.8 | < 300 | PASS |
+| GET /api/counselor/me | 26 | 0.6 | 1.1 | 2.3 | < 300 | PASS |
+| GET /api/counselor/students (last page) | 20 | 26.8 | 30.0 | 31.2 | < 300 | PASS |
+| GET /api/counselor/students (page of 20) | 25 | 27.7 | 33.3 | 56.2 | < 300 | PASS |
+| GET /api/counselor/students (size 100) | 20 | 27.0 | 31.8 | 35.6 | < 300 | PASS |
+| GET /api/counselor/students/{id} | 300 | 1.7 | 3.5 | 16.3 | < 300 | PASS |
+| GET /api/feed/next (after abandoning) | 100 | 1.0 | 4.0 | 4.4 | < 100 | PASS |
+| GET /api/feed/next (after reflecting) | 100 | 1.2 | 1.8 | 2.2 | < 100 | PASS |
+| GET /api/feed/next (card stored) | 900 | 1.4 | 1.9 | 5.4 | < 100 | PASS |
+| GET /api/feed/next (first call, picks card) | 300 | 2.7 | 5.0 | 31.9 | < 100 | PASS |
+| GET /api/intake | 600 | 0.8 | 1.4 | 9.9 | < 300 | PASS |
+| GET /api/intake/questions | 600 | 0.7 | 1.3 | 10.8 | < 300 | PASS |
+| GET /api/me | 650 | 0.8 | 1.6 | 5.4 | < 300 | PASS |
+| GET /api/reflection-questions | 600 | 0.7 | 1.3 | 5.3 | < 300 | PASS |
+| GET /api/settings/theme | 20 | 0.3 | 0.5 | 2.7 | < 300 | PASS |
+| GET /api/students/me/counselors | 700 | 1.0 | 1.9 | 11.9 | < 300 | PASS |
+| GET /api/students/me/reflections (page of 20) | 600 | 1.4 | 2.7 | 17.8 | < 300 | PASS |
+| GET /api/students/me/reflections (size 100) | 600 | 1.2 | 2.1 | 5.7 | < 300 | PASS |
+| PATCH /api/admin/counselors/{id} | 20 | 1.1 | 3.9 | 3.9 | < 300 | PASS |
+| PATCH /api/me | 30 | 1.1 | 4.9 | 4.9 | < 300 | PASS |
+| POST /api/admin/counselors | 10 | 56.6 | 61.7 | 61.7 | < 300 | PASS |
+| POST /api/auth/signin (admin) | 1 | 57.1 | 57.1 | 57.1 | < 300 | PASS |
+| POST /api/auth/signin (counselor) | 1 | 56.7 | 56.7 | 56.7 | < 300 | PASS |
+| POST /api/auth/signin (signed-up student) | 10 | 55.8 | 56.2 | 56.2 | < 300 | PASS |
+| POST /api/auth/signin (student) | 300 | 54.5 | 58.0 | 60.7 | < 300 | PASS |
+| POST /api/auth/signup | 10 | 55.9 | 70.4 | 70.4 | < 300 | PASS |
+| POST /api/careers/{id}/abandon | 100 | 1.0 | 1.7 | 5.7 | < 300 | PASS |
+| POST /api/careers/{id}/pages/{n}/viewed | 400 | 0.7 | 1.2 | 4.4 | < 300 | PASS |
+| POST /api/careers/{id}/reflection | 100 | 2.0 | 4.1 | 30.6 | < 300 | PASS |
+| POST /api/counselor/me/join-code/rotate | 1 | 2.0 | 2.0 | 2.0 | < 300 | PASS |
+| POST /api/intake | 40 | 1.2 | 9.7 | 9.7 | < 300 | PASS |
+| POST /api/intake/dismiss | 20 | 0.6 | 1.7 | 1.8 | < 300 | PASS |
+| POST /api/students/me/counselors | 50 | 1.1 | 4.6 | 4.6 | < 300 | PASS |
+| PUT /api/admin/settings/theme | 2 | 4.1 | 36.0 | 36.0 | < 300 | PASS |
+| PUT /api/careers/{id}/reflection | 100 | 1.9 | 2.9 | 7.8 | < 300 | PASS |
+| PUT /api/intake | 40 | 1.2 | 5.5 | 5.5 | < 300 | PASS |
+| PUT /api/me/password | 10 | 110.9 | 114.2 | 114.2 | < 300 | PASS |
 
-All targets met with no production changes. The slowest read is the counselor student list (about 100 ms p95 for
-300 linked students; it pages in memory over one batched query per source, so cost grows with linked-student
-count, not page number). Sign-in is dominated by BCrypt (about 90 ms each, by design).
+All targets met with no production changes. Worst p95 outside the feed is `PUT /api/me/password` (114.2 ms, BCrypt);
+worst `GET /api/feed/next` p95 is 5.0 ms. Sign-in, signup, password change and counselor create are dominated by
+BCrypt (about 55 to 110 ms each, by design). The slowest read is the counselor student list (about 30 ms p95).
 
 ## Caveats
 
