@@ -2,13 +2,13 @@
 
 Read this first, every session. It points to the rest; read only what the task needs.
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-12-03_
 
 ## Next
 
-- **No phases yet:** `docs/PLAN.md` does not exist, so no phase can be named. Requirements are written in [REQUIREMENTS.md](REQUIREMENTS.md).
-- **Next action:** run `to-plan` to group the requirement IDs into ordered phases and write `docs/PLAN.md`. Then `to-phase-doc` on phase 01.
-- **After that:** phase docs, tasks, then `implement-phase`. Parallel phases are decided by the plan.
+- **Phase 02: Verification close-out:** `⬜`, blocked by nothing (01 is `✅`). Closes R7.5. See [PLAN.md § 02](PLAN.md#02-verification-close-out).
+- **Next action:** run `to-phase-doc` on phase 02 (no phase folder yet).
+- **After that:** none; 02 is the only open phase, so nothing runs in parallel.
 
 ## Open questions
 
@@ -18,7 +18,7 @@ None blocking.
 
 - **Start of a session:** this file, then the phase it names under Next.
 - **What to build:** [REQUIREMENTS.md](REQUIREMENTS.md), only the R/N/D ids the phase lists (grep the id). Never the whole file.
-- **Order and dependencies:** PLAN.md (not written yet), only the current phase's section.
+- **Order and dependencies:** [PLAN.md](PLAN.md), only the current phase's section.
 - **Terms:** [GLOSSARY.md](GLOSSARY.md) when writing phase docs or tasks.
 - **The why behind a decision, or anything from the past:** [HISTORY.md](HISTORY.md), by grep only. Never opened by default.
 
@@ -41,7 +41,7 @@ Bump `_Last updated_` in each doc you change.
 |---|---|
 | [JUMPPOINT.md](JUMPPOINT.md) | This file: next step, open questions, read/update rules, doc index (≤ 100 lines) |
 | [REQUIREMENTS.md](REQUIREMENTS.md) | Summary, In-Scope R, Stretch S, Out-of-Scope X, Non-functional N, Decisions D, Open Questions O |
-| PLAN.md | Not written yet. Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
+| [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. No phase folders yet. |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. None yet (01 predates the pack; 02 has no phase doc). |
