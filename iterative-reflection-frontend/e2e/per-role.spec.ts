@@ -210,6 +210,112 @@ test.describe("keyboard-only happy paths", () => {
     await expect(page).toHaveURL(/\/student\/feed$/);
   });
 
+  test("student: sign up, three reflections, the intake prompt and My Journey, keyboard only, with no extra writes", async ({ page }) => {
+    const email = `e2e+kb-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+    await page.goto("/signin?mode=signup");
+    await typeInto(page, page.getByLabel("Email"), email);
+    await typeInto(page, page.getByLabel("Password"), PASSWORD);
+    await typeInto(page, page.getByLabel("Display name"), "Keyboard Student");
+    await typeInto(page, page.getByLabel("Birthdate"), "05052005");
+    await tabTo(page, page.getByLabel(/I agree to the/));
+    await page.keyboard.press("Space");
+    await tabTo(page, page.getByRole("button", { name: "Create account" }));
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/student\/feed$/, { timeout: 30_000 });
+
+    const calls: string[] = [];
+    page.on("request", (r) => {
+      const p = new URL(r.url()).pathname;
+      if (r.method() !== "GET" && p.startsWith("/api/")) calls.push(`${r.method()} ${p.replace(/\d+/g, "N")}`);
+    });
+
+    for (let round = 0; round < 3; round++) {
+      await tabTo(page, page.getByRole("link", { name: "Start", exact: true }));
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/\/student\/careers\/\d+$/, { timeout: 30_000 });
+      const indicator = page.getByTestId("page-indicator");
+      const last = Number((await indicator.textContent())!.match(/of (\d+)/)![1]);
+      for (let n = 2; n <= last; n++) {
+        await tabTo(page, page.getByRole("button", { name: "Next", exact: true }));
+        await page.keyboard.press("Enter");
+        await expect(indicator).toHaveText(`Page ${n} of ${last}`);
+      }
+      await tabTo(page, page.getByRole("link", { name: "Reflect on this career" }));
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/\/reflect$/);
+      for (const key of ["interest", "values", "lifestyle", "responsibilities", "sacrifices"]) {
+        const radios = page.getByTestId(`question-${key}`).getByRole("radio");
+        await tabTo(page, radios.first());
+        for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowRight");
+        await expect(radios.nth(9)).toBeChecked();
+        await page.keyboard.press("ArrowLeft");
+        await expect(radios.nth(8)).toBeChecked();
+      }
+      await tabTo(page, page.getByRole("radio", { name: "YES", exact: true }));
+      await page.keyboard.press("Space");
+      await expect(page.getByRole("radio", { name: "YES", exact: true })).toBeChecked();
+      await tabTo(page, page.getByRole("button", { name: "Submit reflection" }));
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/\/student\/feed$/);
+      if (round < 2) await expect(page.getByTestId("intake-prompt")).toHaveCount(0);
+    }
+    // N5.1: before the intake the only writes are page views and reflections.
+    expect([...new Set(calls)].sort()).toEqual(["POST /api/careers/N/pages/N/viewed", "POST /api/careers/N/reflection"]);
+
+    const prompt = page.getByTestId("intake-prompt");
+    await expect(prompt).toBeVisible();
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press("Tab");
+      await expectFocusInside(page, prompt);
+    }
+    await tabTo(page, page.getByRole("button", { name: "Fill it in" }));
+    await expectFocusVisible(page);
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/student\/intake$/);
+    await tabTo(page, page.getByRole("button", { name: "Health & Medicine" }));
+    await page.keyboard.press("Space");
+    await expect(page.getByRole("button", { name: "Health & Medicine" })).toHaveAttribute("aria-pressed", "true");
+    await tabTo(page, page.getByRole("button", { name: "Save interests" }));
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/student\/feed$/);
+
+    await tabTo(page, page.getByRole("link", { name: "My Journey" }).first());
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/student\/journey$/);
+    await expect(page.getByTestId("stat-total")).toContainText("3");
+  });
+
+  test("student: the revoke dialog is keyboard operable and traps focus", async ({ page }) => {
+    const s = await seedLinkedStudent({ reflections: 0, abandon: false, intake: false });
+    await keyboardSignIn(page, s.email, s.password);
+    await expect(page).toHaveURL(/\/student\/feed$/, { timeout: 30_000 });
+    await page.goto("/student/settings#my-counselors");
+    const row = page.getByTestId("counselor-link");
+    await expect(row).toHaveCount(1);
+    const revoke = row.getByRole("button", { name: "Revoke" });
+    await tabTo(page, revoke);
+    await expectFocusVisible(page);
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText("will no longer see your reflections");
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press("Tab");
+      await expectFocusInside(page, dialog);
+    }
+    await page.keyboard.press("Shift+Tab");
+    await expectFocusInside(page, dialog);
+    await expectFocusVisible(page);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(revoke).toBeFocused();
+    await expect(row).toHaveCount(1);
+
+    await page.keyboard.press("Enter");
+    await tabTo(page, dialog.getByRole("button", { name: "Revoke" }));
+    await page.keyboard.press("Space");
+    await expect(row).toHaveCount(0);
+  });
+
   test("counselor: sign in and open a student's detail", async ({ page }) => {
     const s = await seedLinkedStudent({ reflections: 1, abandon: false, intake: false });
     await keyboardSignIn(page, "counselor@demo.example", "demo");

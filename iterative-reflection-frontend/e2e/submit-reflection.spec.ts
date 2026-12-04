@@ -173,3 +173,33 @@ test("R5.1: the live counter counts to 1000 and blocks Submit past it", async ({
   await expect(page.getByRole("button", { name: "Submit reflection" })).toBeDisabled();
   await expect(q.getByRole("alert")).toContainText("1000 characters");
 });
+
+test("after submitting, the feed never shows the card just reflected on while the next one loads", async ({ page }) => {
+  const id = await freshStudent(page);
+  await page.goto("/student/feed");
+  const card = page.getByRole("link", { name: /^(Start|Continue)/ });
+  await expect(card).toBeVisible(); // the feed card is now cached
+  await card.click();
+  await expect(page).toHaveURL(new RegExp(`/student/careers/${id}$`));
+  const indicator = page.getByTestId("page-indicator");
+  const last = Number((await indicator.textContent())!.match(/of (\d+)/)![1]);
+  for (let n = 2; n <= last; n++) {
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(indicator).toHaveText(`Page ${n} of ${last}`);
+  }
+  await page.getByRole("link", { name: "Reflect on this career" }).click();
+  for (const key of ["interest", "values", "lifestyle", "responsibilities", "sacrifices"]) {
+    await page.getByTestId(`question-${key}`).getByText("7", { exact: true }).click();
+  }
+  await page.getByText("YES", { exact: true }).click();
+  // Hold the next feed fetch back so a stale cached card would stay on screen.
+  await page.route("**/api/feed/next", async (route) => {
+    await new Promise((r) => setTimeout(r, 2000));
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Submit reflection" }).click();
+  await expect(page).toHaveURL(/\/student\/feed$/);
+  await expect(card).toHaveCount(0);
+  await expect(card).toBeVisible({ timeout: 10_000 });
+  await expect(card).not.toHaveAttribute("href", new RegExp(`/student/careers/${id}$`));
+});
