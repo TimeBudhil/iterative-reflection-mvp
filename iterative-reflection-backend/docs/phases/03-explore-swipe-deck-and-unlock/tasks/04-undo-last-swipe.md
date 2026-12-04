@@ -6,7 +6,7 @@
 
 **Covers:** R12.5
 
-**Status:** `🟡` in progress (branch `phase/backend-03-explore-swipe-deck-and-unlock-t04`)
+**Status:** `✅` verified (branch `phase/backend-03-explore-swipe-deck-and-unlock`)
 
 - [x] Undo returns 204, the career is back in `GET /api/explore/next`, and its nudge is gone from the student's affinity
 - [x] R12.5's criterion holds: a second undo in a row returns 409
