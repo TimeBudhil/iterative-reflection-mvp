@@ -10,7 +10,7 @@ _Last updated: 2026-12-04_
 |---|---|---|---|---|---|
 | 01 | MVP and update 2 (built before the pack) | R1.1–R1.13, R2, R3, R4, R5, R6, R7.1, R7.2, R7.3, R7.4, R8, R9.1–R9.6, R10, R11 | N2.1–N2.7, N3.1–N3.4, N4.1, N4.2, N4.3, N4.4, N5, N6.2, N6.3, N7, N8 | none | `✅` |
 | 02 | Verification close-out | R7.5 | N1.1, N1.2, N4.5, N6.1 | 01 | `✅` |
-| 03 | Explore swipe deck and unlock | R12, R9.7 | N1.3 | none | `⬜` |
+| 03 | Explore swipe deck and unlock | R12, R9.7 | N1.3 | none | `🟡` |
 | 04 | Insight, comparison and guides | R13, R14, R15 | none | none | `⬜` |
 | 05 | Student privacy and export | R1.14, R16 | N1.4, N2.9 | 03 | `⬜` |
 | 06 | Admin-run account deletion | R17 | N2.8, N3.5 | 03, 05 | `⬜` |

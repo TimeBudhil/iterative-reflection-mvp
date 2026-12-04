@@ -153,11 +153,11 @@ _Last updated: 2026-12-04_
 | R11.8 | The admin reads the activity log | `GET /api/admin/activity` returns rows `{createdAt, adminName, action, detail}`, newest first, paginated per N8.1. A non-admin gets 403 | `✅` |
 | R11.9 | The backend stores only the preset id | No colors are stored or returned. Palettes live in the frontend | `✅` |
 
-### R12: Explore (swipe deck) and the reflection unlock (release 2) `⬜`
+### R12: Explore (swipe deck) and the reflection unlock (release 2) `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R12.1 | Every active career has a seeded explore card (D39) | Each card has a 1–2 sentence hook, at most one VIDEO_EMBED or IMAGE_URL block (allowlisted per R3.3) and at most 2 EXTERNAL_LINK blocks. A card breaking any of these fails validation and the app refuses to seed it. The R10.2 seed gives every seeded career a card | `⬜` |
+| R12.1 | Every active career has a seeded explore card (D39) | Each card has a 1–2 sentence hook, at most one VIDEO_EMBED or IMAGE_URL block (allowlisted per R3.3) and at most 2 EXTERNAL_LINK blocks. A card breaking any of these fails validation and the app refuses to seed it. The R10.2 seed gives every seeded career a card | `🟡` |
 | R12.2 | `GET /api/explore/next` serves the next card | Returns the card plus the career's title, tags and duration for the highest-affinity career the student hasn't swiped, reflected on or abandoned (R4.4 ranking, no exploration slot; ties in catalog order). With none left it returns 200 `{card: null, exhausted: true}` | `⬜` |
 | R12.3 | A swipe records a direction and nudges affinity (D33) | `POST /api/explore/{careerId}/swipe {direction: INTERESTED \| NOT_FOR_ME}` returns 204 and moves each of the career's tags by `+affinity.swipe-nudge` or `−affinity.swipe-nudge` (default 0.1), in the same transaction as the swipe. The career stays unseen for the feed. A test with an overridden property covers it | `⬜` |
 | R12.4 | Swiping again replaces the earlier nudge (D34) | Swiping a career INTERESTED, then NOT_FOR_ME, leaves each tag at −0.1 from that career, not 0 or −0.2 | `⬜` |
