@@ -87,6 +87,10 @@ class RouteInventoryHttpTest extends HttpIntegrationTest {
 				&& (p.equals("/api/reflection-questions") || p.equals("/api/careers/{id}/experience"))) {
 			return null;
 		}
+		// Explore is a student's own deck (R12, D26): STUDENT only, never counselors or the admin
+		if (p.startsWith("/api/explore/")) {
+			return Set.of("STUDENT");
+		}
 		// everything else reads or writes a student's own data
 		return Set.of("STUDENT");
 	}
@@ -102,6 +106,13 @@ class RouteInventoryHttpTest extends HttpIntegrationTest {
 			spec.contentType(MediaType.APPLICATION_JSON).body("{}");
 		}
 		return spec.exchange().returnResult().getStatus().value();
+	}
+
+	@Test
+	void exploreRoutesAreRegisteredAndStudentOnly() {
+		List<Route> explore = routes().stream().filter(r -> r.pattern().startsWith("/api/explore/")).toList();
+		assertThat(explore).extracting(Route::toString).contains("GET /api/explore/next");
+		explore.forEach(r -> assertThat(rolesFor(r)).as(r.toString()).containsExactly("STUDENT"));
 	}
 
 	@Test
