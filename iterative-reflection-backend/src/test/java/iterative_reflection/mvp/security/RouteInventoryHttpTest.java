@@ -111,7 +111,8 @@ class RouteInventoryHttpTest extends HttpIntegrationTest {
 	@Test
 	void exploreRoutesAreRegisteredAndStudentOnly() {
 		List<Route> explore = routes().stream().filter(r -> r.pattern().startsWith("/api/explore/")).toList();
-		assertThat(explore).extracting(Route::toString).contains("GET /api/explore/next", "POST /api/explore/{careerId}/swipe");
+		assertThat(explore).extracting(Route::toString).contains("GET /api/explore/next", "POST /api/explore/{careerId}/swipe",
+				"DELETE /api/explore/swipes/last");
 		explore.forEach(r -> assertThat(rolesFor(r)).as(r.toString()).containsExactly("STUDENT"));
 	}
 

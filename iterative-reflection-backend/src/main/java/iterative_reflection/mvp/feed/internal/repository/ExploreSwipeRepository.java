@@ -34,6 +34,22 @@ public class ExploreSwipeRepository {
 				.query(Long.class).list());
 	}
 
+	/** The career the next undo removes, if any. */
+	public java.util.Optional<Long> lastSwiped(long studentId) {
+		return jdbc.sql("select last_swiped_career_id from explore_state where student_id = :s and last_swiped_career_id is not null")
+				.param("s", studentId).query(Long.class).optional();
+	}
+
+	public void clearLastSwiped(long studentId) {
+		jdbc.sql("update explore_state set last_swiped_career_id = null where student_id = :s").param("s", studentId)
+				.update();
+	}
+
+	public void deleteSwipe(long studentId, long careerId) {
+		jdbc.sql("delete from explore_swipes where student_id = :s and career_id = :c").param("s", studentId)
+				.param("c", careerId).update();
+	}
+
 	/** Marks the career the next undo removes. */
 	public void setLastSwiped(long studentId, long careerId) {
 		int updated = jdbc.sql("update explore_state set last_swiped_career_id = :c where student_id = :s")
