@@ -6,7 +6,7 @@
 
 **Covers:** N1.1, N1.2, N6.1
 
-**Status:** `🟡` in progress (branch `phase/backend-02-verification-close-out-t03`)
+**Status:** `✅` verified (branch `phase/backend-02-verification-close-out`)
 
 - [x] The perf script exits 0 on a fresh database with the default 300 students and `-Xmx512m`
 - [x] N1.1's criterion holds: every row in the table is under 300 ms p95, with no unexpected statuses

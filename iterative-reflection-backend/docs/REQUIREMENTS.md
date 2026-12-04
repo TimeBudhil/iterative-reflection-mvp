@@ -186,12 +186,12 @@ _Last updated: 2026-12-03_
 
 ## Non-functional
 
-### N1: Performance `🟡`
+### N1: Performance `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N1.1 | API latency | p95 < 300 ms for every endpoint, measured locally with seed data plus a synthetic load of 300 students × 20 reflections | `🟡` |
-| N1.2 | Feed query latency | `GET /api/feed/next` p95 < 100 ms under the N1.1 dataset | `🟡` |
+| N1.1 | API latency | p95 < 300 ms for every endpoint, measured locally with seed data plus a synthetic load of 300 students × 20 reflections | `✅` |
+| N1.2 | Feed query latency | `GET /api/feed/next` p95 < 100 ms under the N1.1 dataset | `✅` |
 
 ### N2: Security & privacy `✅`
 
@@ -233,11 +233,11 @@ _Last updated: 2026-12-03_
 | N5.2 | Structured logs with a request ID | Every log line is JSON with a `requestId`, and the request ID is returned in an `X-Request-Id` response header | `✅` |
 | N5.3 | Pilot metrics exported to Prometheus | `/actuator/prometheus` exposes gauges matching R9.5 (student count, % ≥3 reflections, % intake completed) | `✅` |
 
-### N6: Cost & portability `🟡`
+### N6: Cost & portability `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N6.1 | Runs on a single small instance | The app starts and passes N1 with `-Xmx512m`, so it fits a t4g.small-class EC2 instance (2 GB) | `🟡` |
+| N6.1 | Runs on a single small instance | The app starts and passes N1 with `-Xmx512m`, so it fits a t4g.small-class EC2 instance (2 GB) | `✅` |
 | N6.2 | No paid third-party services in this phase | The dependency list has no paid SaaS. Media is external embeds | `✅` |
 | N6.3 | Profile-based DB switch | The `dev` profile uses H2. The `prod` profile reads Postgres connection settings from env vars, with no code changes | `✅` |
 
