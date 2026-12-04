@@ -215,7 +215,7 @@ _Last updated: 2026-12-03_
 | N3.3 | Reflection history is never hard-deleted | Edits create new versions, and no endpoint deletes reflection history | `✅` |
 | N3.4 | Concurrent edits don't double-count | Reflections and affinity rows use optimistic locking (`@Version`), so a stale edit returns 409. A unique (student, career) constraint means a double-submitted reflection can't create two reflections. A test fires two concurrent submits and asserts that only one counts toward affinity | `✅` |
 
-### N4: Maintainability & extensibility `🟡`
+### N4: Maintainability & extensibility `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -223,7 +223,7 @@ _Last updated: 2026-12-03_
 | N4.2 | Cross-module communication only via public APIs or application events | The Modulith verify test catches any access to another module's `internal` package | `✅` |
 | N4.3 | Integration tests per module | Each module has ≥1 `@ApplicationModuleTest`. `./mvnw verify` is green | `✅` |
 | N4.4 | API contract published for the frontend | springdoc serves `/v3/api-docs` and Swagger UI in `dev`, and every endpoint has request/response schemas | `✅` |
-| N4.5 | Continuous integration | A GitHub Actions workflow runs `./mvnw verify` on Java 25 for every push and PR, and a failing build blocks the merge | `🟡` |
+| N4.5 | Continuous integration | A GitHub Actions workflow runs `./mvnw verify` on Java 25 for every push and PR, and a failing build blocks the merge | `✅` |
 
 ### N5: Operability `✅`
 

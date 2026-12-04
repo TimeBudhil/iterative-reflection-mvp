@@ -8,7 +8,7 @@ Gap: required status checks on a private repository need a paid GitHub plan (or 
 
 **Covers:** N4.5
 
-**Status:** `🟡` in progress (branch `phase/backend-02-verification-close-out-t04`)
+**Status:** `✅` verified (branch `phase/backend-02-verification-close-out`)
 
 - [x] A push to a branch shows a green `verify` run on Java 25 running `./mvnw verify`
 - [x] A PR into `main` shows a green `verify` run on Java 25
