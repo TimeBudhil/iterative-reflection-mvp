@@ -289,12 +289,12 @@ _Last updated: 2026-12-04_
 
 ## Non-functional
 
-### N1: Performance `🔵`
+### N1: Performance `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N1.1 | Fast first load | Lighthouse desktop performance ≥90 on `/signin` and `/student/feed` (production `standalone` build) | `🔵` |
-| N1.2 | Fast in-app navigation | Client-side navigation between portal pages renders the new page (skeleton or content) in <500 ms against the local dev backend | `🔵` |
+| N1.1 | Fast first load | Lighthouse desktop performance ≥90 on `/signin` and `/student/feed` (production `standalone` build) | `🟡` |
+| N1.2 | Fast in-app navigation | Client-side navigation between portal pages renders the new page (skeleton or content) in <500 ms against the local dev backend | `🟡` |
 
 ### N2: Security & privacy `✅`
 
