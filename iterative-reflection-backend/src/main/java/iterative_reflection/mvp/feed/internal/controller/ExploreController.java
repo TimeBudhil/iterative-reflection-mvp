@@ -3,6 +3,7 @@ package iterative_reflection.mvp.feed.internal.controller;
 import iterative_reflection.mvp.career.CareerSummary;
 import iterative_reflection.mvp.career.ExploreCard;
 import iterative_reflection.mvp.career.TagView;
+import iterative_reflection.mvp.feed.internal.dto.Direction;
 import iterative_reflection.mvp.feed.internal.services.ExploreDeck;
 import iterative_reflection.mvp.feed.internal.services.SwipeService;
 import iterative_reflection.mvp.identity.AppUserPrincipal;
@@ -33,7 +34,7 @@ public class ExploreController {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	void swipe(@AuthenticationPrincipal AppUserPrincipal user, @PathVariable long careerId,
 			@RequestBody(required = false) SwipeRequest request) {
-		swipes.swipe(user.id(), careerId, request == null ? null : request.direction());
+		swipes.swipe(user.id(), careerId, Direction.parseOrNull(request == null ? null : request.direction()));
 	}
 
 	@DeleteMapping("/api/explore/swipes/last")

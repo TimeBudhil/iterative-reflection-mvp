@@ -2,6 +2,8 @@ package iterative_reflection.mvp;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import iterative_reflection.mvp.feed.internal.repository.ExploreSwipeRepository;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,6 +52,9 @@ public abstract class HttpIntegrationTest {
 	@Autowired
 	private PasswordEncoder passwordEncoder;
 
+	@Autowired
+	private ExploreSwipeRepository exploreSwipes;
+
 	/** A fresh lower-case email, unique across the whole test run (the database is shared between test classes). */
 	protected String uniqueEmail() {
 		return "user" + EMAIL_SEQUENCE.incrementAndGet() + "@test.example";
@@ -88,19 +93,14 @@ public abstract class HttpIntegrationTest {
 	}
 
 	/**
-	 * Unlocks the reflection feed for the student the way a real unlock is stored (an unlock time on their explore
+	 * Unlocks the reflection feed for the student through the production write (an unlock time on their explore
 	 * state), so feed and reflection tests can start from an unlocked student without 10 swipes [R12.6].
 	 */
 	protected void unlock(Session s) {
 		Map<?, ?> me = http.get().uri("/api/me").headers(s::apply).exchange().expectStatus().isOk()
 				.returnResult(Map.class).getResponseBody();
 		long studentId = ((Number) me.get("id")).longValue();
-		int updated = jdbc.update("update explore_state set unlocked_at = current_timestamp where student_id = ?",
-				studentId);
-		if (updated == 0) {
-			jdbc.update("insert into explore_state (student_id, unlocked_at) values (?, current_timestamp)",
-					studentId);
-		}
+		exploreSwipes.recordUnlock(studentId, Instant.now());
 	}
 
 	/** Creates a fresh STUDENT whose reflection feed is already unlocked, and signs in. */

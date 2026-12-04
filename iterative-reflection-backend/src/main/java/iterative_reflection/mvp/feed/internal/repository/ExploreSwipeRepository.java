@@ -52,12 +52,17 @@ public class ExploreSwipeRepository {
 
 	/** Marks the career the next undo removes. */
 	public void setLastSwiped(long studentId, long careerId) {
-		int updated = jdbc.sql("update explore_state set last_swiped_career_id = :c where student_id = :s")
-				.param("c", careerId).param("s", studentId).update();
-		if (updated == 0) {
-			jdbc.sql("insert into explore_state (student_id, last_swiped_career_id) values (:s, :c)")
-					.param("s", studentId).param("c", careerId).update();
-		}
+		ensureStateRow(studentId);
+		jdbc.sql("update explore_state set last_swiped_career_id = :c where student_id = :s").param("c", careerId)
+				.param("s", studentId).update();
+	}
+
+	/** Creates the student's explore_state row if it is missing. */
+	private void ensureStateRow(long studentId) {
+		jdbc.sql("""
+				insert into explore_state (student_id)
+				select cast(:s as bigint) where not exists (select 1 from explore_state where student_id = :s)""")
+				.param("s", studentId).update();
 	}
 
 	public int swipeCount(long studentId) {
@@ -80,8 +85,9 @@ public class ExploreSwipeRepository {
 				.param("ids", studentIds).query(Long.class).list());
 	}
 
-	/** Sets the unlock time unless already set; needs the student's explore_state row. */
+	/** Sets the unlock time unless already set, creating the student's explore_state row if needed. */
 	public void recordUnlock(long studentId, Instant at) {
+		ensureStateRow(studentId);
 		jdbc.sql("update explore_state set unlocked_at = :at where student_id = :s and unlocked_at is null")
 				.param("at", java.sql.Timestamp.from(at)).param("s", studentId).update();
 	}

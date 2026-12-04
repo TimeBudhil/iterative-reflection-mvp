@@ -8,6 +8,9 @@ import iterative_reflection.mvp.career.CareerSummary;
  */
 public record FeedCard(CareerSummary career, boolean exhausted, boolean locked, int swipeCount) {
 
+	/** Swiped careers that unlock the feed; fixed, not a property [D40]. */
+	public static final int UNLOCK_THRESHOLD = 10;
+
 	public static FeedCard of(CareerSummary career) {
 		return new FeedCard(career, false, false, 0);
 	}
