@@ -8,9 +8,9 @@
 
 **Status:** `🟡` in progress (branch `phase/frontend-02-student-loop-t03`)
 
-- [ ] R5.1's and R5.2's criteria hold: the form is built from the active questions with 1–10 scales, collapsible textareas with a live counter (≤1000) and the verdict; Submit stays disabled until all are set; a 400 field error shows next to its question
-- [ ] R5.3's criterion holds: a new submit refetches the account state and lands on the feed
-- [ ] R5.4's criterion holds: an existing reflection prefills, saves with PUT and returns to My Journey
-- [ ] R5.5's criterion holds: a double-click on Submit sends exactly one request
-- [ ] R5.6's criterion holds for all three 409 cases: unviewed last page back to the experience, other submit 409 "not open for reflection" with a feed link, concurrent PUT shows the "saved at the same time" copy and refetches
-- [ ] R5.7's criterion holds: the scale fills 1 to n in `primary`; the selected verdict takes its mapping color plus an outline and check icon (D34, D37)
+- [x] R5.1's and R5.2's criteria hold: the form is built from the active questions with 1–10 scales, collapsible textareas with a live counter (≤1000) and the verdict; Submit stays disabled until all are set; a 400 field error shows next to its question
+- [x] R5.3's criterion holds: a new submit refetches the account state and lands on the feed
+- [x] R5.4's criterion holds: an existing reflection prefills, saves with PUT and returns to My Journey
+- [x] R5.5's criterion holds: a double-click on Submit sends exactly one request
+- [x] R5.6's criterion holds for all three 409 cases: unviewed last page back to the experience, other submit 409 "not open for reflection" with a feed link, concurrent PUT shows the "saved at the same time" copy and refetches
+- [x] R5.7's criterion holds: the scale fills 1 to n in `primary`; the selected verdict takes its mapping color plus an outline and check icon (D34, D37)
