@@ -103,3 +103,25 @@ test("a 400 from the server shows next to the question", async ({ page }) => {
   await page.getByRole("button", { name: "Save interests" }).click();
   await expect(page.getByTestId("intake-goals").getByRole("alert")).toHaveText("Must be at most 2000 characters.");
 });
+
+test("the form is built only from the intake questions: TEXT as textareas, a question added in the DB shows up unchanged", async ({ page }) => {
+  const s = await seedLinkedStudent({ reflections: 3, abandon: false, intake: false });
+  await signIn(page, s.email, s.password);
+  await page.getByRole("button", { name: "Not now" }).click();
+  await page.route("**/api/intake/questions", async (route) => {
+    const res = await route.fetch();
+    const questions = await res.json();
+    await route.fulfill({
+      response: res,
+      json: [...questions, { key: "weekendJob", prompt: "What would you do on a free Saturday?", type: "TEXT", options: null }],
+    });
+  });
+  await page.goto("/student/intake");
+  const goals = page.getByLabel("What are your goals for after school?");
+  await expect(goals).toBeVisible();
+  expect(await goals.evaluate((el) => el.tagName)).toBe("TEXTAREA");
+  const added = page.getByLabel("What would you do on a free Saturday?");
+  await expect(added).toBeVisible();
+  expect(await added.evaluate((el) => el.tagName)).toBe("TEXTAREA");
+  await expect(page.getByTestId("intake-weekendJob")).toHaveCount(1);
+});
