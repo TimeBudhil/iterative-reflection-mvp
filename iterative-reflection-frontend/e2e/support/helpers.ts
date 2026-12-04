@@ -6,6 +6,16 @@ export const DEMO_PASSWORD = "demo";
 export const STUDENT_PASSWORD = "correct-horse-battery";
 export const TERMS_VERSION = "2026-11-18";
 
+/** The seeded demo accounts (password `DEMO_PASSWORD`) and where each role lands after sign-in. */
+export const DEMO_ACCOUNTS = {
+  student: { email: "student1@demo.example", home: /\/student\/feed$/ },
+  counselor: { email: "counselor@demo.example", home: /\/counselor\/students$/ },
+  admin: { email: "admin@demo.example", home: /\/admin\/metrics$/ },
+} as const;
+
+/** A unique throwaway email, so specs never collide on the shared dev database. */
+export const uniqueEmail = (prefix = "e2e") => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@e2e.example`;
+
 /**
  * Signs in through the sign-in form. `landing` optionally waits for the result: a URL pattern, or "away" for
  * "anywhere but /signin".
@@ -35,7 +45,7 @@ export type NewStudent = { prefix: string; displayName?: string; password?: stri
 
 /** Signs a unique student up through the API (no sign-in) and returns the email. */
 export async function signUpStudent(page: Page, opts: NewStudent): Promise<string> {
-  const email = `${opts.prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@e2e.example`;
+  const email = uniqueEmail(opts.prefix);
   const res = await page.request.post("/api/auth/signup", {
     headers: await csrfHeaders(page.request),
     data: {

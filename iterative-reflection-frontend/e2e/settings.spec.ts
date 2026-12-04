@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { resetThemeToGrove, signIn as signInTo, signUpStudent } from "./support/helpers";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD, resetThemeToGrove, signIn as signInTo, signUpStudent } from "./support/helpers";
 
 // Needs the dev backend. Student flows use a freshly signed-up user so demo passwords never change.
 const NEW_PASSWORD = "a-brand-new-password-1";
@@ -10,15 +10,15 @@ const signUpFreshStudent = (page: Page) =>
 
 const signIn = (page: Page, email: string, password: string) => signInTo(page, email, password, "away");
 
-const ROLES = [
-  { role: "student", email: "student1@demo.example", path: "/student/settings" },
-  { role: "counselor", email: "counselor@demo.example", path: "/counselor/settings" },
-  { role: "admin", email: "admin@demo.example", path: "/admin/settings" },
-];
+const ROLES = (Object.keys(DEMO_ACCOUNTS) as (keyof typeof DEMO_ACCOUNTS)[]).map((role) => ({
+  role,
+  email: DEMO_ACCOUNTS[role].email,
+  path: `/${role}/settings`,
+}));
 
 for (const r of ROLES) {
   test(`${r.role} settings shows Profile and Password cards reachable by anchor`, async ({ page }) => {
-    await signIn(page, r.email, "demo");
+    await signIn(page, r.email, DEMO_PASSWORD);
     for (const anchor of ["profile", "password"]) {
       await page.goto(`${r.path}#${anchor}`);
       const card = page.locator(`#${anchor}`);
@@ -79,7 +79,7 @@ test("password change: mismatch blocked, wrong current on that field, success to
 test.describe("app theme card", () => {
   test.describe.configure({ mode: "serial" });
   const html = (page: Page) => page.locator("html");
-  const ADMIN = "admin@demo.example";
+  const ADMIN = DEMO_ACCOUNTS.admin.email;
 
   test.afterAll(async ({ browser }) => {
     await resetThemeToGrove(browser);
@@ -87,7 +87,7 @@ test.describe("app theme card", () => {
 
   test("students and counselors have no theme card", async ({ page }) => {
     for (const r of ROLES.filter((x) => x.role !== "admin")) {
-      await signIn(page, r.email, "demo");
+      await signIn(page, r.email, DEMO_PASSWORD);
       await page.goto(r.path);
       await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
       await expect(page.getByRole("radio")).toHaveCount(0);

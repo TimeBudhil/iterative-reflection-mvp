@@ -20,10 +20,14 @@ export const CHANGE_PASSWORD_PATH = "/change-password";
 export const landingFor = (me: { role: Role; mustChangePassword: boolean }): string =>
   me.mustChangePassword ? CHANGE_PASSWORD_PATH : HOME[me.role];
 
+/** Is `pathname` the `prefix` itself or somewhere beneath it? (`/admin` and `/admin/x` yes, `/administrator` no.) */
+export const underPrefix = (pathname: string, prefix: string): boolean =>
+  pathname === prefix || pathname.startsWith(`${prefix}/`);
+
 /** Pages that need a session: the role prefixes and the forced password change. Everything else (404, /terms) is open. */
 export const isProtectedPath = (pathname: string): boolean =>
   pathname === CHANGE_PASSWORD_PATH ||
-  Object.values(PREFIX).some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  Object.values(PREFIX).some((prefix) => underPrefix(pathname, prefix));
 
 /**
  * Whether the user may view `pathname`; otherwise where to send them. While `mustChangePassword`, only
@@ -33,10 +37,7 @@ export function guardDecision(role: Role, pathname: string, mustChangePassword =
   if (mustChangePassword) {
     return pathname === CHANGE_PASSWORD_PATH ? { allow: true } : { allow: false, redirectTo: CHANGE_PASSWORD_PATH };
   }
-  const prefix = PREFIX[role];
-  return pathname === prefix || pathname.startsWith(`${prefix}/`)
-    ? { allow: true }
-    : { allow: false, redirectTo: HOME[role] };
+  return underPrefix(pathname, PREFIX[role]) ? { allow: true } : { allow: false, redirectTo: HOME[role] };
 }
 
 /**
@@ -48,8 +49,7 @@ export function safeReturnPath(role: Role, next: string | null | undefined): str
   const path = next.split(/[?#]/)[0];
   const segments = path.split("/");
   if (path.includes("//") || segments.includes("..") || segments.includes(".")) return HOME[role];
-  const prefix = PREFIX[role];
-  return path === prefix || path.startsWith(`${prefix}/`) ? next : HOME[role];
+  return underPrefix(path, PREFIX[role]) ? next : HOME[role];
 }
 
 /** Post-sign-in destination: a forced password change always wins over `next`; otherwise a safe `next`, else home. */
