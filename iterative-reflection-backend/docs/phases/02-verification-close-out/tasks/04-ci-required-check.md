@@ -1,0 +1,17 @@
+# 04: CI green and blocking on main
+
+**What to build:** Prove the existing GitHub Actions workflow runs `./mvnw verify` on Java 25 and is green on a real push and a real PR, then have the owner make the backend `verify` job a required status check on `main` (D31), and prove it once with a throwaway PR carrying a deliberately failing test: its `verify` run is red and GitHub refuses the merge. The throwaway PR is closed unmerged and its branch deleted. The workflow changes only if its first real run shows a problem. The frontend job and whether it is required are left to the frontend project. Setting the rule is a repository setting done by the owner, not code.
+
+Gap: required status checks on a private repository need a paid GitHub plan (or a public repository). If the owner's plan can't enforce the rule, stop and raise it with the owner; N4.5 can't reach `✅` as written, and no D-id says what to do instead. The `gh` CLI isn't installed on the dev machine: install it or use the web UI.
+
+**Blocked by:** None (can start immediately)
+
+**Covers:** N4.5
+
+**Status:** `⬜` ready
+
+- [ ] A push to a branch shows a green `verify` run on Java 25 running `./mvnw verify`
+- [ ] A PR into `main` shows a green `verify` run on Java 25
+- [ ] `main`'s branch protection lists the backend `verify` job as a required status check (D31)
+- [ ] A throwaway PR with a deliberately failing test shows a red `verify` run and GitHub refuses to merge it (N4.5's criterion holds)
+- [ ] The throwaway PR is closed unmerged and its branch deleted
