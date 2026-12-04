@@ -50,17 +50,17 @@ _Last updated: 2026-12-04_
 | R3.6 | Progress | While the student has fewer than 3 reflections, the card shows a progress bar and "n of 3 reflections" toward unlocking the intake, and the line goes away after the 3rd. Once n > 0 the feed shows "n career(s) explored" (n = reflections; hidden at 0). There is no "of N" total yet: no endpoint exposes the career count | `✅` |
 | R3.7 | Locked feed before the unlock | While `GET /api/feed/next` returns `locked: true` [B-R12.6], the feed shows "n of 10 swipes to unlock reflection" with a progress bar and a link to Explore, and no card | `⬜` |
 
-### R4: Career experience (`/student/careers/[id]`) `🟡`
+### R4: Career experience (`/student/careers/[id]`) `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R4.1 | Renders one page at a time from `GET /api/careers/{id}/experience`, with Previous/Next and a "Page n of m" indicator | Every block type renders: TEXT (paragraphs), VIDEO_EMBED and AUDIO_EMBED (sandboxed `iframe`), IMAGE_URL (`img` with alt text), EXTERNAL_LINK (opens in a new tab with `rel="noopener noreferrer"`) | `🟡` |
-| R4.2 | Progress is saved per page | Showing page n calls `POST /api/careers/{id}/pages/{n}/viewed`. Reopening the career resumes at `lastViewedPage` | `🟡` |
-| R4.3 | Reflection unlocks on the last page | The "Reflect on this career" button appears only on page `lastPage` and goes to `/student/careers/[id]/reflect` | `🟡` |
-| R4.4 | Abandon | From page 1 on, an "This isn't for me" button opens a confirm dialog. Confirming calls `POST /api/careers/{id}/abandon` (204), then returns to `/student/feed`, where a new card appears | `🟡` |
-| R4.5 | Review mode for reflected careers | The experience response doesn't say whether a career is reflected on, so the page checks `GET /api/students/me/reflections` (shared TanStack Query cache) for its `careerId`. A reflected career shows every page with free navigation and no Abandon button, plus an "Edit reflection" button on every page. This works from My Journey and from a bookmarked URL alike | `🟡` |
-| R4.6 | Blocked careers | A 409 or 404 (the career isn't the in-progress card, isn't reflected on, or is retired) shows "This career isn't available right now." with a link to the feed | `🟡` |
-| R4.7 | Experience progress bar | A bar under the page header fills in proportion to "Page n of m" (n/m), on Next, Previous and in review mode. It has `role="progressbar"` with the current page and total, and the text indicator stays | `🟡` |
+| R4.1 | Renders one page at a time from `GET /api/careers/{id}/experience`, with Previous/Next and a "Page n of m" indicator | Every block type renders: TEXT (paragraphs), VIDEO_EMBED and AUDIO_EMBED (sandboxed `iframe`), IMAGE_URL (`img` with alt text), EXTERNAL_LINK (opens in a new tab with `rel="noopener noreferrer"`) | `✅` |
+| R4.2 | Progress is saved per page | Showing page n calls `POST /api/careers/{id}/pages/{n}/viewed`. Reopening the career resumes at `lastViewedPage` | `✅` |
+| R4.3 | Reflection unlocks on the last page | The "Reflect on this career" button appears only on page `lastPage` and goes to `/student/careers/[id]/reflect` | `✅` |
+| R4.4 | Abandon | From page 1 on, an "This isn't for me" button opens a confirm dialog. Confirming calls `POST /api/careers/{id}/abandon` (204), then returns to `/student/feed`, where a new card appears | `✅` |
+| R4.5 | Review mode for reflected careers | The experience response doesn't say whether a career is reflected on, so the page checks `GET /api/students/me/reflections` (shared TanStack Query cache) for its `careerId`. A reflected career shows every page with free navigation and no Abandon button, plus an "Edit reflection" button on every page. This works from My Journey and from a bookmarked URL alike | `✅` |
+| R4.6 | Blocked careers | A 409 or 404 (the career isn't the in-progress card, isn't reflected on, or is retired) shows "This career isn't available right now." with a link to the feed | `✅` |
+| R4.7 | Experience progress bar | A bar under the page header fills in proportion to "Page n of m" (n/m), on Next, Previous and in review mode. It has `role="progressbar"` with the current page and total, and the text indicator stays | `✅` |
 
 ### R5: Reflection form (`/student/careers/[id]/reflect`) `🟡`
 
