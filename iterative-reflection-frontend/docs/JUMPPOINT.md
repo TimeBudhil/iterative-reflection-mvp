@@ -2,12 +2,12 @@
 
 Read this first, every session. It points to the rest; read only what the task needs.
 
-_Last updated: 2026-12-03_
+_Last updated: 2026-12-04_
 
 ## Next
 
 - **Phase 02: Student loop:** `⬜`, blocked by nothing (01 is `✅`). Closes R3, R4, R5, R6, R7, R8. See [PLAN.md § 02](PLAN.md#02-student-loop).
-- **Next action:** first merge this branch (`phase/frontend-01-shell-auth-and-routing`) into `main` via a PR, since `main` now requires the `verify` CI check. Then no phase doc yet: run `to-phase-doc` on phase 02, and on phase 03 Counselor and admin portals (R9, R10), then `to-tasks` on each. Phase 01 is built and archived.
+- **Next action:** no phase doc yet: run `to-phase-doc` on phase 02, and on phase 03 Counselor and admin portals (R9, R10), then `to-tasks` on each. Phase 01 is built, archived and merged into `main` (PR #5); `main` requires the `verify` CI check, so every change lands through a PR.
 - **After that:** 02 and 03 can run in parallel (both need only 01); then 04 Deploy and theme close-out (R12, R13), blocked by 02 and 03.
 
 ## Open questions

@@ -2,12 +2,12 @@
 
 Read this first, every session. It points to the rest; read only what the task needs.
 
-_Last updated: 2026-12-03_
+_Last updated: 2026-12-04_
 
 ## Next
 
 - **No open phase:** PLAN phases 01 and 02 are both `✅`; phase 02 (Verification close-out, closes R7.5) is archived in [HISTORY.md](HISTORY.md). Nothing is blocked or in progress. See [PLAN.md](PLAN.md).
-- **Next action:** a choice. (1) Merge `phase/backend-02-verification-close-out` into `main` through a PR: `verify` is now a required check on `main`, so the PR also gives the final code its first GitHub CI run. (2) Then either plan new work with `to-plan` (PLAN parks EC2 deployment and Postgres in production as "a later phase"; the waiting S-items in PLAN's "Not planned" need an `amend` first), or stop here.
+- **Next action:** a choice: plan new work with `to-plan` (PLAN parks EC2 deployment and Postgres in production as "a later phase"; the waiting S-items in PLAN's "Not planned" need an `amend` first), or stop here. Phase 02 is merged into `main` (PR #3); `verify` is a required check on `main`, so every change lands through a PR.
 - **After that:** nothing is scheduled; any new phase comes from `to-plan`.
 
 ## Open questions
