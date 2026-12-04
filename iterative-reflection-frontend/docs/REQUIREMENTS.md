@@ -20,10 +20,10 @@ _Last updated: 2026-11-29_
 | R1.1 | One route with two tabs, Sign in and Sign up. `?mode=signup` opens the Sign up tab | `/signin?mode=signup` loads with Sign up selected. Switching tabs updates the URL without a full reload | `🟡` |
 | R1.2 | Sign in with email + password for every role | Valid demo credentials (`POST /api/auth/signin`) land the user on their role's home (R2.1). A 401 shows the single generic message "Email or password is incorrect." with no hint about which one | `🟡` |
 | R1.3 | Sign-in throttling is surfaced | A 429 shows "Too many attempts. Try again in 15 minutes." and the submit button stays enabled | `🟡` |
-| R1.4 | Sign up with email, password, display name, birthdate, terms checkbox and an optional counselor code | A valid submit gets 201 from `POST /api/auth/signup`, then the app **automatically signs in** with the same credentials (signup doesn't start a session) and lands on `/student/feed` | `🔵` |
-| R1.5 | Signup validation mirrors the backend and shows its per-field errors inline | The password field shows a "12+ characters" hint. An 11-char password is blocked client-side. Every `errors[]` field in a 400 problem+json response shows under its own input | `⬜` |
-| R1.6 | Signup error cases have clear copy | Under 13 (a 400 with only `detail`, no `errors[]`; it is also checked client-side): "You must be 13 or older to use this app." under birthdate. Existing email (409): "An account with this email already exists." Unknown counselor code (404): error shown on the code field, the rest of the form keeps its values, and no account is created | `🔵` |
-| R1.7 | Terms consent | The checkbox links to `/terms`, which shows the current `NEXT_PUBLIC_TERMS_VERSION`. Until real terms are written, the page holds placeholder text clearly marked "Draft — not legal text". Submit stays disabled until the box is ticked. The payload sends `acceptedTermsVersion = NEXT_PUBLIC_TERMS_VERSION` | `🔵` |
+| R1.4 | Sign up with email, password, display name, birthdate, terms checkbox and an optional counselor code | A valid submit gets 201 from `POST /api/auth/signup`, then the app **automatically signs in** with the same credentials (signup doesn't start a session) and lands on `/student/feed` | `🟡` |
+| R1.5 | Signup validation mirrors the backend and shows its per-field errors inline | The password field shows a "12+ characters" hint. An 11-char password is blocked client-side. Every `errors[]` field in a 400 problem+json response shows under its own input | `🟡` |
+| R1.6 | Signup error cases have clear copy | Under 13 (a 400 with only `detail`, no `errors[]`; it is also checked client-side): "You must be 13 or older to use this app." under birthdate. Existing email (409): "An account with this email already exists." Unknown counselor code (404): error shown on the code field, the rest of the form keeps its values, and no account is created | `🟡` |
+| R1.7 | Terms consent | The checkbox links to `/terms`, which shows the current `NEXT_PUBLIC_TERMS_VERSION`. Until real terms are written, the page holds placeholder text clearly marked "Draft — not legal text". Submit stays disabled until the box is ticked. The payload sends `acceptedTermsVersion = NEXT_PUBLIC_TERMS_VERSION` | `🟡` |
 | R1.8 | A signed-in user visiting `/signin` is redirected | With a valid session, `/signin` redirects to the role's home | `🟡` |
 
 ### R2: Routing, guards & session handling `🟡`
@@ -31,12 +31,12 @@ _Last updated: 2026-11-29_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R2.1 | Root and role homes | `/` redirects based on `GET /api/me`: 401 → `/signin`, STUDENT → `/student/feed`, COUNSELOR → `/counselor/students`, ADMIN → `/admin/metrics` | `🟡` |
-| R2.2 | Role guards per prefix | Guards run client-side in each role layout from the `/api/me` query (no Next middleware). A student opening `/admin/counselors` or `/counselor/students` is redirected to `/student/feed`, and likewise for every role/prefix pair. Only a skeleton renders until the role is confirmed, so no protected page content flashes before the redirect | `⬜` |
-| R2.3 | Expired session or 401 mid-use | Any 401 from the API (except on `/signin`) redirects to `/signin?next=<current path>` with the notice "Your session expired. Please sign in again." After sign-in the user returns to `next`, but only if it's a same-site path under their own role prefix. `mustChangePassword` (R2.4) takes priority over `next` | `🔵` |
-| R2.4 | Forced password change | While `/api/me` has `mustChangePassword: true`, every route except `/change-password` and sign-out redirects to `/change-password`. A successful `PUT /api/me/password` sends the user to their role's home | `🔵` |
-| R2.5 | Sign out | The user menu's "Sign out" calls `POST /api/auth/signout`, clears the query cache and goes to `/signin`. The browser Back button doesn't show cached protected data | `🔵` |
-| R2.6 | Unknown routes | Any unmatched path renders a 404 page with a link to the user's home | `🔵` |
-| R2.7 | Unexpected 403 | A 403 not covered by page copy (e.g. R9.5) refetches `/api/me` and re-runs the guards, so a changed role or `mustChangePassword` redirects. If nothing changed, the page shows "You don't have access to this." with a link home | `🔵` |
+| R2.2 | Role guards per prefix | Guards run client-side in each role layout from the `/api/me` query (no Next middleware). A student opening `/admin/counselors` or `/counselor/students` is redirected to `/student/feed`, and likewise for every role/prefix pair. Only a skeleton renders until the role is confirmed, so no protected page content flashes before the redirect | `🟡` |
+| R2.3 | Expired session or 401 mid-use | Any 401 from the API (except on `/signin`) redirects to `/signin?next=<current path>` with the notice "Your session expired. Please sign in again." After sign-in the user returns to `next`, but only if it's a same-site path under their own role prefix. `mustChangePassword` (R2.4) takes priority over `next` | `🟡` |
+| R2.4 | Forced password change | While `/api/me` has `mustChangePassword: true`, every route except `/change-password` and sign-out redirects to `/change-password`. A successful `PUT /api/me/password` sends the user to their role's home | `🟡` |
+| R2.5 | Sign out | The user menu's "Sign out" calls `POST /api/auth/signout`, clears the query cache and goes to `/signin`. The browser Back button doesn't show cached protected data | `🟡` |
+| R2.6 | Unknown routes | Any unmatched path renders a 404 page with a link to the user's home | `🟡` |
+| R2.7 | Unexpected 403 | A 403 not covered by page copy (e.g. R9.5) refetches `/api/me` and re-runs the guards, so a changed role or `mustChangePassword` redirects. If nothing changed, the page shows "You don't have access to this." with a link home | `🟡` |
 
 ### R3: Student Career Feed (`/student/feed`) `🔵`
 
@@ -131,12 +131,12 @@ _Last updated: 2026-11-29_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R11.1 | Portal layout | Each role prefix has a left sidebar with its nav items (see Page map), the active item highlighted, and a user menu (display name, Settings, Sign out) | `🔵` |
+| R11.1 | Portal layout | Each role prefix has a left sidebar with its nav items (see Page map), the active item highlighted, and a user menu (display name, Settings, Sign out) | `🟡` |
 | R11.2 | Same-origin API | In dev, `next.config.ts` rewrites `/api/*` to `BACKEND_URL` (default `http://localhost:8080`). In compose/prod, nginx sends `/api/*` straight to Spring and everything else to Next, so the rewrite isn't used (Next fixes rewrite destinations at build time, and an extra hop would hide the client IP from the login limiter). Either way the browser only ever sees one origin. The backend's CORS check only accepts `Origin: http://localhost:5173` in dev (`app.frontend-origin`), so `pnpm dev` runs on port 5173. In prod, nginx forwards `Host`, `X-Forwarded-Proto` and `X-Forwarded-For`, and the backend gets `APP_FRONTEND_ORIGIN=https://localhost` | `✅` |
 | R11.3 | One typed fetch client | Every request goes through `src/lib/api`, which sends `credentials: 'include'`, copies the `XSRF-TOKEN` cookie into the `X-XSRF-TOKEN` header on POST/PUT/PATCH/DELETE, and parses problem+json into `{status, detail, fieldErrors, requestId}`. Sign-in, sign-out and password change clear the `XSRF-TOKEN` cookie instead of rotating it, so before any mutation where the cookie is missing, the client runs `GET /api/me` to get it back. A CSRF 403 looks the same as a role denial, so after a 403 the client refetches the token and retries once, but only if the token changed | `✅` |
 | R11.4 | Generated API types | `pnpm gen:api` runs openapi-typescript against the **dev** backend's `/v3/api-docs` (OpenAPI is off in prod) and writes `src/lib/api/schema.d.ts`, which is committed. `pnpm typecheck` fails if a call doesn't match the schema | `✅` |
-| R11.5 | Server state through TanStack Query | Lists use one reusable paginated-table component (page/size and page metadata). Mutations invalidate the queries they affect, so no manual reload is needed after any action | `⬜` |
-| R11.6 | Loading and error states | Every data page shows a skeleton while loading. An unexpected error (5xx or network) shows a retry panel with the `X-Request-Id` value from the response for support | `🔵` |
+| R11.5 | Server state through TanStack Query | Lists use one reusable paginated-table component (page/size and page metadata). Mutations invalidate the queries they affect, so no manual reload is needed after any action | `🟡` |
+| R11.6 | Loading and error states | Every data page shows a skeleton while loading. An unexpected error (5xx or network) shows a retry panel with the `X-Request-Id` value from the response for support | `🟡` |
 
 ### R12: Deployment & local prod rehearsal `🔵`
 
@@ -207,11 +207,11 @@ _Last updated: 2026-11-29_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N2.1 | No credentials or tokens in JS-readable storage | Nothing auth-related goes in `localStorage`/`sessionStorage`. The session stays in the backend's HttpOnly cookie. Only the CSRF cookie is read by JS | `⬜` |
+| N2.1 | No credentials or tokens in JS-readable storage | Nothing auth-related goes in `localStorage`/`sessionStorage`. The session stays in the backend's HttpOnly cookie. Only the CSRF cookie is read by JS | `🟡` |
 | N2.2 | CSRF header on every state-changing call | A Vitest test asserts that the client adds `X-XSRF-TOKEN` to POST/PUT/PATCH/DELETE. Playwright flows succeed with CSRF enabled on the backend | `✅` |
 | N2.3 | Guards are UX, not security | The backend enforces every permission. The frontend never hides data it received; it just doesn't request what the role can't see | `🔵` |
 | N2.4 | Safe embeds and links | Embed iframes use `sandbox` with only the permissions players need (`allow-scripts allow-same-origin allow-presentation`). External links use `rel="noopener noreferrer"`. A CSP set in `next.config.ts` `headers()` (same in dev and prod) contains `frame-src` limited to the 8 hosts in the backend's `career.embed-hosts`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` and `frame-ancestors 'none'`. It has no `script-src`, because per-request nonces would make every page dynamic; N2.6 covers scripts | `🔵` |
-| N2.5 | Open-redirect safe `next` | `/signin?next=https://evil.com` and `next=//evil.com` both land on the role's home | `⬜` |
+| N2.5 | Open-redirect safe `next` | `/signin?next=https://evil.com` and `next=//evil.com` both land on the role's home | `🟡` |
 | N2.6 | No third-party scripts | The production build loads no scripts or fonts from third-party origins (fonts are self-hosted from the bundled `geist` package; the metrics chart is plain CSS, with no chart library) | `🔵` |
 
 ### N3: Accessibility `🔵`

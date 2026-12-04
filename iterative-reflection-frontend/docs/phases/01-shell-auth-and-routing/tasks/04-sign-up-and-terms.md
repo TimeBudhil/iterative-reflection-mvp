@@ -6,7 +6,7 @@
 
 **Covers:** R1.4, R1.5 [Playwright part], R1.6, R1.7
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/frontend-01-shell-auth-and-routing-t04`)
 
 - [ ] R1.4's criterion holds: a unique-email signup gets 201, auto-signs in and lands on `/student/feed`.
 - [ ] R1.5's criterion holds in the browser: the "12+ characters" hint shows, an 11-char password is blocked before submit, and each `errors[]` field of a 400 shows under its own input.
