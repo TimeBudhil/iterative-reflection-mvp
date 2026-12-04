@@ -186,11 +186,11 @@ _Last updated: 2026-12-03_
 
 ## Non-functional
 
-### N1: Performance `🔵`
+### N1: Performance `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N1.1 | API latency | p95 < 300 ms for every endpoint, measured locally with seed data plus a synthetic load of 300 students × 20 reflections | `🔵` |
+| N1.1 | API latency | p95 < 300 ms for every endpoint, measured locally with seed data plus a synthetic load of 300 students × 20 reflections | `⬜` |
 | N1.2 | Feed query latency | `GET /api/feed/next` p95 < 100 ms under the N1.1 dataset | `🔵` |
 
 ### N2: Security & privacy `✅`
