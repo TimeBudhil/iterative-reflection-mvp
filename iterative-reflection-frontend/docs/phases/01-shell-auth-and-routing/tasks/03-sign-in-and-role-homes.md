@@ -6,7 +6,7 @@
 
 **Covers:** R1.1, R1.2, R1.3, R1.8, R2.1
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/frontend-01-shell-auth-and-routing-t03`)
 
 - [ ] R1.1's criterion holds: `/signin?mode=signup` opens with Sign up selected, and switching tabs updates the URL with no full reload.
 - [ ] R1.2's criterion holds: each demo account (STUDENT, COUNSELOR, ADMIN) lands on its role home; a wrong password shows only "Email or password is incorrect."
