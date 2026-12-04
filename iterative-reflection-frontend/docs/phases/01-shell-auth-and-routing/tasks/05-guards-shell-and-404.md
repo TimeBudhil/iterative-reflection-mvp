@@ -6,7 +6,7 @@
 
 **Covers:** R2.2 [browser redirect and no-flash part], R2.6, R11.1
 
-**Status:** `🟡` in progress (branch `phase/frontend-01-shell-auth-and-routing-t05`)
+**Status:** `✅` verified (branch `phase/frontend-01-shell-auth-and-routing`)
 
 - [x] R2.2's criterion holds: for every role/prefix mismatch, the user is redirected to their role home and no protected page content renders before the redirect.
 - [x] R11.1's criterion holds: each role's sidebar lists its Page map items with exactly one active item.
