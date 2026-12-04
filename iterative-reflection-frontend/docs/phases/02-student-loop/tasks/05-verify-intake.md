@@ -6,9 +6,9 @@
 
 **Covers:** R7.1, R7.2, R7.3
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/frontend-02-student-loop`)
 
-- [ ] R7.1's criterion holds: TAGS questions render as multi-select chips grouped by category, TEXT questions as textareas, built only from the intake questions
-- [ ] R7.2's criterion holds: no intake yet is empty and saves with POST, toast and feed; an existing intake is prefilled and saves with PUT, toast and Settings
-- [ ] R7.3's criterion holds: fewer than 3 reflections shows "The intake opens after your 3rd reflection." instead of the form
-- [ ] A 400 field error on submit shows next to its question
+- [x] R7.1's criterion holds: TAGS questions render as multi-select chips grouped by category, TEXT questions as textareas, built only from the intake questions
+- [x] R7.2's criterion holds: no intake yet is empty and saves with POST, toast and feed; an existing intake is prefilled and saves with PUT, toast and Settings
+- [x] R7.3's criterion holds: fewer than 3 reflections shows "The intake opens after your 3rd reflection." instead of the form
+- [x] A 400 field error on submit shows next to its question

@@ -6,7 +6,7 @@
 
 **Covers:** N1.1, N1.2 [student pages]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/frontend-02-student-loop-t09`)
 
 - [ ] N1.2's criterion holds: the median time to the new page or its skeleton is under 500 ms across student pages
 - [ ] N1.1's criterion holds: `/signin` scores ≥90 on the standalone build

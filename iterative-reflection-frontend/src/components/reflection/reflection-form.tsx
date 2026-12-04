@@ -139,6 +139,7 @@ export function ReflectionForm({
           label="Would I genuinely enjoy this?"
           options={VERDICTS.map((v) => ({ value: v, label: v }))}
           value={draft.verdict}
+          describedBy={server.verdict && !touched.verdict ? "verdict-error" : undefined}
           mode="single"
           singleSelectedClassName={(v) => verdictStyle(v).badge}
           onChange={(v) => {
@@ -147,7 +148,7 @@ export function ReflectionForm({
           }}
         />
         {server.verdict && !touched.verdict ? (
-          <p role="alert" className="text-sm text-destructive">
+          <p id="verdict-error" role="alert" className="text-sm text-destructive">
             {server.verdict}
           </p>
         ) : null}
