@@ -6,8 +6,8 @@ _Last updated: 2026-12-04_
 
 ## Next
 
-- **Phase 02: Student loop:** `⬜`, blocked by nothing (01 is `✅`). Closes R3, R4, R5, R6, R7, R8. See [PLAN.md § 02](PLAN.md#02-student-loop).
-- **Next action:** frontier tasks [01](phases/02-student-loop/tasks/01-verify-feed.md), [02](phases/02-student-loop/tasks/02-verify-experience.md), [03](phases/02-student-loop/tasks/03-verify-reflection-form.md), [04](phases/02-student-loop/tasks/04-verify-my-journey.md), [05](phases/02-student-loop/tasks/05-verify-intake.md), [06](phases/02-student-loop/tasks/06-verify-student-settings.md), [07](phases/02-student-loop/tasks/07-student-a11y-and-widths.md), [08](phases/02-student-loop/tasks/08-student-error-copy.md), [09](phases/02-student-loop/tasks/09-student-performance.md); then run `implement-phase 02`. Context: [phases/02-student-loop/phase.md](phases/02-student-loop/phase.md).
+- **Phase 02: Student loop:** `🔵`, blocked by nothing (01 is `✅`). Closes R3, R4, R5, R6, R7, R8. See [PLAN.md § 02](PLAN.md#02-student-loop).
+- **Next action:** tasks 01–10 are `✅`; [11](phases/02-student-loop/tasks/11-three-engines-acceptance.md) is `🔵` on `phase/frontend-02-student-loop`, with only Firefox unverified (N4.1): Playwright's firefox-1572 exits with "Could not find profile folder" on this Mac. Run the student-loop specs on Firefox elsewhere (CI or another machine) or with a newer Playwright, then `implement-phase 02` to review and archive. Context: [phases/02-student-loop/phase.md](phases/02-student-loop/phase.md).
 - **After that:** 03 Counselor and admin portals can run in parallel with 02 now (its tasks are written); 04 Deploy and theme close-out follows once 02 and 03 are `✅`.
 
 ## Open questions
@@ -44,4 +44,4 @@ Bump `_Last updated_` in each doc you change.
 | [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Now: 02-student-loop (11 tasks, all `⬜`) and 03-counselor-and-admin-portals (7 tasks, all `⬜`) |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Now: 02-student-loop (10 `✅`, 1 `🔵`) and 03-counselor-and-admin-portals (7 tasks, all `⬜`) |
