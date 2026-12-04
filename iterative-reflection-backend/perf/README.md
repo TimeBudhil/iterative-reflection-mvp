@@ -23,7 +23,7 @@ What it does:
 2. `PerfCheck.java` seeds, with plain SQL, on top of the 27 seed careers: 300 students (password `demo`), each with
    20 reflections (1 version and 5 answers each), page progress, 2 abandoned careers, affinity contributions, a link
    to the demo counselor, and an intake for every second student. That is 6,000 reflections, 30,000 answers.
-3. Signs everyone in over HTTP (real sessions, CSRF cookie and header) and drives every endpoint the API serves (D30):
+3. Signs everyone in over HTTP (real sessions, CSRF cookie and header) and drives every endpoint the app's controllers serve (D30; Spring Security's `POST /api/auth/signout` is not a controller route and isn't measured):
    feed (first call that picks a card, then stored card), experience, page viewed, reflect, edit, abandon, intake
    submit, **intake edit and dismiss**, reflection list and history, counselor dashboard (list at three page positions,
    detail for all students), admin metrics, audit and counselor list, **admin activity log**, **admin and public theme
