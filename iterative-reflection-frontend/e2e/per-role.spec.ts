@@ -114,11 +114,13 @@ test.describe.serial("per-role happy paths", () => {
 
 // N3.2: the same journeys with the keyboard only (Tab / Shift+Tab / Enter / Space / arrows / Escape). No click(), no fill().
 
-/** Tabs forward until `target` has focus. */
+/** Tabs forward until `target` has focus; if it is behind the focus start (a page change dropped focus), Shift+Tab back. */
 async function tabTo(page: Page, target: Locator, max = 80) {
-  for (let i = 0; i < max; i++) {
-    if (await target.evaluate((el) => el === document.activeElement)) return;
-    await page.keyboard.press("Tab");
+  for (const key of ["Tab", "Shift+Tab"]) {
+    for (let i = 0; i < max; i++) {
+      if (await target.evaluate((el) => el === document.activeElement)) return;
+      await page.keyboard.press(key);
+    }
   }
   throw new Error("never focused the target by Tab");
 }
