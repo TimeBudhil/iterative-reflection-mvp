@@ -6,11 +6,11 @@
 
 **Covers:** N1.1 [perf check drives every endpoint, D30]
 
-**Status:** `🟡` in progress (branch `phase/backend-02-verification-close-out-t02`)
+**Status:** `✅` verified (branch `phase/backend-02-verification-close-out`)
 
-- [ ] Every route the app's controllers expose appears as at least one row in the perf table (compare the route list against the table)
-- [ ] Each new row's requests return only the status(es) the check expects for that call; any other status fails the run with a non-zero exit
-- [ ] The password-change row uses sessions no later step depends on, and every read after the write phase still returns its expected status
-- [ ] Two back-to-back runs of the perf script both complete, each starting from a fresh database
-- [ ] The run still starts the app with an explicit profile (D20, dev profile with demo accounts per D24) and `-Xmx512m`
-- [ ] The perf README's "What it does" list names the new endpoints
+- [x] Every route the app's controllers expose appears as at least one row in the perf table (compare the route list against the table)
+- [x] Each new row's requests return only the status(es) the check expects for that call; any other status fails the run with a non-zero exit
+- [x] The password-change row uses sessions no later step depends on, and every read after the write phase still returns its expected status
+- [x] Two back-to-back runs of the perf script both complete, each starting from a fresh database
+- [x] The run still starts the app with an explicit profile (D20, dev profile with demo accounts per D24) and `-Xmx512m`
+- [x] The perf README's "What it does" list names the new endpoints
