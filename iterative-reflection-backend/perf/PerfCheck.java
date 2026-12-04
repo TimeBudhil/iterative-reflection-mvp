@@ -6,6 +6,12 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Stream;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,12 +31,13 @@ import java.util.regex.Pattern;
  * Manual latency check (ticket 19, N1 / N6.1). NOT part of the Maven build or CI: run it through perf/run-perf.sh.
  * Seeds 300 students x 20 reflections (+ abandons, intakes, counselor links) straight into the running app's H2
  * file database, then drives the real HTTP API with real sessions and prints p95 per endpoint.
- * Args: baseUrl jdbcUrl [students] [threads]
+ * Args: baseUrl jdbcUrl students threads controllersDir. Fails when a route in controllersDir has no row (D30).
  */
 public class PerfCheck {
 
 	static final String PREFIX = "perf";
 	static String base;
+	static String controllersDir;
 	static final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 	static final Map<String, List<Long>> samples = new ConcurrentHashMap<>();
 	static final Map<String, AtomicInteger> unexpected = new ConcurrentHashMap<>();
@@ -46,6 +53,7 @@ public class PerfCheck {
 		String jdbc = args[1];
 		int students = args.length > 2 ? Integer.parseInt(args[2]) : 300;
 		int threads = args.length > 3 ? Integer.parseInt(args[3]) : 4;
+		controllersDir = args.length > 4 ? args[4] : null;
 		long t0 = System.currentTimeMillis();
 		seed(jdbc, students);
 		System.out.println("seeded in " + (System.currentTimeMillis() - t0) + " ms");
@@ -137,10 +145,80 @@ public class PerfCheck {
 			get(s, "/api/feed/next", "GET /api/feed/next (after abandoning)", 200);
 		});
 		// students with an odd id have no intake yet
-		each(pool, 40, i -> {
+		each(pool, Math.min(40, students / 2), i -> {
 			Session s = st.get(students - 1 - 2 * i);
 			post(s, "/api/intake", "{\"answers\":{\"goals\":{\"text\":\"Find a career that fits me\"}}}", "POST /api/intake",
 					201, 409);
+		});
+		// intake edit (after the submit above, so every student has an intake) and dismiss (idempotent)
+		each(pool, Math.min(40, students / 2), i -> {
+			Session s = st.get(students - 1 - 2 * i);
+			put(s, "/api/intake", "{\"answers\":{\"goals\":{\"text\":\"Find a career that fits me better\"}}}",
+					"PUT /api/intake", 200);
+		});
+		each(pool, Math.min(20, students / 2), i -> post(st.get(i), "/api/intake/dismiss", null,
+				"POST /api/intake/dismiss", 204));
+
+		// 5. the remaining writes (D30). Order keeps later reads valid: every unlinked student is linked again,
+		// created counselors are the only ones deactivated (and are reactivated), and the password change runs on
+		// freshly signed-up students whose sessions nothing else uses (D23 signs out a user's other sessions).
+		String joinCode = text(get(counselor, "/api/counselor/me", "GET /api/counselor/me", 200).body, "joinCode");
+		each(pool, Math.min(50, students), i -> {
+			Session s = st.get(i);
+			Res links = get(s, "/api/students/me/counselors", "GET /api/students/me/counselors", 200);
+			long linkId = num(links.body, "\"id\":(\\d+)");
+			call("DELETE", s, "/api/students/me/counselors/" + linkId, null,
+					"DELETE /api/students/me/counselors/{id}", 204);
+			post(s, "/api/students/me/counselors", "{\"code\":\"" + joinCode + "\"}",
+					"POST /api/students/me/counselors", 201);
+		});
+		each(pool, Math.min(30, students), i -> call("PATCH", st.get(i), "/api/me",
+				"{\"displayName\":\"Perf Student " + (i + 1) + " renamed\"}", "PATCH /api/me", 200));
+		post(counselor, "/api/counselor/me/join-code/rotate", null, "POST /api/counselor/me/join-code/rotate", 200);
+
+		int signups = Math.min(10, students);
+		each(pool, signups, i -> {
+			String signupEmail = "signup" + i + "@perf.example";
+			String password = "signup-password-" + i;
+			anonymous("POST", "/api/auth/signup", "{\"email\":\"" + signupEmail + "\",\"password\":\"" + password
+					+ "\",\"displayName\":\"Signup " + i + "\",\"birthdate\":\"2000-01-01\","
+					+ "\"acceptedTermsVersion\":\"v1\"}", "POST /api/auth/signup", 201);
+			Session own = signIn(signupEmail, password, "POST /api/auth/signin (signed-up student)");
+			put(own, "/api/me/password", "{\"currentPassword\":\"" + password + "\",\"newPassword\":\"changed-" + password
+					+ "\"}", "PUT /api/me/password", 204);
+		});
+
+		int counselorsCreated = Math.min(10, students);
+		each(pool, counselorsCreated, i -> {
+			Res created = post(admin, "/api/admin/counselors", "{\"email\":\"newcounselor" + i
+					+ "@perf.example\",\"displayName\":\"New Counselor " + i
+					+ "\",\"temporaryPassword\":\"temporary-password-" + i + "\"}", "POST /api/admin/counselors", 201);
+			long id = num(created.body, "\"id\":(\\d+)");
+			call("PATCH", admin, "/api/admin/counselors/" + id, "{\"active\":false}", "PATCH /api/admin/counselors/{id}",
+					200);
+			call("PATCH", admin, "/api/admin/counselors/" + id, "{\"active\":true}", "PATCH /api/admin/counselors/{id}",
+					200);
+		});
+		for (String preset : new String[] { "harbor", "grove" }) {
+			put(admin, "/api/admin/settings/theme", "{\"presetId\":\"" + preset + "\"}", "PUT /api/admin/settings/theme",
+					200);
+		}
+		for (int round = 0; round < 20; round++) {
+			get(admin, "/api/admin/settings/theme", "GET /api/admin/settings/theme", 200);
+			anonymous("GET", "/api/settings/theme", null, "GET /api/settings/theme", 200);
+			get(admin, "/api/admin/activity", "GET /api/admin/activity", 200);
+		}
+
+		// 6. reads again after the write phase: links, counselor and admin lists must still answer as before
+		for (int round = 0; round < 5; round++) {
+			get(counselor, "/api/counselor/me", "GET /api/counselor/me", 200);
+			get(counselor, "/api/counselor/students", "GET /api/counselor/students (page of 20)", 200);
+			get(admin, "/api/admin/counselors", "GET /api/admin/counselors", 200);
+			get(admin, "/api/admin/pilot-metrics", "GET /api/admin/pilot-metrics", 200);
+		}
+		each(pool, Math.min(50, students), i -> {
+			get(st.get(i), "/api/students/me/counselors", "GET /api/students/me/counselors", 200);
+			get(st.get(i), "/api/me", "GET /api/me", 200);
 		});
 		pool.shutdown();
 		report(students, threads, System.currentTimeMillis() - t0);
@@ -169,9 +247,45 @@ public class PerfCheck {
 		System.out.println(sb);
 		unexpected.forEach((k, v) -> System.out.println("UNEXPECTED STATUS x" + v + ": " + k));
 		System.out.printf("students=%d threads=%d total=%d s%n", students, threads, totalMs / 1000);
-		boolean clean = unexpected.isEmpty();
+		Set<String> missing = missingRoutes();
+		missing.forEach(m -> System.out.println("MISSING ROW (route has no perf row): " + m));
+		boolean clean = unexpected.isEmpty() && missing.isEmpty();
 		System.out.println(ok && clean ? "RESULT: PASS" : "RESULT: FAIL");
 		System.exit(ok && clean ? 0 : 1);
+	}
+
+	// ---------- route coverage (D30) ----------
+
+	/** Every "METHOD /path" mapped by a controller under controllersDir that no recorded row starts with. */
+	static Set<String> missingRoutes() {
+		Set<String> routes = new TreeSet<>();
+		if (controllersDir == null) {
+			routes.add("(no controllers directory given: cannot compare routes)");
+			return routes;
+		}
+		Pattern mapping = Pattern.compile("@(Get|Post|Put|Patch|Delete)Mapping\\(\"([^\"]+)\"");
+		try (Stream<Path> files = Files.walk(Path.of(controllersDir))) {
+			for (Path f : (Iterable<Path>) files.filter(x -> x.toString().endsWith(".java"))::iterator) {
+				Matcher m = mapping.matcher(Files.readString(f));
+				while (m.find()) {
+					routes.add(m.group(1).toUpperCase() + " " + normalize(m.group(2)));
+				}
+			}
+		}
+		catch (IOException e) {
+			throw new RuntimeException(e);
+		}
+		Set<String> rows = new TreeSet<>();
+		for (String label : samples.keySet()) {
+			String[] parts = label.split(" ", 3);
+			rows.add(parts[0] + " " + normalize(parts[1]));
+		}
+		routes.removeAll(rows);
+		return routes;
+	}
+
+	static String normalize(String path) {
+		return path.replaceAll("\\{[^}]*}", "{}");
 	}
 
 	// ---------- http ----------
@@ -200,6 +314,28 @@ public class PerfCheck {
 		return new Session(sid, csrf);
 	}
 
+	/** A call with no session: only a CSRF token (signup, public theme). */
+	static Res anonymous(String method, String path, String body, String label, int... ok) {
+		try {
+			HttpResponse<String> h = client.send(HttpRequest.newBuilder(URI.create(base + "/actuator/health")).build(),
+					HttpResponse.BodyHandlers.ofString());
+			String csrf = h.headers().allValues("set-cookie").stream().filter(c -> c.startsWith("XSRF-TOKEN="))
+					.map(c -> c.substring(11).split(";", 2)[0]).findFirst().orElseThrow();
+			return call(method, new Session(null, csrf), path, body, label, ok);
+		}
+		catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	static String text(String body, String field) {
+		Matcher m = Pattern.compile("\"" + field + "\":\"([^\"]*)\"").matcher(body);
+		if (!m.find()) {
+			throw new IllegalStateException("no " + field + " in " + trim(body));
+		}
+		return m.group(1);
+	}
+
 	static Res get(Session s, String path, String label, int... ok) {
 		return call("GET", s, path, null, label, ok);
 	}
@@ -215,7 +351,7 @@ public class PerfCheck {
 	static Res call(String method, Session s, String path, String body, String label, int... ok) {
 		try {
 			HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(base + path))
-					.header("Cookie", "SESSION=" + s.id() + "; XSRF-TOKEN=" + s.csrf())
+					.header("Cookie", (s.id() == null ? "" : "SESSION=" + s.id() + "; ") + "XSRF-TOKEN=" + s.csrf())
 					.header("X-XSRF-TOKEN", s.csrf()).header("Accept", "application/json");
 			if (body != null) {
 				b.header("Content-Type", "application/json");
