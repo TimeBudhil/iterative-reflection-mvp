@@ -14,3 +14,7 @@
 - [x] Two back-to-back runs of the perf script both complete, each starting from a fresh database
 - [x] The run still starts the app with an explicit profile (D20, dev profile with demo accounts per D24) and `-Xmx512m`
 - [x] The perf README's "What it does" list names the new endpoints
+
+Evidence (review fixes): two back-to-back runs on this branch, each from a fresh database (`PORT=18110 perf/run-perf.sh`),
+2026-12-03: commit `961ef54` PASS (exit 0, worst p95 113.6 ms, worst feed p95 5.6 ms); commit `bf8d275` PASS (exit 0,
+worst p95 114.0 ms, worst feed p95 5.3 ms). Route scan hardened and covered by `java perf/PerfCheck.java --self-test`.
