@@ -6,7 +6,7 @@
 
 **Covers:** N2.3, N2.4, N2.6, N6.4
 
-**Status:** `🟡` in progress (branch `phase/frontend-01-shell-auth-and-routing-t09`)
+**Status:** `✅` verified (branch `phase/frontend-01-shell-auth-and-routing`)
 
 - [x] N2.4's criterion holds: the CSP header on public and portal pages has `frame-src` limited to the backend's 8 embed hosts, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`, and no `script-src`.
 - [x] N2.4: the experience-viewer flow's iframe `sandbox` and external-link `rel="noopener noreferrer"` assertions pass.

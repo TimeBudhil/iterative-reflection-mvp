@@ -1,6 +1,6 @@
 # Phase 01: Shell, auth and routing
 
-_Written 2026-12-03 · closes R1, R2, R11 · checks N2, N6.1, N6.4 · decisions D6, D7, D8, D11, D12, D16, D18, D19, D21, D22, D23, D24, D25, D42 · blocked by: none · parallel with: none · status `🟡`_
+_Written 2026-12-03 · closes R1, R2, R11 · checks N2, N6.1, N6.4 · decisions D6, D7, D8, D11, D12, D16, D18, D19, D21, D22, D23, D24, D25, D42 · blocked by: none · parallel with: none · status `✅`_
 
 ## Problem Statement
 
