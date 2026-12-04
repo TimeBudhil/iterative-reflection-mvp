@@ -6,7 +6,7 @@
 
 **Covers:** R7.5
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/backend-02-verification-close-out-t01`)
 
 - [ ] A fixture student who never submitted the intake gets 404 from `GET /api/intake`
 - [ ] After dismissing the intake prompt without submitting, the same read still returns 404 (R7.3 behaviour is not mistaken for answers)
