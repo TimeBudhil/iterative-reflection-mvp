@@ -8,9 +8,9 @@
 
 **Status:** `🟡` in progress (branch `phase/frontend-02-student-loop-t02`)
 
-- [ ] R4.1's criterion holds: one page at a time with Previous/Next and "Page n of m", and every block type renders as stated (sandboxed embeds, image alt text, links in a new tab with `noopener noreferrer`)
-- [ ] R4.2's criterion holds: each shown page is recorded as viewed and reopening resumes at the last viewed page
-- [ ] R4.3's and R4.4's criteria hold: "Reflect on this career" only on the last page; "This isn't for me" from page 1, cancel keeps the career, confirm lands on a new feed card
-- [ ] R4.5's criterion holds from My Journey and from a bookmarked URL: every page, free navigation, no Abandon, "Edit reflection" on every page
-- [ ] R4.6's criterion holds: a 409 or 404 shows "This career isn't available right now." with a link to the feed
-- [ ] R4.7's criterion holds: the progress bar fills n/m on Next, Previous and in review mode, as a `progressbar` with the page numbers (D38)
+- [x] R4.1's criterion holds: one page at a time with Previous/Next and "Page n of m", and every block type renders as stated (sandboxed embeds, image alt text, links in a new tab with `noopener noreferrer`)
+- [x] R4.2's criterion holds: each shown page is recorded as viewed and reopening resumes at the last viewed page
+- [x] R4.3's and R4.4's criteria hold: "Reflect on this career" only on the last page; "This isn't for me" from page 1, cancel keeps the career, confirm lands on a new feed card
+- [x] R4.5's criterion holds from My Journey and from a bookmarked URL: every page, free navigation, no Abandon, "Edit reflection" on every page
+- [x] R4.6's criterion holds: a 409 or 404 shows "This career isn't available right now." with a link to the feed
+- [x] R4.7's criterion holds: the progress bar fills n/m on Next, Previous and in review mode, as a `progressbar` with the page numbers (D38)
