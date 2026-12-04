@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/frontend-01-shell-auth-and-routing-t03`)
 
-- [ ] R1.1's criterion holds: `/signin?mode=signup` opens with Sign up selected, and switching tabs updates the URL with no full reload.
-- [ ] R1.2's criterion holds: each demo account (STUDENT, COUNSELOR, ADMIN) lands on its role home; a wrong password shows only "Email or password is incorrect."
-- [ ] R1.3's criterion holds: an intercepted 429 shows the throttle copy and the submit button stays enabled.
-- [ ] R1.8's criterion holds: a signed-in user opening `/signin` lands on their role home.
-- [ ] R2.1's criterion holds: `/` redirects correctly for signed-out, STUDENT, COUNSELOR and ADMIN.
+- [x] R1.1's criterion holds: `/signin?mode=signup` opens with Sign up selected, and switching tabs updates the URL with no full reload.
+- [x] R1.2's criterion holds: each demo account (STUDENT, COUNSELOR, ADMIN) lands on its role home; a wrong password shows only "Email or password is incorrect."
+- [x] R1.3's criterion holds: an intercepted 429 shows the throttle copy and the submit button stays enabled.
+- [x] R1.8's criterion holds: a signed-in user opening `/signin` lands on their role home.
+- [x] R2.1's criterion holds: `/` redirects correctly for signed-out, STUDENT, COUNSELOR and ADMIN.
