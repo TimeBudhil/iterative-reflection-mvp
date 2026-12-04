@@ -6,7 +6,7 @@
 
 **Covers:** R12.6 [swipeCount, exploreUnlocked and the unlock rules]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/backend-03-explore-swipe-deck-and-unlock-t05`)
 
 - [ ] `swipeCount` counts up with each newly swiped career; a re-swipe doesn't raise it and an undo lowers it by one (D51)
 - [ ] The 10th swiped career sets `exploreUnlocked: true`, and an undo after that keeps it true
