@@ -6,9 +6,9 @@ _Last updated: 2026-12-04_
 
 ## Next
 
-- **Phase 03: Explore swipe deck and unlock:** `⬜`, blocked by nothing. Closes R12, R9.7. See [PLAN.md § 03](PLAN.md#03-explore-swipe-deck-and-unlock).
-- **Next action:** frontier task [01-explore-cards-seeded](phases/03-explore-swipe-deck-and-unlock/tasks/01-explore-cards-seeded.md) (tasks 02–08 chain behind it); run `implement-phase 03`. Context: [phases/03-explore-swipe-deck-and-unlock/phase.md](phases/03-explore-swipe-deck-and-unlock/phase.md).
-- **After that:** 03 unblocks 05 (then 06). Phase 04 has no blockers and can run in parallel with 03 now; 05 can run alongside 04. 07 needs 03–06; 08 is last.
+- **Phase 04: Insight, comparison and guides:** `⬜`, blocked by nothing. Closes R13, R14, R15. See [PLAN.md § 04](PLAN.md#04-insight-comparison-and-guides).
+- **Next action:** frontier tasks [01](phases/04-insight-comparison-and-guides/tasks/01-insights-interests-and-abandons.md), [03](phases/04-insight-comparison-and-guides/tasks/03-compare-reflected-careers.md), [04](phases/04-insight-comparison-and-guides/tasks/04-seeded-guides-read-api.md) (02 waits on 01, 05 on 04); run `implement-phase 04`. Context: [phases/04-insight-comparison-and-guides/phase.md](phases/04-insight-comparison-and-guides/phase.md).
+- **After that:** 03 is `✅`, so 05 can run now, in parallel with 04; 06 needs 05; 07 needs 04–06; 08 is last.
 
 ## Open questions
 
@@ -44,4 +44,4 @@ Bump `_Last updated_` in each doc you change.
 | [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. 03 and 04 have phase docs and tasks, all `⬜` |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Now: 04-insight-comparison-and-guides (5 tasks, all `⬜`); 03 archived |
