@@ -1,10 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { signIn } from "./support/helpers";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD, signIn } from "./support/helpers";
 
 // Needs the dev backend. R2.5 (sign out + Back) and N2.1 (no auth value in web storage). The R11.5 mutation-refresh
 // check lives in settings.spec.ts ("changing the display name updates the user menu without a reload").
 
-const web = (page: Page) =>
+const readWebStorage = (page: Page) =>
   page.evaluate(() => ({
     local: Object.fromEntries(Object.entries(localStorage)),
     session: Object.fromEntries(Object.entries(sessionStorage)),
@@ -12,13 +12,13 @@ const web = (page: Page) =>
 
 /** Web storage may hold only the non-auth theme hint (D42). */
 async function expectNoAuthInStorage(page: Page) {
-  const { local, session } = await web(page);
+  const { local, session } = await readWebStorage(page);
   expect(Object.keys(local).filter((k) => k !== "ir-theme")).toEqual([]);
   expect(session).toEqual({});
 }
 
-test("sign out lands on /signin, Back shows no protected data, and storage never holds an auth value", async ({ page }) => {
-  await signIn(page, "student1@demo.example", "demo", /\/student\/feed$/);
+test("R2.5 + N2.1: sign out lands on /signin, Back shows no protected data, and storage never holds an auth value", async ({ page }) => {
+  await signIn(page, DEMO_ACCOUNTS.student.email, DEMO_PASSWORD, DEMO_ACCOUNTS.student.home);
   await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
   await expectNoAuthInStorage(page);
 

@@ -9,11 +9,12 @@ import { hasOwnForbiddenCopy, isSigningOut, setAccessDenied } from "./access";
 import { identityChanged, isProtectedPath, signInHref } from "./model";
 import { fetchMe, type Me } from "./session";
 
-const currentPath =() => window.location.pathname + window.location.search;
+const currentPath = () => window.location.pathname + window.location.search;
 
 /**
  * Plugs the app-level reactions into the API client's hooks (once, at startup):
- * - 401 anywhere except /signin -> /signin?next=<path> with the expiry notice (R2.3)
+ * - 401 on a protected page (role prefix or /change-password) -> /signin?next=<path> with the expiry notice;
+ *   open pages (/signin, /terms, the 404) never redirect (R2.3)
  * - unexpected 403 -> refetch /api/me; a changed role/mustChangePassword re-runs the guards, otherwise the
  *   no-access panel shows (R2.7)
  */
@@ -24,8 +25,8 @@ export function SessionEvents() {
   useEffect(() => {
     api.setHooks({
       onUnauthorized: () => {
-        if (isSigningOut() || window.location.pathname.startsWith("/signin")) return;
-        // Open pages (the 404, /terms) have nothing to protect, so a signed-out visitor stays on them.
+        if (isSigningOut()) return;
+        // Open pages (/signin, /terms, the 404) have nothing to protect, so a signed-out visitor stays on them.
         if (!isProtectedPath(window.location.pathname)) return;
         router.replace(signInHref(currentPath()));
         qc.clear();

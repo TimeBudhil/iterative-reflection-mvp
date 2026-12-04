@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { guardDecision, isProtectedPath, identityChanged, landingFor, postSignInPath, navFor, roleHome, safeReturnPath, signInHref } from "./model";
+import { underPrefix, guardDecision, isProtectedPath, identityChanged, landingFor, postSignInPath, navFor, roleHome, rolePrefix, safeReturnPath, signInHref, type Role } from "./model";
+
+describe("underPrefix", () => {
+  it("matches the prefix itself and its sub-paths, never a look-alike", () => {
+    expect(underPrefix("/admin", "/admin")).toBe(true);
+    expect(underPrefix("/admin/audit", "/admin")).toBe(true);
+    expect(underPrefix("/administrator", "/admin")).toBe(false);
+    expect(underPrefix("/x/admin", "/admin")).toBe(false);
+  });
+});
 
 describe("roleHome", () => {
   it("maps each role to its home", () => {
@@ -21,16 +30,16 @@ describe("guardDecision", () => {
     expect(guardDecision("ADMIN", "/counselor/settings")).toEqual({ allow: false, redirectTo: "/admin/metrics" });
   });
   it("allows or redirects every role/prefix pair, and rejects look-alikes for every role", () => {
-    const homes = { STUDENT: "/student/feed", COUNSELOR: "/counselor/students", ADMIN: "/admin/metrics" } as const;
-    const prefixes = { STUDENT: "/student", COUNSELOR: "/counselor", ADMIN: "/admin" } as const;
-    for (const role of Object.keys(homes) as (keyof typeof homes)[]) {
-      for (const owner of Object.keys(prefixes) as (keyof typeof prefixes)[]) {
-        const path = `${prefixes[owner]}/x`;
+    const roles: Role[] = ["STUDENT", "COUNSELOR", "ADMIN"];
+    for (const role of roles) {
+      for (const owner of roles) {
+        const prefix = rolePrefix(owner);
+        const path = `${prefix}/x`;
         expect(guardDecision(role, path)).toEqual(
-          role === owner ? { allow: true } : { allow: false, redirectTo: homes[role] },
+          role === owner ? { allow: true } : { allow: false, redirectTo: roleHome(role) },
         );
-        expect(guardDecision(role, `${prefixes[owner]}s/x`)).toEqual({ allow: false, redirectTo: homes[role] });
-        expect(guardDecision(role, `${prefixes[owner]}x`)).toEqual({ allow: false, redirectTo: homes[role] });
+        expect(guardDecision(role, `${prefix}s/x`)).toEqual({ allow: false, redirectTo: roleHome(role) });
+        expect(guardDecision(role, `${prefix}x`)).toEqual({ allow: false, redirectTo: roleHome(role) });
       }
     }
   });
