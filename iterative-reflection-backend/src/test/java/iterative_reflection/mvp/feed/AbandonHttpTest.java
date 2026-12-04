@@ -49,7 +49,9 @@ class AbandonHttpTest extends FeedTestSupport {
 	Student student() {
 		String email = createUser(uniqueEmail(), "correct horse battery", "STUDENT", false);
 		long id = jdbc.queryForObject("select id from users where email = ?", Long.class, email.toLowerCase());
-		return new Student(signIn(email, "correct horse battery"), id);
+		Session session = signIn(email, "correct horse battery");
+		unlock(session);
+		return new Student(session, id);
 	}
 
 	ResponseSpec abandon(Session s, long career) {

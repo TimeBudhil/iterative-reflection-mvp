@@ -8,9 +8,9 @@
 
 **Status:** `🟡` in progress (branch `phase/backend-03-explore-swipe-deck-and-unlock-t06`)
 
-- [ ] A locked student gets 200 `{career: null, locked: true, swipeCount, required: 10}` from `GET /api/feed/next`, with `swipeCount` matching `GET /api/me`
-- [ ] A locked student starting any career gets 409
-- [ ] An unlocked student's feed response carries `locked: false`, both with a career and in the exhausted state (D54)
-- [ ] Phase acceptance: a seeded student swipes 10 cards over HTTP and `GET /api/feed/next` turns from `locked: true` to serving a career
-- [ ] A grandfathered student (reflection, abandon or stored feed card) is served by the feed at 0 swipes (D52)
-- [ ] The whole existing test suite passes
+- [x] A locked student gets 200 `{career: null, locked: true, swipeCount, required: 10}` from `GET /api/feed/next`, with `swipeCount` matching `GET /api/me`
+- [x] A locked student starting any career gets 409
+- [x] An unlocked student's feed response carries `locked: false`, both with a career and in the exhausted state (D54)
+- [x] Phase acceptance: a seeded student swipes 10 cards over HTTP and `GET /api/feed/next` turns from `locked: true` to serving a career
+- [x] A grandfathered student (reflection, abandon or stored feed card) is served by the feed at 0 swipes (D52)
+- [x] The whole existing test suite passes
