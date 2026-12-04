@@ -6,7 +6,7 @@
 
 **Covers:** R5.1, R5.2, R5.3, R5.4, R5.5, R5.6, R5.7
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/frontend-02-student-loop-t03`)
 
 - [ ] R5.1's and R5.2's criteria hold: the form is built from the active questions with 1–10 scales, collapsible textareas with a live counter (≤1000) and the verdict; Submit stays disabled until all are set; a 400 field error shows next to its question
 - [ ] R5.3's criterion holds: a new submit refetches the account state and lands on the feed
