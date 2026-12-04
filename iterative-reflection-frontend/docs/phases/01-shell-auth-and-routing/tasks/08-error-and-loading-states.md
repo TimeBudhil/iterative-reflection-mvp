@@ -6,7 +6,7 @@
 
 **Covers:** R2.7, R11.6
 
-**Status:** `🟡` in progress (branch `phase/frontend-01-shell-auth-and-routing-t08`)
+**Status:** `✅` verified (branch `phase/frontend-01-shell-auth-and-routing`)
 
 - [x] R2.7's criterion holds: an intercepted unexpected 403 with nothing changed shows the no-access panel with a link home.
 - [x] R2.7: after a role or `mustChangePassword` change, an unexpected 403 re-runs the guards and redirects.
