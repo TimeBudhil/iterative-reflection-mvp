@@ -22,6 +22,15 @@ public class FeedStateRepository {
 				.query(Long.class).optional();
 	}
 
+	/** Of the given students, those holding a stored feed card; one query. */
+	public java.util.Set<Long> holdingCardAmong(java.util.Collection<Long> studentIds) {
+		if (studentIds.isEmpty()) {
+			return java.util.Set.of();
+		}
+		return java.util.Set.copyOf(jdbc.sql("select student_id from feed_state where student_id in (:ids)")
+				.param("ids", studentIds).query(Long.class).list());
+	}
+
 	/** @throws DuplicateKeyException when the student already has a card (a lost race) */
 	public void insert(long studentId, long careerId, Instant servedAt) throws DuplicateKeyException {
 		jdbc.sql("insert into feed_state (student_id, career_id, served_at) values (:s, :c, :t)")
