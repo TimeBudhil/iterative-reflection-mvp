@@ -71,6 +71,15 @@ public class ExploreSwipeRepository {
 				.param("s", studentId).query(Integer.class).single() > 0;
 	}
 
+	/** Of the given students, those whose unlock time was recorded; one query. */
+	public Set<Long> unlockRecordedAmong(java.util.Collection<Long> studentIds) {
+		if (studentIds.isEmpty()) {
+			return Set.of();
+		}
+		return Set.copyOf(jdbc.sql("select student_id from explore_state where unlocked_at is not null and student_id in (:ids)")
+				.param("ids", studentIds).query(Long.class).list());
+	}
+
 	/** Sets the unlock time unless already set; needs the student's explore_state row. */
 	public void recordUnlock(long studentId, Instant at) {
 		jdbc.sql("update explore_state set unlocked_at = :at where student_id = :s and unlocked_at is null")
