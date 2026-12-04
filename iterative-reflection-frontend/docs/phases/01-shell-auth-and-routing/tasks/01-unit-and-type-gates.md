@@ -6,7 +6,7 @@
 
 **Covers:** N6.1, R11.4, R11.3 [Vitest part], N2.2 [Vitest part], N2.1 [Vitest part], R2.2 [guard decision unit tests], N2.5 [Vitest part], R1.5 [client-side 11-char block, Vitest part], R11.5 [page model unit tests]
 
-**Status:** `🟡` in progress (branch `phase/frontend-01-shell-auth-and-routing-t01`)
+**Status:** `✅` verified (branch `phase/frontend-01-shell-auth-and-routing`)
 
 - [x] N6.1's criterion holds: `pnpm test` is green.
 - [x] R11.4's criterion holds: `pnpm typecheck` passes against the committed generated schema (D19).
