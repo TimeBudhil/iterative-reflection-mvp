@@ -6,7 +6,7 @@
 
 **Covers:** R4.1, R4.2, R4.3, R4.4, R4.5, R4.6, R4.7
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/frontend-02-student-loop-t02`)
 
 - [ ] R4.1's criterion holds: one page at a time with Previous/Next and "Page n of m", and every block type renders as stated (sandboxed embeds, image alt text, links in a new tab with `noopener noreferrer`)
 - [ ] R4.2's criterion holds: each shown page is recorded as viewed and reopening resumes at the last viewed page
