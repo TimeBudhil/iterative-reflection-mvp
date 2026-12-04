@@ -74,16 +74,16 @@ _Last updated: 2026-12-04_
 | R5.6 | Stale or locked states | A 409 because the last page wasn't viewed sends the student back to the experience. Any other 409 on submit shows "not open for reflection" with a link to the feed. A 409 from a concurrent `PUT` (the backend's optimistic lock; requests carry no version, so stale tabs can't be detected) shows "Someone saved this reflection at the same time. Reload and try again." and refetches the reflection | `🟡` |
 | R5.7 | Filled scale and verdict control | The 1–10 scale fills segments 1 to n in `primary` and leaves the rest empty (native radios, so keyboard and form state are unchanged). The verdict control picks its selected color from the shared verdict mapping (R6.6) | `🟡` |
 
-### R6: My Journey (`/student/journey`): Saved Careers + Progress `🔵`
+### R6: My Journey (`/student/journey`): Saved Careers + Progress `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R6.1 | My Journey's Reflections tab gets its data only from `GET /api/students/me/reflections` | The page fetches every page at `size=100` and computes everything client-side. The Reflections tab calls no other endpoint (the Insights tab, R15, has its own) (other pages, e.g. R4.5 and R5.4, may reuse the same query) | `🔵` |
-| R6.2 | Progress stat strip | Shows the number of careers reflected on, YES / MAYBE / NO counts, and the average score per dimension. The numbers match the reflection list exactly | `🔵` |
-| R6.3 | "Saved" list = YES + MAYBE by default | Filter tabs are Saved (YES+MAYBE, default), YES, MAYBE, NO and All. Each row shows the career title, verdict badge and last-updated date, newest first | `🔵` |
-| R6.4 | Rows open the career | Clicking a row opens `/student/careers/[id]` in review mode (R4.5). Each row also has an "Edit reflection" action | `🔵` |
-| R6.5 | Empty state | With 0 reflections: "Reflect on your first career to see your journey here." with a link to the feed | `🔵` |
-| R6.6 | Verdict colors and bar | One shared mapping styles every verdict chip, bar and badge: YES `positive`, MAYBE a `highlight` tint chip (painted over an opaque `surface`), NO neutral `muted` (red is reserved for destructive actions and Denied). The stat strip adds a horizontal bar with segment widths proportional to the YES / MAYBE / NO counts, with an accessible label listing them. The counts stay as text. One verdict kind renders a single full-width segment, and 0 reflections shows no bar | `🔵` |
+| R6.1 | My Journey's Reflections tab gets its data only from `GET /api/students/me/reflections` | The page fetches every page at `size=100` and computes everything client-side. The Reflections tab calls no other endpoint (the Insights tab, R15, has its own) (other pages, e.g. R4.5 and R5.4, may reuse the same query) | `🟡` |
+| R6.2 | Progress stat strip | Shows the number of careers reflected on, YES / MAYBE / NO counts, and the average score per dimension. The numbers match the reflection list exactly | `🟡` |
+| R6.3 | "Saved" list = YES + MAYBE by default | Filter tabs are Saved (YES+MAYBE, default), YES, MAYBE, NO and All. Each row shows the career title, verdict badge and last-updated date, newest first | `🟡` |
+| R6.4 | Rows open the career | Clicking a row opens `/student/careers/[id]` in review mode (R4.5). Each row also has an "Edit reflection" action | `🟡` |
+| R6.5 | Empty state | With 0 reflections: "Reflect on your first career to see your journey here." with a link to the feed | `🟡` |
+| R6.6 | Verdict colors and bar | One shared mapping styles every verdict chip, bar and badge: YES `positive`, MAYBE a `highlight` tint chip (painted over an opaque `surface`), NO neutral `muted` (red is reserved for destructive actions and Denied). The stat strip adds a horizontal bar with segment widths proportional to the YES / MAYBE / NO counts, with an accessible label listing them. The counts stay as text. One verdict kind renders a single full-width segment, and 0 reflections shows no bar | `🟡` |
 
 ### R7: Intake (`/student/intake`) `🔵`
 
