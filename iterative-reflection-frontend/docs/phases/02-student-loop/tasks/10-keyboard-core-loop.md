@@ -6,9 +6,9 @@
 
 **Covers:** N3.2 [student path], N5.1
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/frontend-02-student-loop`)
 
-- [ ] N5.1's criterion holds: from a fresh sign-up the first reflection is reached with only Start, Next per page, Reflect and Submit
-- [ ] The student path's only writes before the intake are page views and reflections
-- [ ] N3.2's criterion holds: the whole student path passes with Tab/Enter/Space/arrows only, including the 1–10 scale and the verdict
-- [ ] The abandon and revoke dialogs are keyboard operable with focus visible and trapped inside while open
+- [x] N5.1's criterion holds: from a fresh sign-up the first reflection is reached with only Start, Next per page, Reflect and Submit
+- [x] The student path's only writes before the intake are page views and reflections
+- [x] N3.2's criterion holds: the whole student path passes with Tab/Enter/Space/arrows only, including the 1–10 scale and the verdict
+- [x] The abandon and revoke dialogs are keyboard operable with focus visible and trapped inside while open

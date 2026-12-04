@@ -6,9 +6,9 @@
 
 **Covers:** N1.1, N1.2 [student pages]
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/frontend-02-student-loop`)
 
-- [ ] N1.2's criterion holds: the median time to the new page or its skeleton is under 500 ms across student pages
-- [ ] N1.1's criterion holds: `/signin` scores ≥90 on the standalone build
-- [ ] N1.1's criterion holds: `/student/feed` scores ≥90 on the standalone build, signed in
-- [ ] Both scores and the build they came from are recorded in a HISTORY entry
+- [x] N1.2's criterion holds: the median time to the new page or its skeleton is under 500 ms across student pages
+- [x] N1.1's criterion holds: `/signin` scores ≥90 on the standalone build
+- [x] N1.1's criterion holds: `/student/feed` scores ≥90 on the standalone build, signed in
+- [x] Both scores and the build they came from are recorded in a HISTORY entry

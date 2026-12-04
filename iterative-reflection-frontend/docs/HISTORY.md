@@ -822,3 +822,9 @@ Append-only, newest at bottom. Not read by default; grep by ID.
 - **D56:** Phase 03 verifies R10.1–R10.7; R10.8 waits for release 2. R10.8 was added to R10 when release 2 was scoped and needs a new backend field ([B-R9.7]), and D49 puts verification before any release 2 work. Rejected: building R10.8 in phase 03, moving R10.8 to its own capability.
 - **D57:** Phase 03 runs the axe sweep and keyboard-only paths for its own pages and fixes failures, but phase 02 moves the N3.1/N3.2 tags. The specs already cover every role, and splitting one N row's tag between two phases would make its roll-up ambiguous. Rejected: phase 03 owning N3.1/N3.2 for portal pages, skipping accessibility checks in phase 03.
 - **D58:** Verification gaps are fixed in code, not by rewriting the requirement, unless the dev backend makes the criterion impossible (then amend). The rows are the spec the pilot was scoped against. Rejected: amending rows to match the built code, logging gaps for later.
+
+## 2026-12-04: Phase 02 task 09 student performance measured (N1.1, N1.2)
+
+- **N1.2:** `e2e/navigation-perf.spec.ts` against the dev backend (port 8209): student navigation samples 266, 28, 332, 31 ms, median 266 ms (budget 500 ms).
+- **N1.1:** Lighthouse 12.8.2 desktop preset, performance category, on the production standalone build (`BACKEND_URL=http://localhost:8209 pnpm build`, served with `PORT=5309 pnpm start`, `.next/static` copied into `.next/standalone/.next/static`). `/signin` scored 100 (FCP 0.2 s, LCP 0.7 s, TBT 0 ms, CLS 0.005). `/student/feed`, signed in as `student1@demo.example` through a Playwright Chromium session Lighthouse attached to (`--port`, `--disable-storage-reset`), scored 100 (FCP 0.2 s, LCP 0.3 s, TBT 0 ms, CLS 0). No page needed a fix.
+- **Method note:** the Playwright script must spawn Lighthouse asynchronously. A blocking `execFileSync` starves the Playwright-owned browser and Lighthouse hangs at 0% CPU.
