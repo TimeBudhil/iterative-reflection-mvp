@@ -71,3 +71,19 @@ test("sign out still works from /change-password", async ({ page, request }) => 
   await page.goto("/counselor/students");
   await expect(page).toHaveURL(/\/signin(\?|$)/); // ticket 04 appends ?next=...&expired=1
 });
+
+test("mustChangePassword beats next: held at /change-password first, and the change lands on the role home, not next", async ({ page, request }) => {
+  const email = await createCounselor(request);
+
+  await page.goto(`/signin?next=${encodeURIComponent("/counselor/settings")}`);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(TEMP);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/change-password$/);
+
+  await page.getByLabel("Current password").fill(TEMP);
+  await page.getByLabel("New password", { exact: true }).fill("a-brand-new-password");
+  await page.getByLabel("Confirm new password").fill("a-brand-new-password");
+  await page.getByRole("button", { name: "Change password" }).click();
+  await expect(page).toHaveURL(/\/counselor\/students$/);
+});

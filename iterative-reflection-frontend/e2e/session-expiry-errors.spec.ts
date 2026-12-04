@@ -136,3 +136,67 @@ test("data pages show a skeleton while loading", async ({ page }) => {
   await expect(page.getByLabel("Loading")).toBeVisible();
   await expect(page.getByRole("heading", { name: "My Journey" })).toBeVisible();
 });
+
+// Task 08: the same shell behaviour on a page's own data request (the feed), not only the /api/me guard fetch.
+test("an unexpected 403 after mustChangePassword flipped redirects to /change-password", async ({ page }) => {
+  await signIn(page);
+  await expect(page).toHaveURL(/\/student\/feed$/);
+  await page.route("**/api/auth/signout", (route) =>
+    route.fulfill({ status: 403, contentType: "application/problem+json", body: JSON.stringify({ status: 403, title: "Forbidden" }) }),
+  );
+  await page.route("**/api/me", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ id: 3, email: "student1@demo.example", displayName: "Student", role: "STUDENT", mustChangePassword: true, intakePromptDue: false }),
+    }),
+  );
+  await page.getByTestId("user-menu-name").click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/change-password$/);
+});
+
+test("a slow feed request shows the skeleton, then the page", async ({ page }) => {
+  await signIn(page);
+  await expect(page).toHaveURL(/\/student\/feed$/);
+  await page.route("**/api/feed/next", async (route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue();
+  });
+  await page.goto("/student/feed");
+  await expect(page.getByLabel("Loading")).toBeVisible();
+  await expect(page.getByLabel("Loading")).toHaveCount(0);
+});
+
+test("a feed 5xx shows the retry panel with the request ID and Try again refetches", async ({ page }) => {
+  await signIn(page);
+  await expect(page).toHaveURL(/\/student\/feed$/);
+  let failing = true;
+  await page.route("**/api/feed/next", (route) =>
+    failing
+      ? route.fulfill({ status: 500, headers: { "X-Request-Id": "req-feed-500" }, contentType: "application/json", body: "{}" })
+      : route.continue(),
+  );
+  await page.goto("/student/feed");
+  const panel = page.getByTestId("retry-panel");
+  await expect(panel).toBeVisible();
+  await expect(page.getByTestId("request-id")).toHaveText("req-feed-500");
+  failing = false;
+  const refetched = page.waitForRequest("**/api/feed/next");
+  await panel.getByRole("button", { name: "Try again" }).click();
+  await refetched;
+  await expect(page.getByTestId("retry-panel")).toHaveCount(0);
+});
+
+test("a feed network failure shows the retry panel and Try again refetches", async ({ page }) => {
+  await signIn(page);
+  await expect(page).toHaveURL(/\/student\/feed$/);
+  let failing = true;
+  await page.route("**/api/feed/next", (route) => (failing ? route.abort() : route.continue()));
+  await page.goto("/student/feed");
+  const panel = page.getByTestId("retry-panel");
+  await expect(panel).toContainText("We couldn't reach the server");
+  failing = false;
+  await panel.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByTestId("retry-panel")).toHaveCount(0);
+});
