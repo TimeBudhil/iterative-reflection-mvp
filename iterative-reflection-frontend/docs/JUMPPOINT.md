@@ -8,7 +8,7 @@ _Last updated: 2026-12-04_
 
 - **Phase 02: Student loop:** `🔵`, blocked by nothing (01 is `✅`). Closes R3, R4, R5, R6, R7, R8. See [PLAN.md § 02](PLAN.md#02-student-loop).
 - **Next action:** only [task 11](phases/02-student-loop/tasks/11-three-engines-acceptance.md)'s Firefox run is left (N4.1; Playwright's firefox-1572 won't launch on this Mac). Run the student-loop specs on Firefox in CI or on another machine, then `implement-phase 02` to review and archive. Context: [phases/02-student-loop/phase.md](phases/02-student-loop/phase.md).
-- **After that:** 03 Release 2 features (Explore, locked feed, Insights, comparison, celebration and history, guides, privacy, counselor export, admin students and deletion, contact, privacy and terms pages, dark mode, plus the portals and themes) can start now, alongside 02 and the backend's 04. Its phase doc covers only the old portals scope: re-run `to-phase-doc 03`, then `to-tasks 03`. 04 Deployment is last, after the backend's 07 content pass, 08 AWS refactor and 09 deployment.
+- **After that:** 03 Release 2 features (Explore, locked feed, Insights, comparison, celebration and history, guides, privacy, counselor export, admin students and deletion, contact, privacy and terms pages, dark mode, plus the portals and themes) can start now, alongside 02 and the backend's 04. Its phase doc covers only the old portals scope: refine the release 2 requirements first (`grill-requirements` or `amend`), then re-run `to-phase-doc 03`, then `to-tasks 03`. 04 Deployment is last, after the backend's 07 content pass, 08 AWS refactor and 09 deployment.
 
 ## Open questions
 

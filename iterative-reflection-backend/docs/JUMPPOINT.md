@@ -7,7 +7,7 @@ _Last updated: 2026-12-04_
 ## Next
 
 - **Phase 04: Release 2 features:** `⬜`, blocked by nothing. Closes R1.14, R13, R14, R15, R16, R17 (insights, comparison, guides, privacy and export, admin student list and deletion). See [PLAN.md § 04](PLAN.md#04-release-2-features).
-- **Next action:** the phase doc and tasks were written for the old, smaller scope (R13–R15 only). Re-run `to-phase-doc 04`, then `to-tasks 04`, then `implement-phase 04`. Context: [phases/04-insight-comparison-and-guides/phase.md](phases/04-insight-comparison-and-guides/phase.md).
+- **Next action:** the phase doc and tasks were written for the old, smaller scope (R13–R15 only). Refine the release 2 requirements first (`grill-requirements` or `amend`), then re-run `to-phase-doc 04`, then `to-tasks 04`, then `implement-phase 04`. Context: [phases/04-insight-comparison-and-guides/phase.md](phases/04-insight-comparison-and-guides/phase.md).
 - **After that:** 07 Content quality pass, then 08 AWS refactor, then 09 Deployment, in that order. The frontend builds its release 2 screens (its phase 03) alongside 04.
 
 ## Open questions
