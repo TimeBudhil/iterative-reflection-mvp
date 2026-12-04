@@ -3,6 +3,7 @@ package iterative_reflection.mvp.settings;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import iterative_reflection.mvp.platform.MicrosecondClock;
 import java.time.Clock;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -19,13 +20,16 @@ import org.springframework.test.context.ActiveProfiles;
 @ActiveProfiles("dev")
 class SettingsModuleTest {
 
-	/** The platform module's Clock bean is not part of this module's slice, so tests supply one. */
+	/**
+	 * The platform module's Clock bean is not part of this module's slice, so tests supply one, shaped like
+	 * production's: UTC in whole microseconds, the precision the database keeps (Linux's clock has nanoseconds).
+	 */
 	@TestConfiguration
 	static class Seams {
 
 		@Bean
 		Clock clock() {
-			return Clock.systemUTC();
+			return MicrosecondClock.utc();
 		}
 
 	}

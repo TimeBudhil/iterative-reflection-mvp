@@ -1,6 +1,6 @@
 # Iterative Reflection Backend: Requirements
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-12-03_
 
 ## Summary
 
@@ -96,7 +96,7 @@ _Last updated: 2026-11-29_
 | R6.7 | Abandoning a career applies a configurable penalty | Each tag on the abandoned career moves by `affinity.abandon-penalty` (default −0.5), in the same transaction as the abandon. Covered by a test with an overridden property | `✅` |
 | R6.8 | Affinity isn't recomputed when a career's tags change | A migration that changes a career's tags leaves existing affinity scores untouched. Recomputing them is a later phase (X14) | `✅` |
 
-### R7: Intake form `🔵`
+### R7: Intake form `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -104,7 +104,7 @@ _Last updated: 2026-11-29_
 | R7.2 | Intake questions are DB-defined: interests (multi-select from the tag taxonomy), favorite subjects, free-text goals, "Why are you using this app?", "What do you expect from it?" | `GET /api/intake/questions` returns the seeded set. You can add questions without code changes | `✅` |
 | R7.3 | The intake is optional. The student can dismiss the prompt | After `POST /api/intake/dismiss`, `intakePromptDue` is false, and the intake can still be submitted later | `✅` |
 | R7.4 | The intake is editable after submission | `PUT /api/intake` updates the answers and re-applies the R6.4 interest seeding (replacing the previous seeding, not adding to it) | `✅` |
-| R7.5 | A student can read their own intake | `GET /api/intake` returns 200 with the current answers, or 404 when none was submitted | `🔵` |
+| R7.5 | A student can read their own intake | `GET /api/intake` returns 200 with the current answers, or 404 when none was submitted | `✅` |
 
 ### R8: Counselor dashboard (read-only) `✅`
 
@@ -186,12 +186,12 @@ _Last updated: 2026-11-29_
 
 ## Non-functional
 
-### N1: Performance `🔵`
+### N1: Performance `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N1.1 | API latency | p95 < 300 ms for every endpoint, measured locally with seed data plus a synthetic load of 300 students × 20 reflections | `🔵` |
-| N1.2 | Feed query latency | `GET /api/feed/next` p95 < 100 ms under the N1.1 dataset | `🔵` |
+| N1.1 | API latency | p95 < 300 ms for every endpoint, measured locally with seed data plus a synthetic load of 300 students × 20 reflections | `✅` |
+| N1.2 | Feed query latency | `GET /api/feed/next` p95 < 100 ms under the N1.1 dataset | `✅` |
 
 ### N2: Security & privacy `✅`
 
@@ -215,7 +215,7 @@ _Last updated: 2026-11-29_
 | N3.3 | Reflection history is never hard-deleted | Edits create new versions, and no endpoint deletes reflection history | `✅` |
 | N3.4 | Concurrent edits don't double-count | Reflections and affinity rows use optimistic locking (`@Version`), so a stale edit returns 409. A unique (student, career) constraint means a double-submitted reflection can't create two reflections. A test fires two concurrent submits and asserts that only one counts toward affinity | `✅` |
 
-### N4: Maintainability & extensibility `🔵`
+### N4: Maintainability & extensibility `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -223,7 +223,7 @@ _Last updated: 2026-11-29_
 | N4.2 | Cross-module communication only via public APIs or application events | The Modulith verify test catches any access to another module's `internal` package | `✅` |
 | N4.3 | Integration tests per module | Each module has ≥1 `@ApplicationModuleTest`. `./mvnw verify` is green | `✅` |
 | N4.4 | API contract published for the frontend | springdoc serves `/v3/api-docs` and Swagger UI in `dev`, and every endpoint has request/response schemas | `✅` |
-| N4.5 | Continuous integration | A GitHub Actions workflow runs `./mvnw verify` on Java 25 for every push and PR, and a failing build blocks the merge | `🔵` |
+| N4.5 | Continuous integration | A GitHub Actions workflow runs `./mvnw verify` on Java 25 for every push and PR, and a failing build blocks the merge | `✅` |
 
 ### N5: Operability `✅`
 
@@ -233,11 +233,11 @@ _Last updated: 2026-11-29_
 | N5.2 | Structured logs with a request ID | Every log line is JSON with a `requestId`, and the request ID is returned in an `X-Request-Id` response header | `✅` |
 | N5.3 | Pilot metrics exported to Prometheus | `/actuator/prometheus` exposes gauges matching R9.5 (student count, % ≥3 reflections, % intake completed) | `✅` |
 
-### N6: Cost & portability `🔵`
+### N6: Cost & portability `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N6.1 | Runs on a single small instance | The app starts and passes N1 with `-Xmx512m`, so it fits a t4g.small-class EC2 instance (2 GB) | `🔵` |
+| N6.1 | Runs on a single small instance | The app starts and passes N1 with `-Xmx512m`, so it fits a t4g.small-class EC2 instance (2 GB) | `✅` |
 | N6.2 | No paid third-party services in this phase | The dependency list has no paid SaaS. Media is external embeds | `✅` |
 | N6.3 | Profile-based DB switch | The `dev` profile uses H2. The `prod` profile reads Postgres connection settings from env vars, with no code changes | `✅` |
 
@@ -288,6 +288,8 @@ _Skipped areas:_ accessibility and browser compatibility (backend only, so they 
 - **D27:** Seed content to check by hand: the 27 bls.gov links were written from memory.
 - **D28:** Admin activity log is best-effort and written after commit (update 2): `AdminActivity` swallows a failed insert and logs it at WARN with the request ID.
 - **D29:** `admin` module's first table (update 2): `admin_activity` (V20_1) is the first table owned by `admin`, which until now only orchestrated other modules.
+- **D30:** N1.1 "every endpoint" means every endpoint: the perf check is extended to drive the 14 endpoints it doesn't measure today (update 2's admin activity and theme settings, plus the remaining writes) before the N1 run counts (phase 02).
+- **D31:** N4.5's "blocks the merge" is enforced by a required status check on `main` naming the backend `verify` job, and proved once by a throwaway PR with a deliberately failing test that GitHub refuses to merge, closed unmerged (phase 02).
 
 ## Open Questions
 

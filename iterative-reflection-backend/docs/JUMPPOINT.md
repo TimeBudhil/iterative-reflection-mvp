@@ -2,23 +2,23 @@
 
 Read this first, every session. It points to the rest; read only what the task needs.
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-12-03_
 
 ## Next
 
-- **No phases yet:** `docs/PLAN.md` does not exist, so no phase can be named. Requirements are written in [REQUIREMENTS.md](REQUIREMENTS.md).
-- **Next action:** run `to-plan` to group the requirement IDs into ordered phases and write `docs/PLAN.md`. Then `to-phase-doc` on phase 01.
-- **After that:** phase docs, tasks, then `implement-phase`. Parallel phases are decided by the plan.
+- **No open phase:** PLAN phases 01 and 02 are both `✅`; phase 02 (Verification close-out, closes R7.5) is archived in [HISTORY.md](HISTORY.md). Nothing is blocked or in progress. See [PLAN.md](PLAN.md).
+- **Next action:** a choice. (1) Merge `phase/backend-02-verification-close-out` into `main` through a PR: `verify` is now a required check on `main`, so the PR also gives the final code its first GitHub CI run. (2) Then either plan new work with `to-plan` (PLAN parks EC2 deployment and Postgres in production as "a later phase"; the waiting S-items in PLAN's "Not planned" need an `amend` first), or stop here.
+- **After that:** nothing is scheduled; any new phase comes from `to-plan`.
 
 ## Open questions
 
-None blocking.
+None blocking. [REQUIREMENTS.md](REQUIREMENTS.md) lists none open.
 
 ## Read rules
 
 - **Start of a session:** this file, then the phase it names under Next.
 - **What to build:** [REQUIREMENTS.md](REQUIREMENTS.md), only the R/N/D ids the phase lists (grep the id). Never the whole file.
-- **Order and dependencies:** PLAN.md (not written yet), only the current phase's section.
+- **Order and dependencies:** [PLAN.md](PLAN.md), only the current phase's section.
 - **Terms:** [GLOSSARY.md](GLOSSARY.md) when writing phase docs or tasks.
 - **The why behind a decision, or anything from the past:** [HISTORY.md](HISTORY.md), by grep only. Never opened by default.
 
@@ -41,7 +41,7 @@ Bump `_Last updated_` in each doc you change.
 |---|---|
 | [JUMPPOINT.md](JUMPPOINT.md) | This file: next step, open questions, read/update rules, doc index (≤ 100 lines) |
 | [REQUIREMENTS.md](REQUIREMENTS.md) | Summary, In-Scope R, Stretch S, Out-of-Scope X, Non-functional N, Decisions D, Open Questions O |
-| PLAN.md | Not written yet. Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
+| [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. No phase folders yet. |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. None exist now: phases 01 and 02 are archived |
