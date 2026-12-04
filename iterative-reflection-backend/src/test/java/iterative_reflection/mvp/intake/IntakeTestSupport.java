@@ -50,6 +50,20 @@ abstract class IntakeTestSupport extends HttpIntegrationTest {
 				.exchange();
 	}
 
+	ResponseSpec read(Session s) {
+		return http.get().uri("/api/intake").headers(s::apply).exchange();
+	}
+
+	/** The body of a successful {@code GET /api/intake}. */
+	String intakeJson(Session s) {
+		return read(s).expectStatus().isOk().returnResult(String.class).getResponseBody();
+	}
+
+	/** An intake body with one interest tag and a free-text goal. */
+	Map<String, Object> answers(long tagId, String goal) {
+		return Map.of("answers", Map.of("interests", Map.of("tagIds", List.of(tagId)), "goals", Map.of("text", goal)));
+	}
+
 	ResponseSpec dismiss(Session s) {
 		return http.post().uri("/api/intake/dismiss").headers(s::apply).exchange();
 	}

@@ -43,7 +43,7 @@ class TestSeamsTest {
 		 */
 		@Test
 		void clockTicksInWholeMicroseconds() {
-			assertThat(clock).isEqualTo(Clock.tick(Clock.systemUTC(), java.time.Duration.ofNanos(1_000)));
+			assertThat(clock).isEqualTo(MicrosecondClock.utc());
 			IntStream.range(0, 1_000).forEach(i -> assertThat(clock.instant().getNano() % 1_000).isZero());
 		}
 
