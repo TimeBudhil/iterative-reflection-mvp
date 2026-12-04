@@ -6,7 +6,7 @@
 
 **Covers:** R12.1
 
-**Status:** `🟡` in progress (branch `phase/backend-03-explore-swipe-deck-and-unlock-t01`)
+**Status:** `✅` verified (branch `phase/backend-03-explore-swipe-deck-and-unlock`)
 
 - [x] The pure validator rejects a card whose hook has 0 or 3 sentences (R12.1's criterion holds: a breaking card fails validation)
 - [x] The validator rejects a card with 2 media blocks (VIDEO_EMBED or IMAGE_URL), and one with 3 EXTERNAL_LINK blocks
