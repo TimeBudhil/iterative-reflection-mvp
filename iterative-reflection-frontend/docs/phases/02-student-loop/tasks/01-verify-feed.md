@@ -6,7 +6,7 @@
 
 **Covers:** R3.1, R3.2, R3.3, R3.4, R3.5, R3.6
 
-**Status:** `🟡` in progress (branch `phase/frontend-02-student-loop-t01`)
+**Status:** `✅` verified (branch `phase/frontend-02-student-loop`)
 
 - [x] R3.1's criterion holds: exactly one feed card with title, summary, tag chips and "~N min", nothing else listed
 - [x] R3.2's criterion holds: "Start" with no progress, "Continue (page n of m)" from the card alone (D27, D28), current right after returning from the experience

@@ -42,12 +42,12 @@ _Last updated: 2026-12-04_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R3.1 | Shows exactly one career card from `GET /api/feed/next` | The card shows the title, summary, tags (as chips) and "~N min". No other careers are listed or browsable | `🟡` |
-| R3.2 | Start / Continue | The feed card carries both `lastPage` and `lastViewedPage`, so the label comes from the card alone, with no extra fetch. The button reads "Start" when there's no progress yet, and "Continue (page n of m)" otherwise. Viewing a page refreshes the feed, so the label is never stale. It opens `/student/careers/[id]` | `🟡` |
-| R3.3 | The card is stable | Refreshing or signing out and back in shows the same card until it's reflected on or abandoned (backend [B-R4.1]) | `🟡` |
-| R3.4 | Exhausted state | `{career: null, exhausted: true}` shows "You've explored every career." with a link to My Journey, not an error | `🟡` |
-| R3.5 | Intake prompt modal | When `/api/me` returns `intakePromptDue: true` on the feed, a modal offers "Fill it in" (→ `/student/intake`) and "Not now" (`POST /api/intake/dismiss`). After either choice the modal doesn't come back on reload | `🟡` |
-| R3.6 | Progress | While the student has fewer than 3 reflections, the card shows a progress bar and "n of 3 reflections" toward unlocking the intake, and the line goes away after the 3rd. Once n > 0 the feed shows "n career(s) explored" (n = reflections; hidden at 0). There is no "of N" total yet: no endpoint exposes the career count | `🟡` |
+| R3.1 | Shows exactly one career card from `GET /api/feed/next` | The card shows the title, summary, tags (as chips) and "~N min". No other careers are listed or browsable | `✅` |
+| R3.2 | Start / Continue | The feed card carries both `lastPage` and `lastViewedPage`, so the label comes from the card alone, with no extra fetch. The button reads "Start" when there's no progress yet, and "Continue (page n of m)" otherwise. Viewing a page refreshes the feed, so the label is never stale. It opens `/student/careers/[id]` | `✅` |
+| R3.3 | The card is stable | Refreshing or signing out and back in shows the same card until it's reflected on or abandoned (backend [B-R4.1]) | `✅` |
+| R3.4 | Exhausted state | `{career: null, exhausted: true}` shows "You've explored every career." with a link to My Journey, not an error | `✅` |
+| R3.5 | Intake prompt modal | When `/api/me` returns `intakePromptDue: true` on the feed, a modal offers "Fill it in" (→ `/student/intake`) and "Not now" (`POST /api/intake/dismiss`). After either choice the modal doesn't come back on reload | `✅` |
+| R3.6 | Progress | While the student has fewer than 3 reflections, the card shows a progress bar and "n of 3 reflections" toward unlocking the intake, and the line goes away after the 3rd. Once n > 0 the feed shows "n career(s) explored" (n = reflections; hidden at 0). There is no "of N" total yet: no endpoint exposes the career count | `✅` |
 | R3.7 | Locked feed before the unlock | While `GET /api/feed/next` returns `locked: true` [B-R12.6], the feed shows "n of 10 swipes to unlock reflection" with a progress bar and a link to Explore, and no card | `⬜` |
 
 ### R4: Career experience (`/student/careers/[id]`) `🟡`
