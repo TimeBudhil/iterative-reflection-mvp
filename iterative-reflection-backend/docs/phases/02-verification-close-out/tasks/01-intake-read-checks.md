@@ -8,9 +8,9 @@
 
 **Status:** `🟡` in progress (branch `phase/backend-02-verification-close-out-t01`)
 
-- [ ] A fixture student who never submitted the intake gets 404 from `GET /api/intake`
-- [ ] After dismissing the intake prompt without submitting, the same read still returns 404 (R7.3 behaviour is not mistaken for answers)
-- [ ] After submitting, the read returns 200 with the submitted answers; after editing, it returns 200 with the edited answers, not the first ones (R7.5's criterion holds)
-- [ ] A signed-out request gets 401
-- [ ] A counselor and an admin are refused (deny by default, D26)
-- [ ] `./mvnw verify` is green with the new tests
+- [x] A fixture student who never submitted the intake gets 404 from `GET /api/intake`
+- [x] After dismissing the intake prompt without submitting, the same read still returns 404 (R7.3 behaviour is not mistaken for answers)
+- [x] After submitting, the read returns 200 with the submitted answers; after editing, it returns 200 with the edited answers, not the first ones (R7.5's criterion holds)
+- [x] A signed-out request gets 401
+- [x] A counselor and an admin are refused (deny by default, D26)
+- [x] `./mvnw verify` is green with the new tests
