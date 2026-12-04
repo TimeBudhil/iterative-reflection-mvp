@@ -72,6 +72,15 @@ test.describe("student pages", () => {
     await check(page, "reflect");
     await sweep(page, ["/student/journey", "/student/intake", "/student/settings"]);
   });
+
+  test("review mode", async ({ page }) => {
+    const s = await seedLinkedStudent({ reflections: 1, abandon: false, intake: false });
+    await signIn(page, s.email, s.password, /\/student\/feed$/);
+    await page.goto("/student/journey");
+    await page.getByTestId("journey-row").first().getByRole("link").first().click();
+    await expect(page).toHaveURL(/\/student\/careers\/\d+$/);
+    await check(page, `${new URL(page.url()).pathname} (review mode)`);
+  });
 });
 
 test.describe("counselor pages", () => {

@@ -90,7 +90,12 @@ function IntakeForm({ questions, existing }: { questions: IntakeQuestion[]; exis
     >
       <p className="text-sm text-muted-foreground">Answer any of these. You only need to fill in one.</p>
       {questions.map((q) => (
-        <fieldset key={q.key} data-testid={`intake-${q.key}`} className="space-y-3">
+        <fieldset
+          key={q.key}
+          data-testid={`intake-${q.key}`}
+          className="space-y-3"
+          aria-describedby={q.type === "TAGS" && merged.byKey[q.key] ? `intake-${q.key}-error` : undefined}
+        >
           <legend className="text-base font-medium">{q.prompt}</legend>
           {q.type === "TAGS" ? (
             <div className="space-y-4">
@@ -121,6 +126,8 @@ function IntakeForm({ questions, existing }: { questions: IntakeQuestion[]; exis
           ) : (
             <textarea
               aria-label={q.prompt}
+              aria-invalid={merged.byKey[q.key] ? true : undefined}
+              aria-describedby={merged.byKey[q.key] ? `intake-${q.key}-error` : undefined}
               rows={3}
               maxLength={MAX_TEXT}
               value={draft.texts[q.key] ?? ""}
@@ -129,7 +136,7 @@ function IntakeForm({ questions, existing }: { questions: IntakeQuestion[]; exis
             />
           )}
           {merged.byKey[q.key] && (
-            <p role="alert" className="text-sm text-destructive">
+            <p id={`intake-${q.key}-error`} role="alert" className="text-sm text-destructive">
               {merged.byKey[q.key]}
             </p>
           )}
