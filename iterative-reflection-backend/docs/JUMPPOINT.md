@@ -6,9 +6,9 @@ _Last updated: 2026-12-04_
 
 ## Next
 
-- **Phase 04: Insight, comparison and guides:** `⬜`, blocked by nothing. Closes R13, R14, R15. See [PLAN.md § 04](PLAN.md#04-insight-comparison-and-guides).
-- **Next action:** frontier tasks [01](phases/04-insight-comparison-and-guides/tasks/01-insights-interests-and-abandons.md), [03](phases/04-insight-comparison-and-guides/tasks/03-compare-reflected-careers.md), [04](phases/04-insight-comparison-and-guides/tasks/04-seeded-guides-read-api.md) (02 waits on 01, 05 on 04); run `implement-phase 04`. Context: [phases/04-insight-comparison-and-guides/phase.md](phases/04-insight-comparison-and-guides/phase.md).
-- **After that:** 03 is `✅`, so 05 can run now, in parallel with 04; 06 needs 05; 07 needs 04–06; 08 is last.
+- **Phase 04: Release 2 features:** `⬜`, blocked by nothing. Closes R1.14, R13, R14, R15, R16, R17 (insights, comparison, guides, privacy and export, admin student list and deletion). See [PLAN.md § 04](PLAN.md#04-release-2-features).
+- **Next action:** the phase doc and tasks were written for the old, smaller scope (R13–R15 only). Re-run `to-phase-doc 04`, then `to-tasks 04`, then `implement-phase 04`. Context: [phases/04-insight-comparison-and-guides/phase.md](phases/04-insight-comparison-and-guides/phase.md).
+- **After that:** 07 Content quality pass, then 08 AWS refactor, then 09 Deployment, in that order. The frontend builds its release 2 screens (its phase 03) alongside 04.
 
 ## Open questions
 
@@ -44,4 +44,4 @@ Bump `_Last updated_` in each doc you change.
 | [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Now: 04-insight-comparison-and-guides (5 tasks, all `⬜`); 03 archived |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Now: 04-insight-comparison-and-guides (old scope, 5 tasks `⬜`, to be rewritten); 03 archived |
