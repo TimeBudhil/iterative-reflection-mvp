@@ -6,7 +6,7 @@
 
 **Covers:** R12.6 [locked feed and start returns 409]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/backend-03-explore-swipe-deck-and-unlock-t06`)
 
 - [ ] A locked student gets 200 `{career: null, locked: true, swipeCount, required: 10}` from `GET /api/feed/next`, with `swipeCount` matching `GET /api/me`
 - [ ] A locked student starting any career gets 409
