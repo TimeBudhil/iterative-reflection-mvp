@@ -1,6 +1,6 @@
 # Phase 02: Student loop
 
-_Written 2026-12-04 · closes R3, R4, R5, R6, R7, R8 · checks N1, N3.1, N3.2, N3.3, N4, N5.1, N5.2 · decisions D1, D2, D4, D18, D27, D28, D31, D32, D33, D34, D36, D37, D38, D39, D49, D54, D55 · blocked by: 01 · status `⬜`_
+_Written 2026-12-04 · closes R3, R4, R5, R6, R7, R8 · checks N1, N3.1, N3.2, N3.3, N4, N5.1, N5.2 · decisions D1, D2, D4, D18, D27, D28, D31, D32, D33, D34, D36, D37, D38, D39, D49, D54, D55 · blocked by: 01 · status `🟡`_
 
 ## Problem Statement
 
