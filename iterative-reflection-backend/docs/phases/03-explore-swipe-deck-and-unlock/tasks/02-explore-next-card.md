@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/backend-03-explore-swipe-deck-and-unlock-t02`)
 
-- [ ] A fresh student gets the catalog's first career, with title, tags, estimated minutes, hook and blocks in the experience's block shape (D54)
-- [ ] After the student's affinity changes, the top-affinity career comes first, and ties go to catalog order
-- [ ] With a fixed random seed and enough picks to cross the feed's exploration interval, no pick departs from affinity order
-- [ ] Reflected and abandoned careers never appear; once none is left the response is 200 `{card: null, exhausted: true}`
-- [ ] A counselor and an admin get 403, an anonymous request gets 401, and the route-inventory test lists the route as STUDENT-only
+- [x] A fresh student gets the catalog's first career, with title, tags, estimated minutes, hook and blocks in the experience's block shape (D54)
+- [x] After the student's affinity changes, the top-affinity career comes first, and ties go to catalog order
+- [x] With a fixed random seed and enough picks to cross the feed's exploration interval, no pick departs from affinity order
+- [x] Reflected and abandoned careers never appear; once none is left the response is 200 `{card: null, exhausted: true}`
+- [x] A counselor and an admin get 403, an anonymous request gets 401, and the route-inventory test lists the route as STUDENT-only
