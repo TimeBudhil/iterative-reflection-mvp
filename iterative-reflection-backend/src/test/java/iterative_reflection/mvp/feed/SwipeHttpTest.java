@@ -3,6 +3,7 @@ package iterative_reflection.mvp.feed;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import iterative_reflection.mvp.feed.internal.domain.CareerSwiped;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -160,6 +161,27 @@ class SwipeHttpTest extends FeedTestSupport {
 		failure.fail.set(false);
 		swipe(st.session(), alpha, "INTERESTED").expectStatus().isNoContent();
 		assertThat(score(st, "Fixture technology")).isCloseTo(0.1, within(1e-9));
+	}
+
+	@Test
+	void forcedFailureOnTheSwipeThatWouldUnlockLeavesUnlockedAtUnsetAndNoSwipe() {
+		Student st = student();
+		List<Long> order = activeOrder();
+		for (int i = 0; i < 9; i++) {
+			swipe(st.session(), order.get(i), "INTERESTED").expectStatus().isNoContent();
+		}
+		failure.fail.set(true);
+		swipe(st.session(), order.get(9), "INTERESTED").expectStatus().is5xxServerError();
+		assertThat(jdbc.queryForObject("select count(*) from explore_state where student_id = ? and unlocked_at is not null",
+				Integer.class, st.id())).isZero();
+		assertThat(jdbc.queryForObject("select count(*) from explore_swipes where student_id = ?", Integer.class,
+				st.id())).isEqualTo(9);
+		assertThat(jdbc.queryForObject("select count(*) from affinity_contributions where student_id = ? and source_type = 'SWIPE' and source_id = ?",
+				Integer.class, st.id(), order.get(9))).isZero();
+		failure.fail.set(false);
+		swipe(st.session(), order.get(9), "INTERESTED").expectStatus().isNoContent();
+		assertThat(jdbc.queryForObject("select count(*) from explore_state where student_id = ? and unlocked_at is not null",
+				Integer.class, st.id())).isEqualTo(1);
 	}
 
 	@Test
