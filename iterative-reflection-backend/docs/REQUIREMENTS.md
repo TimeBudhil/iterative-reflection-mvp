@@ -266,7 +266,7 @@ _Last updated: 2026-12-04_
 |----|-------------|----------------------|--------|
 | N1.1 | API latency | p95 < 300 ms for every endpoint, measured locally with seed data plus a synthetic load of 300 students × 20 reflections | `✅` |
 | N1.2 | Feed query latency | `GET /api/feed/next` p95 < 100 ms under the N1.1 dataset | `✅` |
-| N1.3 | Swipe latency | `POST /api/explore/{careerId}/swipe` and `GET /api/explore/next` p95 < 100 ms under the N1.1 dataset | `⬜` |
+| N1.3 | Swipe latency | `POST /api/explore/{careerId}/swipe` and `GET /api/explore/next` p95 < 100 ms under the N1.1 dataset | `🟡` |
 | N1.4 | Export latency | `GET /api/students/me/export` for a student with 30 reflections (with history) and 27 swipes returns in < 2 s | `⬜` |
 
 ### N2: Security & privacy `🟡`

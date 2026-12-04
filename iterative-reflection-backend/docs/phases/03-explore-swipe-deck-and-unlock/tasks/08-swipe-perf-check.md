@@ -6,7 +6,7 @@
 
 **Covers:** N1.3
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/backend-03-explore-swipe-deck-and-unlock-t08`)
 
 - [ ] The route scan finds a perf row for every explore route, with no MISSING ROW
 - [ ] N1.3's criterion holds: the swipe and `GET /api/explore/next` p95 are under 100 ms under the N1.1 dataset
