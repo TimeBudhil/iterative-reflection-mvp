@@ -15,13 +15,6 @@ _Last updated: 2026-12-03_
 
 **Parallel:** 02 and 03 can run at the same time once 01 is done.
 
-## 01: Shell, auth and routing
-
-- **Closes:** R1 (sign-in / sign-up page), R2 (routing, guards and session handling), R11 (shared shell and typed API client). Also checks N2 (security and privacy), N6.1 (unit and component tests) and N6.4 (config by env).
-- **Why here:** it's built, but nothing is verified yet. Every portal page runs inside this shell, client and set of guards, so verify them first.
-- **Done when:** the R1, R2 and R11 acceptance checks and their unit tests pass against the dev backend, including the CSRF bootstrap from a clean browser.
-- **Phase doc:** [phases/01-shell-auth-and-routing/phase.md](phases/01-shell-auth-and-routing/phase.md)
-
 ## 02: Student loop
 
 - **Closes:** R3 (career feed), R4 (career experience), R5 (reflection form), R6 (My Journey), R7 (intake), R8 (student settings). Also checks N1 (performance), N3.1–N3.3 (accessibility basics), N4 (browsers and screen sizes), N5.1 (student finishes the core loop unaided) and N5.2 (consistent error copy).

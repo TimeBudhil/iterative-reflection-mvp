@@ -780,3 +780,10 @@ Append-only, newest at bottom. Not read by default; grep by ID.
 
 - **R2.3:** now: Expired session or 401 mid-use | criterion: Any 401 from the API on a protected page (a role prefix or `/change-password`) redirects to `/signin?next=<current path>` with the notice "Your session expired. Please sign in again." Open pages (`/signin`, `/terms`, the 404 page) never redirect on a 401. After sign-in the user returns to `next`, but only if it's a same-site path under their own role prefix. `mustChangePassword` (R2.4) takes priority over `next`. Open pages such as the 404 and /terms must not bounce signed-out visitors to sign-in with a session-expired notice; the 404 flashed and was replaced (found and fixed in phase 01 task 05).
 - **R2.3 old text:** Expired session or 401 mid-use | criterion: Any 401 from the API (except on `/signin`) redirects to `/signin?next=<current path>` with the notice "Your session expired. Please sign in again." After sign-in the user returns to `next`, but only if it's a same-site path under their own role prefix. `mustChangePassword` (R2.4) takes priority over `next`
+
+## 2026-12-03: Phase 01 Shell, auth and routing archived (R1, R2, R11)
+
+- **R-ids closed:** R1, R2, R11
+- **Decisions:** D6, D7, D8, D11, D12, D16, D18, D19, D21, D22, D23, D24, D25, D42
+- **Notable choices:** Playwright checks ran on isolated per-worktree stacks (backend 81NN, Next 52NN, worktree-local H2) so tasks could run in parallel; R11.2 was rechecked on 5173 against the default backend in the review-fix pass; The 401 session-expired redirect skips open pages via isProtectedPath/underPrefix (task 05 bug fix; R2.3 amended to match); The N6.4 standalone-boot e2e skips unless pnpm build has run first; The CSP embed hosts are a literal in security-headers.spec with a parity test against the backend's career.embed-hosts (skipped without the backend checkout); Second review left 14 judgement findings open (test-helper duplication; standalone-boot skip; /terms and in-prefix 404 not asserted for the R2.3 open-page rule)
+- **Branch:** phase/frontend-01-shell-auth-and-routing
