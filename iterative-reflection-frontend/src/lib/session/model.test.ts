@@ -20,6 +20,20 @@ describe("guardDecision", () => {
     expect(guardDecision("COUNSELOR", "/student/feed")).toEqual({ allow: false, redirectTo: "/counselor/students" });
     expect(guardDecision("ADMIN", "/counselor/settings")).toEqual({ allow: false, redirectTo: "/admin/metrics" });
   });
+  it("allows or redirects every role/prefix pair, and rejects look-alikes for every role", () => {
+    const homes = { STUDENT: "/student/feed", COUNSELOR: "/counselor/students", ADMIN: "/admin/metrics" } as const;
+    const prefixes = { STUDENT: "/student", COUNSELOR: "/counselor", ADMIN: "/admin" } as const;
+    for (const role of Object.keys(homes) as (keyof typeof homes)[]) {
+      for (const owner of Object.keys(prefixes) as (keyof typeof prefixes)[]) {
+        const path = `${prefixes[owner]}/x`;
+        expect(guardDecision(role, path)).toEqual(
+          role === owner ? { allow: true } : { allow: false, redirectTo: homes[role] },
+        );
+        expect(guardDecision(role, `${prefixes[owner]}s/x`)).toEqual({ allow: false, redirectTo: homes[role] });
+        expect(guardDecision(role, `${prefixes[owner]}x`)).toEqual({ allow: false, redirectTo: homes[role] });
+      }
+    }
+  });
   it("does not treat a look-alike prefix as the role's own", () => {
     expect(guardDecision("STUDENT", "/students/x")).toEqual({ allow: false, redirectTo: "/student/feed" });
   });
