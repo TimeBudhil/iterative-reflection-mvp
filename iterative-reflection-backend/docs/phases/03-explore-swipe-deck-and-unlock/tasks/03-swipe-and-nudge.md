@@ -6,7 +6,7 @@
 
 **Covers:** R12.3, R12.4, R12.2 [swiped careers leave the deck]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/backend-03-explore-swipe-deck-and-unlock-t03`)
 
 - [ ] INTERESTED moves each of the career's tags +0.1 and NOT_FOR_ME −0.1, read through the affinity the feed ranks by; with `affinity.swipe-nudge` overridden the nudge follows the property
 - [ ] R12.4's criterion holds: INTERESTED then NOT_FOR_ME leaves each tag at −0.1 from that career, and the same direction twice leaves it at +0.1
