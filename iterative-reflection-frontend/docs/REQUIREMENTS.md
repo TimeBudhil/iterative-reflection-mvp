@@ -311,9 +311,9 @@ _Last updated: 2026-12-04_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N3.1 | WCAG 2.1 AA basics | `@axe-core/playwright` reports zero serious or critical violations on every page in the Page map | `🔵` |
+| N3.1 | WCAG 2.1 AA basics | `@axe-core/playwright` reports zero serious or critical violations on every page in the Page map | `🟡` |
 | N3.2 | Keyboard operable | Each role's e2e happy path (N6.2) also passes with keyboard only (Tab/Enter/Space/arrow keys), including the 1–10 scale and dialogs. Focus is visible and trapped inside open dialogs | `🔵` |
-| N3.3 | Labelled inputs and errors | Every input has a label. Field errors are tied to their input via `aria-describedby` and announced | `🔵` |
+| N3.3 | Labelled inputs and errors | Every input has a label. Field errors are tied to their input via `aria-describedby` and announced | `🟡` |
 | N3.4 | Color contrast, every preset | For each of the four presets, the slot pairs that carry text (foreground, primary-foreground, highlight-text, positive-foreground, destructive-foreground, muted-foreground on their grounds, and the MAYBE chip tint) meet 4.5:1, enforced by the token check (N6.5). `highlight` is fill-only and never text. The axe scan (N3.1) also runs `/signin`, `/student/feed` and `/admin/settings` under each preset | `🔵` |
 | N3.5 | Theme card is accessible | The R13.5 radios are keyboard operable (arrow keys move, Space selects) and each one's accessible name is the preset name. Swatches and mock cards are `aria-hidden`. Save success/failure toasts are announced, and focus stays on Save | `🔵` |
 | N3.6 | Explore works without gestures | Every swipe has a button and an arrow-key equivalent (R14.3). With `prefers-reduced-motion` the card changes with no slide or fling animation. The axe scan (N3.1) covers `/student/explore` | `⬜` |
@@ -325,7 +325,7 @@ _Last updated: 2026-12-04_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | N4.1 | Browsers | Last 2 versions of Chrome, Edge, Firefox and Safari. Playwright runs on Chromium, Firefox and WebKit (WebKit needs HTTPS for the prod `Secure` cookie, see R12.4) | `🔵` |
-| N4.2 | Screen sizes | Designed for ≥1280 px. At 1024 px and 768 px wide, no horizontal page scroll and every action still works (below 1280 px the sidebar collapses into a top bar with a "Menu" button) | `🔵` |
+| N4.2 | Screen sizes | Designed for ≥1280 px. At 1024 px and 768 px wide, no horizontal page scroll and every action still works (below 1280 px the sidebar collapses into a top bar with a "Menu" button) | `🟡` |
 | N4.3 | Explore on touch | At 768 px in Playwright's touch emulation, a horizontal drag past a threshold swipes the card, and a vertical scroll doesn't | `⬜` |
 
 ### N5: Usability `🟡`
