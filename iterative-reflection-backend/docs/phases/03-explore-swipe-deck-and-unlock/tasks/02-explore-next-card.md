@@ -6,7 +6,7 @@
 
 **Covers:** R12.2 [ranking, card shape, reflected and abandoned careers excluded, exhausted state]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/backend-03-explore-swipe-deck-and-unlock-t02`)
 
 - [ ] A fresh student gets the catalog's first career, with title, tags, estimated minutes, hook and blocks in the experience's block shape (D54)
 - [ ] After the student's affinity changes, the top-affinity career comes first, and ties go to catalog order
