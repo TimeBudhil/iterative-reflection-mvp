@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/frontend-01-shell-auth-and-routing-t06`)
 
-- [ ] R2.3's criterion holds: an expired session mid-use goes to `/signin?next=<path>` with "Your session expired. Please sign in again." and returns to that path after sign-in.
-- [ ] R2.3: a 401 on sign-in shows the wrong-credentials copy, not the expiry notice.
-- [ ] N2.5's criterion holds: `next=https://evil.com`, `next=//evil.com` and a `next` under another role's prefix each land on the role home.
-- [ ] R2.4's criterion holds: a temporary-password user is redirected to `/change-password` from every other route until a successful change, which lands on the role home.
-- [ ] R2.4: with both `mustChangePassword` and a `next` set, the user goes to `/change-password` first.
+- [x] R2.3's criterion holds: an expired session mid-use goes to `/signin?next=<path>` with "Your session expired. Please sign in again." and returns to that path after sign-in.
+- [x] R2.3: a 401 on sign-in shows the wrong-credentials copy, not the expiry notice.
+- [x] N2.5's criterion holds: `next=https://evil.com`, `next=//evil.com` and a `next` under another role's prefix each land on the role home.
+- [x] R2.4's criterion holds: a temporary-password user is redirected to `/change-password` from every other route until a successful change, which lands on the role home.
+- [x] R2.4: with both `mustChangePassword` and a `next` set, the user goes to `/change-password` first.
