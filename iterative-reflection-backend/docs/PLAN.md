@@ -19,13 +19,6 @@ _Last updated: 2026-12-04_
 
 **Parallel:** 03 and 04 can start at once; 05 can start when 03 is done, alongside 04. 06 needs 03 and 05; 07 needs all four feature phases; 08 is last.
 
-## 03: Explore swipe deck and unlock
-
-- **Closes:** R12 (explore cards, `GET /api/explore/next`, swipe with affinity nudge, re-swipe, undo, 10-swipe feed unlock, swipe privacy); R9.7 (Explore unlock rate in pilot metrics).
-- **Why here:** release 2's core feature, needing only the built catalog, feed and affinity. Swipes are data that the export (05), the purge (06) and the content pass (07) all build on. R9.7 extends the frozen phase 01's R9 but reads the R12.6 unlock, so it lands here.
-- **Done when:** a seeded student swipes 10 cards, `GET /api/feed/next` turns from `locked: true` to serving a career, and the N1.3 swipe latency check passes.
-- **Phase doc:** [phases/03-explore-swipe-deck-and-unlock/phase.md](phases/03-explore-swipe-deck-and-unlock/phase.md)
-
 ## 04: Insight, comparison and guides
 
 - **Closes:** R13 (student self-insight endpoint); R14 (side-by-side comparison of 2–3 reflected careers); R15 (seeded read-only guides in a new `guide` module).

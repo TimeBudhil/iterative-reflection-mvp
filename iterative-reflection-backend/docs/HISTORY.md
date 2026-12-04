@@ -543,3 +543,10 @@ Append-only, newest at bottom. Not read by default; grep by ID.
 - **D53:** Swipe errors follow the feed's conventions: 404 for unknown or retired careers, 409 for state conflicts (reflected, abandoned, nothing to undo), 400 for a bad body. Rejected: silently accepting swipes on reflected or abandoned careers; 404 for an empty undo.
 - **D54:** Response shapes are fixed so the frontend's Explore phase can build against them; `locked` is always present so the client reads one field, and card blocks reuse the experience's block shape so the frontend renders them with its existing block component. Rejected: omitting `locked` when unlocked; a separate card media/link shape.
 - **D55:** Phase 03's migrations are numbered V30_n, matching phase 04's V40_n (D49), with the same merge-time check against `main`. Rejected: continuing at V21_n; enabling Flyway outOfOrder.
+
+## 2026-12-04: Phase 03 Explore swipe deck and unlock archived (R12, R9.7)
+
+- **R-ids closed:** R12, R9.7
+- **Decisions:** D2, D13, D26, D27, D30, D33, D34, D39, D40, D42, D44, D50, D51, D52, D53, D54, D55
+- **Notable choices:** Swipe with a bad direction on an unknown career returns 404, not 400: D53 ranks only 404 before 409, and 400 is checked last by choice; CareerSwiped event lives in feed.internal.domain with no production listener; it exists only so a test can force the swipe transaction to fail; Explore card media and bls.gov links are copied by SQL from each career's already-seeded blocks, not re-checked by hand; UNLOCK_THRESHOLD (10) sits on FeedCard because LayeredArchitectureTest bars controllers from domain; Direction is a dto enum for the same reason; One set-based unlock rule in ExploreUnlockService serves /api/me, the feed lock and the pilot-metrics aggregate; Perf seed: 300 students unlocked with 2 swipes each; explore next and swipe p95 1.9 ms, undo 1.4 ms, feed/next 6.0 ms
+- **Branch:** phase/backend-03-explore-swipe-deck-and-unlock
