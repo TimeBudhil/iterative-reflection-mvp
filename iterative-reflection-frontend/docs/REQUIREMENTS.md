@@ -333,7 +333,7 @@ _Last updated: 2026-12-04_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | N5.1 | A student finishes the core loop unaided | From a fresh signup, the student reaches a submitted reflection with at most these clicks on top of reading pages: Start → Next × pages → Reflect → Submit | `🔵` |
-| N5.2 | Consistent error copy | Every backend status a page can receive (400/401/403/404/409/429/5xx) has written copy (R1–R10). A raw JSON or stack text never shows, and neither does the backend's free-text `detail`. The one exception is per-field `errors[]` messages, which show under their inputs as R1.5 requires | `🔵` |
+| N5.2 | Consistent error copy | Every backend status a page can receive (400/401/403/404/409/429/5xx) has written copy (R1–R10). A raw JSON or stack text never shows, and neither does the backend's free-text `detail`. The one exception is per-field `errors[]` messages, which show under their inputs as R1.5 requires | `🟡` |
 | N5.3 | No brand look-alikes | Before R13 merges, HISTORY.md records, for each preset, its `primary` + `highlight` pair, the nearest well-known brands that use a similar pairing, and why it isn't a look-alike. Drafted by Claude, signed off by the developer (draft recorded in HISTORY.md under D40–D45, "N5.3 brand check"; developer sign-off pending) | `🟡` brand check drafted; developer sign-off pending |
 | N5.4 | Zero-click start | After signup the student is on Explore and can swipe with no extra click. The unlock progress (R14.5) is visible without scrolling at 1280 px | `⬜` |
 
