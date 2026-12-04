@@ -26,7 +26,7 @@ Run, and where needed fix or complete, the acceptance checks for R1, R2 and R11 
 12. As a signed-in user, I want `/signin` and `/` to send me to my role home, so that I never see the form while signed in (R1.8, R2.1).
 13. As a signed-out visitor, I want `/` to send me to `/signin` (R2.1).
 14. As any role, I want every other portal's prefix to redirect me to my own role home, with only a skeleton shown until my role is confirmed, so that no protected content flashes (R2.2, D6).
-15. As a user whose session expired mid-use, I want any 401 outside `/signin` to send me to `/signin?next=<path>` with "Your session expired. Please sign in again." and return me to that path after signing in, so that I don't lose my place (R2.3).
+15. As a user whose session expired mid-use, I want any 401 on a protected page (a role prefix or `/change-password`) to send me to `/signin?next=<path>` with "Your session expired. Please sign in again." and return me to that path after signing in, so that I don't lose my place (R2.3).
 16. As a user, I want a `next` that points off-site (`https://evil.com`, `//evil.com`) or under another role's prefix to land me on my role home instead, so that a crafted link can't redirect me elsewhere (R2.3, N2.5).
 17. As a user on a temporary password, I want every route except `/change-password` and sign-out to send me to `/change-password`, taking priority over `next`, and a successful change to send me to my role home (R2.3, R2.4).
 18. As any role, I want "Sign out" in the user menu to end the session, clear cached data and go to `/signin`, with Back not showing protected data (R2.5).
