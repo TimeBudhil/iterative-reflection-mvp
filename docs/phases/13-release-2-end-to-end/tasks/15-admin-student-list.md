@@ -6,7 +6,7 @@
 
 **Covers:** R41.1, R21.1
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/13-release-2-end-to-end-t15`)
 
 - [ ] HTTP test: R41.1's criterion holds: name, email, signup date, status and `purgeAt`, paginated per N14.1, with `q` matching name or email case-insensitively
 - [ ] HTTP test: a student or counselor gets 403, anonymous 401
