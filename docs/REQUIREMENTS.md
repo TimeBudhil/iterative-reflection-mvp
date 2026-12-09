@@ -189,14 +189,14 @@ _Last updated: 2026-12-09_
 | R15.1 | My Journey gets Reflections and Insights tabs, kept in the URL (`?tab=insights`) | Reflections is the default and is today's page, unchanged. Insights loads `GET /api/students/me/insights` [B-R13.1] only when opened | `✅` |
 | R15.2 | Insights content (D51) | Top 5 interests as chips grouped by category, abandoned careers (title, last page reached) and the per-dimension average by month as a small chart with a table equivalent. No affinity numbers are shown anywhere. With 0 reflections it shows the R6.5 empty state | `✅` |
 
-### R16: Career comparison (`/student/compare`) (release 2) `🟡`
+### R16: Career comparison (`/student/compare`) (release 2) `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R16.1 | Pick careers to compare in My Journey (D52) | Each reflection row has a checkbox. "Compare" is enabled with 2 or 3 ticked, disabled otherwise, and a 4th box can't be ticked. It opens `/student/compare?ids=a,b[,c]` | `🟡` |
-| R16.2 | Side-by-side columns from [B-R14.1] | One column per career: title, verdict badge (R6.6), summary, tags, duration, then one row per dimension with each score and the highest score in that row marked (text plus a non-color marker), then the open answers per dimension | `🟡` |
-| R16.3 | Grouped bar chart | One group per dimension, one bar per career, with a legend and an accessible table equivalent. Plain CSS/SVG, no chart library (N2.6) | `🟡` |
-| R16.4 | Invalid selections | A 400 or 409 (wrong count, or a career not reflected on) shows "These careers can't be compared." with a link back to My Journey | `🟡` |
+| R16.1 | Pick careers to compare in My Journey (D52) | Each reflection row has a checkbox. "Compare" is enabled with 2 or 3 ticked, disabled otherwise, and a 4th box can't be ticked. It opens `/student/compare?ids=a,b[,c]` | `🔵` |
+| R16.2 | Side-by-side columns from [B-R14.1] | One column per career: title, verdict badge (R6.6), summary, tags, duration, then one row per dimension with each score and the highest score in that row marked (text plus a non-color marker), then the open answers per dimension | `🔵` |
+| R16.3 | Grouped bar chart | One group per dimension, one bar per career, with a legend and an accessible table equivalent. Plain CSS/SVG, no chart library (N2.6) | `🔵` |
+| R16.4 | Invalid selections | A 400 or 409 (wrong count, or a career not reflected on) shows "These careers can't be compared." with a link back to My Journey | `🔵` |
 
 ### R17: Celebration and reflection history (release 2) `⬜`
 
@@ -416,11 +416,11 @@ _Last updated: 2026-12-09_
 |----|-------------|----------------------|--------|
 | R37.1 | `GET /api/students/me/insights` returns the student's own insight data | Returns the top 5 tags by affinity (tag + category, no scores), abandoned careers (title, `lastViewedPage`, abandon count) and the per-dimension average score by calendar month of the reflection's `updatedAt`. Another student's data is never returned | `✅` |
 
-### R38: Career comparison (release 2) `🟡`
+### R38: Career comparison (release 2) `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R38.1 | `GET /api/students/me/compare?careerIds=` returns 2–3 reflected careers side by side | For each career: title, summary, tags, duration, verdict, the current score per dimension and the open answers. Fewer than 2 or more than 3 ids returns 400. Any id the student hasn't reflected on returns 409 | `🟡` |
+| R38.1 | `GET /api/students/me/compare?careerIds=` returns 2–3 reflected careers side by side | For each career: title, summary, tags, duration, verdict, the current score per dimension and the open answers. Fewer than 2 or more than 3 ids returns 400. Any id the student hasn't reflected on returns 409 | `🔵` |
 
 ### R39: Guides (release 2) `✅`
 
@@ -551,7 +551,7 @@ _Last updated: 2026-12-09_
 | N2.5 | Open-redirect safe `next` | `/signin?next=https://evil.com` and `next=//evil.com` both land on the role's home | `✅` |
 | N2.6 | No third-party scripts | The production build loads no scripts or fonts from third-party origins (fonts are self-hosted from the bundled `geist` package; the metrics chart is plain CSS, with no chart library) | `✅` |
 
-### N3: Accessibility `🟡`
+### N3: Accessibility `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -561,7 +561,7 @@ _Last updated: 2026-12-09_
 | N3.4 | Color contrast, every preset | For each of the four presets, the slot pairs that carry text (foreground, primary-foreground, highlight-text, positive-foreground, destructive-foreground, muted-foreground on their grounds, and the MAYBE chip tint) meet 4.5:1, enforced by the token check (N6.5). `highlight` is fill-only and never text. The axe scan (N3.1) also runs `/signin`, `/student/feed` and `/admin/settings` under each preset | `🔵` |
 | N3.5 | Theme card is accessible | The R13.5 radios are keyboard operable (arrow keys move, Space selects) and each one's accessible name is the preset name. Swatches and mock cards are `aria-hidden`. Save success/failure toasts are announced, and focus stays on Save | `🔵` |
 | N3.6 | Explore works without gestures | Every swipe has a button and an arrow-key equivalent (R14.3). With `prefers-reduced-motion` the card changes with no slide or fling animation. The axe scan (N3.1) covers `/student/explore` | `🔵` |
-| N3.7 | Charts have text equivalents | The comparison chart (R16.3) and the insights chart (R15.2) each have a table with the same numbers, reachable by screen readers | `🟡` |
+| N3.7 | Charts have text equivalents | The comparison chart (R16.3) and the insights chart (R15.2) each have a table with the same numbers, reachable by screen readers | `🔵` |
 | N3.8 | Dark presets pass AA | The token check (N6.5) asserts the N3.4 text/ground pairs at 4.5:1 for every preset's dark variant, and the axe scan runs `/student/explore` and `/student/journey` in dark mode | `✅` |
 
 ### N4: Compatibility `🔵`
