@@ -30,6 +30,9 @@ public interface CareerCatalog {
 	/** The explore cards of these careers, keyed by career id (careers without a card are absent), one query. */
 	java.util.Map<Long, ExploreCard> exploreCards(java.util.Collection<Long> careerIds);
 
+	/** The student's page progress per career (only careers with a viewed page), highest career id last. */
+	List<PageProgress> progressOf(long studentId);
+
 	/** Every taxonomy tag (all categories, clusters included), ordered by category then name. */
 	List<TagView> allTags();
 

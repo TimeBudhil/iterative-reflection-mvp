@@ -292,6 +292,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/students/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["studentExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/students/me/compare": {
         parameters: {
             query?: never;
@@ -844,6 +860,87 @@ export interface components {
             averages?: {
                 [key: string]: number;
             };
+        };
+        Abandon: {
+            /** Format: int64 */
+            careerId?: number;
+            careerTitle?: string;
+            /** Format: int32 */
+            lastViewedPage?: number;
+            /** Format: int32 */
+            abandonCount?: number;
+            /** Format: date-time */
+            abandonedAt?: string;
+        };
+        Intake: {
+            /** Format: date-time */
+            submittedAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            answers?: components["schemas"]["IntakeAnswer"][];
+        };
+        IntakeAnswer: {
+            key?: string;
+            prompt?: string;
+            type?: string;
+            text?: string;
+            tags?: string[];
+        };
+        Profile: {
+            /** Format: int64 */
+            id?: number;
+            email?: string;
+            displayName?: string;
+            role?: string;
+        };
+        Progress: {
+            /** Format: int64 */
+            careerId?: number;
+            careerTitle?: string;
+            /** Format: int32 */
+            lastViewedPage?: number;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        ReflectionHistory: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            careerId?: number;
+            careerTitle?: string;
+            verdict?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            versions?: components["schemas"]["Version"][];
+        };
+        StudentExport: {
+            /** Format: date-time */
+            exportedAt?: string;
+            profile?: components["schemas"]["Profile"];
+            counselorLinks?: components["schemas"]["CounselorLink"][];
+            reflections?: components["schemas"]["ReflectionHistory"][];
+            intake?: components["schemas"]["Intake"];
+            swipes?: components["schemas"]["Swipe"][];
+            abandons?: components["schemas"]["Abandon"][];
+            pageProgress?: components["schemas"]["Progress"][];
+        };
+        Swipe: {
+            /** Format: int64 */
+            careerId?: number;
+            careerTitle?: string;
+            direction?: string;
+            /** Format: date-time */
+            swipedAt?: string;
+        };
+        Version: {
+            /** Format: int32 */
+            versionNumber?: number;
+            verdict?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            answers?: components["schemas"]["Answer"][];
         };
         PagedModelCounselorLink: {
             content: components["schemas"]["CounselorLink"][];
@@ -1707,6 +1804,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["InsightsResponse"];
+                };
+            };
+        };
+    };
+    studentExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentExport"];
                 };
             };
         };
