@@ -41,3 +41,15 @@ export function exploreView(res: ExploreNext): ExploreView {
     links: blocks.filter((b) => b.type === "EXTERNAL_LINK").slice(0, MAX_LINKS),
   };
 }
+
+export type SwipeDirection = "INTERESTED" | "NOT_FOR_ME";
+/** Fraction of the card's width a horizontal drag must pass to swipe (D118). */
+export const SWIPE_THRESHOLD = 0.25;
+
+/** The swipe a finished drag makes, or null: below the threshold or mostly vertical (R14.3, N4.3, D118). */
+export function swipeDecision({ dx, dy, width }: { dx: number; dy: number; width: number }): SwipeDirection | null {
+  if (Math.abs(dy) > Math.abs(dx)) return null;
+  if (dx > width * SWIPE_THRESHOLD) return "INTERESTED";
+  if (dx < -width * SWIPE_THRESHOLD) return "NOT_FOR_ME";
+  return null;
+}
