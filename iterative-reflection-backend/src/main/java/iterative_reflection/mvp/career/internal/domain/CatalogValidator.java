@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
+import iterative_reflection.mvp.career.ContentBlockRules;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -17,7 +18,7 @@ import org.springframework.stereotype.Component;
  * after every migrate, which covers every seed migration.
  */
 @Component
-public class CatalogValidator {
+public class CatalogValidator implements ContentBlockRules {
 
 	private final Set<String> embedHosts;
 
@@ -54,23 +55,24 @@ public class CatalogValidator {
 		for (CatalogSnapshot.BlockRow block : catalog.blocks()) {
 			String where = "Career '" + block.careerTitle() + "' page " + block.pageNumber() + " block "
 					+ block.blockOrder();
-			if (block.type().equals("TEXT")) {
-				if (block.body() == null || block.body().isBlank() || block.url() != null) {
-					problems.add(where + ": TEXT block needs a body and no url");
-				}
-				continue;
-			}
-			if (block.url() == null || block.body() != null) {
-				problems.add(where + ": " + block.type() + " block needs a url and no body");
-				continue;
-			}
-			String error = urlError(block.type(), block.url());
-			if (error != null) {
-				problems.add(where + ": " + error);
+			String problem = problem(block.type(), block.body(), block.url());
+			if (problem != null) {
+				problems.add(where + ": " + problem);
 			}
 		}
 		validateCards(catalog, problems);
 		return problems;
+	}
+
+	@Override
+	public String problem(String type, String body, String url) {
+		if (type.equals("TEXT")) {
+			return body == null || body.isBlank() || url != null ? "TEXT block needs a body and no url" : null;
+		}
+		if (url == null || body != null) {
+			return type + " block needs a url and no body";
+		}
+		return urlError(type, url);
 	}
 
 	private void validateCards(CatalogSnapshot catalog, List<String> problems) {

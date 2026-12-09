@@ -187,6 +187,16 @@ public class UserAccounts implements UserService, UserDetailsService {
 
 	@Override
 	@Transactional(readOnly = true)
+	public Page<iterative_reflection.mvp.identity.StudentListing> searchStudents(String q, Pageable pageable) {
+		String needle = q == null ? "" : q.trim().toLowerCase(java.util.Locale.ROOT).replace("\\", "\\\\")
+				.replace("%", "\\%").replace("_", "\\_");
+		return users.searchStudents(needle, pageable)
+				.map(u -> new iterative_reflection.mvp.identity.StudentListing(u.id, u.displayName, u.email,
+						u.createdAt, u.status, u.purgeAt));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public java.util.Set<Long> pilotStudentIds(Instant from, Instant to) {
 		return users.pilotStudentIds(from, to);
 	}

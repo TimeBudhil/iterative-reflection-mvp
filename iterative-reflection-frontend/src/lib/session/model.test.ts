@@ -99,9 +99,9 @@ describe("identityChanged", () => {
 
 describe("navFor", () => {
   it("lists the Page map sidebar items per role", () => {
-    expect(navFor("STUDENT").map((n) => n.label)).toEqual(["Explore", "Feed", "My Journey", "Settings"]);
+    expect(navFor("STUDENT").map((n) => n.label)).toEqual(["Explore", "Feed", "My Journey", "Guides", "Settings"]);
     expect(navFor("COUNSELOR").map((n) => n.label)).toEqual(["Students", "Settings"]);
-    expect(navFor("ADMIN").map((n) => n.label)).toEqual(["Metrics", "Counselors", "Audit log", "Settings"]);
+    expect(navFor("ADMIN").map((n) => n.label)).toEqual(["Metrics", "Counselors", "Students", "Audit log", "Settings"]);
   });
 });
 

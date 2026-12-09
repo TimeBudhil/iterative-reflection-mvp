@@ -205,12 +205,12 @@ _Last updated: 2026-12-09_
 | R17.1 | Celebratory exhausted state | The R3.4 screen also shows total reflections, the YES/MAYBE/NO bar (R6.6), the top 3 YES careers (highest average score) and a "Compare" link that opens R16 with those careers. With fewer than 2 YES, the Compare link is hidden | `⬜` |
 | R17.2 | "See earlier versions" drawer | In review mode (R4.5) a drawer lists earlier versions from `GET /api/careers/{id}/reflection/versions`, newest first, each with date, verdict and scores, read-only. With one version the button is hidden | `⬜` |
 
-### R18: Guides (`/student/guides`) (release 2) `🟡`
+### R18: Guides (`/student/guides`) (release 2) `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R18.1 | Guide list | A "Guides" sidebar item opens a list from `GET /api/guides` [B-R15.2] with title and summary. Available before the unlock | `🟡` |
-| R18.2 | Guide pages | `/student/guides/[slug]` renders the pages with the R4.1 block renderer, Previous/Next and "Page n of m". An unknown slug shows the 404 page | `🟡` |
+| R18.1 | Guide list | A "Guides" sidebar item opens a list from `GET /api/guides` [B-R15.2] with title and summary. Available before the unlock | `🔵` |
+| R18.2 | Guide pages | `/student/guides/[slug]` renders the pages with the R4.1 block renderer, Previous/Next and "Page n of m". An unknown slug shows the 404 page | `🔵` |
 
 ### R19: Student privacy: who viewed, consent and export (release 2) `⬜`
 
@@ -230,7 +230,7 @@ _Last updated: 2026-12-09_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R21.1 | Student list | A "Students" sidebar item opens a paginated table from `GET /api/admin/students` [B-R17.1]: name, email, signup date and status (Active, or "Pending deletion: n days left"). A search input sends `?q=` (debounced) and is kept in the URL | `🟡` |
+| R21.1 | Student list | A "Students" sidebar item opens a paginated table from `GET /api/admin/students` [B-R17.1]: name, email, signup date and status (Active, or "Pending deletion: n days left"). A search input sends `?q=` (debounced) and is kept in the URL | `🔵` |
 | R21.2 | Deactivate for deletion | A row action opens a confirm dialog ("<name> is signed out now and permanently deleted in 30 days. You can restore them until then.") and calls the deactivate endpoint [B-R17.2]. The status updates without a reload | `⬜` |
 | R21.3 | Restore | Pending rows have "Restore", with a confirm dialog, calling [B-R17.3]. A 404 (already purged) shows "This student has already been deleted." and refetches | `⬜` |
 | R21.4 | Activity labels | The R13.9 activity tab shows "Deactivated student #id", "Restored student #id" and "Deleted student #id (automatic)" for the new actions [B-R17.5] | `⬜` |
@@ -422,12 +422,12 @@ _Last updated: 2026-12-09_
 |----|-------------|----------------------|--------|
 | R38.1 | `GET /api/students/me/compare?careerIds=` returns 2–3 reflected careers side by side | For each career: title, summary, tags, duration, verdict, the current score per dimension and the open answers. Fewer than 2 or more than 3 ids returns 400. Any id the student hasn't reflected on returns 409 | `⬜` |
 
-### R39: Guides (release 2) `🟡`
+### R39: Guides (release 2) `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R39.1 | Guides are seeded read-only content in a `guide` module | A Flyway seed adds ≥3 guides (LinkedIn basics, talking to a professional, informational interviews), each with a slug, title, summary and ordered pages of R27.2 content blocks, validated like R27.3. No create/update/delete endpoints exist | `🟡` |
-| R39.2 | Any student can read the guides | `GET /api/guides` lists slug, title and summary. `GET /api/guides/{slug}` returns the pages. An unknown slug returns 404. Guides aren't gated by the unlock, and no progress is tracked | `🟡` |
+| R39.1 | Guides are seeded read-only content in a `guide` module | A Flyway seed adds ≥3 guides (LinkedIn basics, talking to a professional, informational interviews), each with a slug, title, summary and ordered pages of R27.2 content blocks, validated like R27.3. No create/update/delete endpoints exist | `🔵` |
+| R39.2 | Any student can read the guides | `GET /api/guides` lists slug, title and summary. `GET /api/guides/{slug}` returns the pages. An unknown slug returns 404. Guides aren't gated by the unlock, and no progress is tracked | `🔵` |
 
 ### R40: Student privacy: access log, consent preview and export (release 2) `⬜`
 
@@ -442,7 +442,7 @@ _Last updated: 2026-12-09_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R41.1 | The admin lists students (D93) | `GET /api/admin/students?q=` returns display name, email, signup date, status (`ACTIVE` / `PENDING_DELETION`) and `purgeAt`, paginated per N14.1. `q` matches name or email case-insensitively. A non-admin gets 403 | `🟡` |
+| R41.1 | The admin lists students (D93) | `GET /api/admin/students?q=` returns display name, email, signup date, status (`ACTIVE` / `PENDING_DELETION`) and `purgeAt`, paginated per N14.1. `q` matches name or email case-insensitively. A non-admin gets 403 | `🔵` |
 | R41.2 | The admin deactivates a student for deletion (D94) | `POST /api/admin/students/{id}/deactivate` sets `PENDING_DELETION` with `purgeAt` = now + 30 days. The student's sessions end and sign-in returns the generic 401. The student drops out of counselor lists, counselor detail returns 403, and pilot metrics no longer count them | `⬜` |
 | R41.3 | The admin restores a student within the window | `POST /api/admin/students/{id}/restore` before `purgeAt` returns the student to `ACTIVE` with every row intact. After the purge it returns 404 | `⬜` |
 | R41.4 | A daily job purges students past `purgeAt` | The job hard-deletes the user, reflections and their history, affinity, intake, swipes, abandons, page progress and links. Counselor-view audit rows stay, with the student replaced by a "deleted student" placeholder (no id link, no name). This is the one exception to N9.3 | `⬜` |

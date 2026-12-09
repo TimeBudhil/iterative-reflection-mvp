@@ -324,6 +324,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/guides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/guides/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["one"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/feed/next": {
         parameters: {
             query?: never;
@@ -428,6 +460,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["versions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -740,6 +788,29 @@ export interface components {
             /** Format: int32 */
             maxScore?: number;
         };
+        GuideSummaryResponse: {
+            slug?: string;
+            title?: string;
+            summary?: string;
+        };
+        GuideBlock: {
+            type?: string;
+            text?: string;
+            url?: string;
+            label?: string;
+        };
+        GuidePage: {
+            /** Format: int32 */
+            number?: number;
+            title?: string;
+            blocks?: components["schemas"]["GuideBlock"][];
+        };
+        GuideResponse: {
+            slug?: string;
+            title?: string;
+            summary?: string;
+            pages?: components["schemas"]["GuidePage"][];
+        };
         CardView: {
             /** Format: int64 */
             id?: number;
@@ -879,6 +950,22 @@ export interface components {
             answers?: components["schemas"]["AnswerView"][];
             /** Format: date-time */
             createdAt?: string;
+        };
+        PagedModelStudentListing: {
+            content: components["schemas"]["StudentListing"][];
+            page: components["schemas"]["PageMetadata"];
+        };
+        StudentListing: {
+            /** Format: int64 */
+            id?: number;
+            displayName?: string;
+            email?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** @enum {string} */
+            status?: "ACTIVE" | "PENDING_DELETION";
+            /** Format: date-time */
+            purgeAt?: string;
         };
         PilotMetrics: {
             /** Format: int64 */
@@ -1563,6 +1650,48 @@ export interface operations {
             };
         };
     };
+    list_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GuideSummaryResponse"][];
+                };
+            };
+        };
+    };
+    one: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GuideResponse"];
+                };
+            };
+        };
+    };
     next: {
         parameters: {
             query?: never;
@@ -1709,6 +1838,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PagedModelVersionView"];
+                };
+            };
+        };
+    };
+    list_3: {
+        parameters: {
+            query: {
+                q?: string;
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PagedModelStudentListing"];
                 };
             };
         };

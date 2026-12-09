@@ -6,10 +6,12 @@
 
 **Covers:** R41.1, R21.1
 
-**Status:** `🟡` in progress (branch `phase/13-release-2-end-to-end-t15`)
+**Status:** `🔵` built, not verified (branch `phase/13-release-2-end-to-end`)
 
-- [ ] HTTP test: R41.1's criterion holds: name, email, signup date, status and `purgeAt`, paginated per N14.1, with `q` matching name or email case-insensitively
-- [ ] HTTP test: a student or counselor gets 403, anonymous 401
+- [x] HTTP test: R41.1's criterion holds: name, email, signup date, status and `purgeAt`, paginated per N14.1, with `q` matching name or email case-insensitively
+- [x] HTTP test: a student or counselor gets 403, anonymous 401
 - [ ] R21.1's criterion holds by hand: the table shows every column with "Active", and the search is debounced and survives a reload via the URL
-- [ ] Vitest: the "Pending deletion: n days left" label from `purgeAt`
-- [ ] Backend tests, Vitest, typecheck and lint pass
+- [x] Vitest: the "Pending deletion: n days left" label from `purgeAt`
+- [x] Backend tests, Vitest, typecheck and lint pass
+
+_Unverified:_ the by-hand R21.1 screen check (table columns, debounced search surviving a reload via the URL) needs a local deployment, which can't run here.

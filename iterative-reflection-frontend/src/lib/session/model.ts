@@ -80,6 +80,7 @@ const NAV: Record<Role, NavItem[]> = {
     { label: "Explore", href: "/student/explore" },
     { label: "Feed", href: "/student/feed" },
     { label: "My Journey", href: "/student/journey" },
+    { label: "Guides", href: "/student/guides" },
     { label: "Settings", href: "/student/settings" },
   ],
   COUNSELOR: [
@@ -89,6 +90,7 @@ const NAV: Record<Role, NavItem[]> = {
   ADMIN: [
     { label: "Metrics", href: "/admin/metrics" },
     { label: "Counselors", href: "/admin/counselors" },
+    { label: "Students", href: "/admin/students" },
     { label: "Audit log", href: "/admin/audit" },
     { label: "Settings", href: "/admin/settings" },
   ],
