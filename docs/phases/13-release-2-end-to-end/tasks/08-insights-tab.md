@@ -8,9 +8,11 @@
 
 **Status:** `🟡` in progress (branch `phase/13-release-2-end-to-end-t08`)
 
-- [ ] HTTP test: R37.1's criterion holds: top interests (≤5, affinity > 0, ties by tag id, no scores), every abandon with title, last page and count, and monthly averages where an edit moves a reflection to its month
-- [ ] HTTP test: another student's data never appears; a fresh student gets three empty lists; a counselor gets 403 and anonymous gets 401
-- [ ] Unit test with a fixed clock: month bucketing at month and year edges in UTC
+- [x] HTTP test: R37.1's criterion holds: top interests (≤5, affinity > 0, ties by tag id, no scores), every abandon with title, last page and count, and monthly averages where an edit moves a reflection to its month
+- [x] HTTP test: another student's data never appears; a fresh student gets three empty lists; a counselor gets 403 and anonymous gets 401
+- [x] Unit test with a fixed clock: month bucketing at month and year edges in UTC
 - [ ] R15.1's criterion holds by hand: Reflections is the default and unchanged, `?tab=insights` opens Insights, and the insights request fires only then
 - [ ] R15.2 and N3.7 [insights] hold by hand: chips by category, abandons, the chart with a table screen readers reach, no affinity numbers, and the R6.5 empty state at 0 reflections
-- [ ] Backend tests, Vitest (display grouping), typecheck and lint pass
+- [x] Backend tests, Vitest (display grouping), typecheck and lint pass
+
+_Unverified:_ the two by-hand screen checks (R15.1 tabs and request timing; R15.2 and N3.7 chips, abandons, chart, table, empty state) need a local deployment checked in a browser, and no Playwright spec is allowed (D114), so they could not run here.
