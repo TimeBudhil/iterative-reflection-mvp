@@ -6,7 +6,7 @@
 
 **Covers:** R3.7, R10.8
 
-**Status:** `🟡` in progress (branch `phase/13-release-2-end-to-end-t04`)
+**Status:** `🔵` built, not verified (branch `phase/13-release-2-end-to-end`)
 
 - [ ] R3.7's criterion holds by hand: a locked student's feed shows "n of 10 swipes to unlock reflection", a progress bar and a link to Explore, and no card
 - [ ] An unlocked student's feed is unchanged (existing feed Playwright specs pass)
