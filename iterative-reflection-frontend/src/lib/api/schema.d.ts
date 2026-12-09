@@ -672,6 +672,7 @@ export interface components {
             /** Format: date */
             birthdate: string;
             acceptedTermsVersion: string;
+            acceptedPrivacyVersion: string;
             counselorCode?: string;
         };
         MeResponse: {

@@ -1,10 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { signIn as signInTo, signUpStudent, STUDENT_PASSWORD } from "./support/helpers";
+import { signInToFeed as signInTo, signUpStudent, STUDENT_PASSWORD } from "./support/helpers";
 
 // Needs the dev backend. Each test signs up a fresh student through the API (the sign-up UI is another ticket).
 const freshStudent = (page: Page) => signUpStudent(page, { prefix: "feed", displayName: "Feed Tester" });
 
-const signIn = (page: Page, email: string) => signInTo(page, email, STUDENT_PASSWORD, /\/student\/feed$/);
+const signIn = (page: Page, email: string) => signInTo(page, email, STUDENT_PASSWORD);
 
 test("shows exactly one card with title, summary, tag chips and minutes; the same card after reload and re-sign-in", async ({ page }) => {
   const email = await freshStudent(page);

@@ -34,13 +34,18 @@ describe("hiddenEnvRead", () => {
 });
 
 describe("env reads", () => {
-  it("are limited to NEXT_PUBLIC_TERMS_VERSION and BACKEND_URL", () => {
+  it("are limited to the public build-time config and BACKEND_URL", () => {
     const names = new Set<string>();
     for (const file of [...sources(join(root, "src")), join(root, "next.config.ts")]) {
       const text = readFileSync(file, "utf8");
       for (const m of text.matchAll(/process\.env\.([A-Z0-9_]+)|process\.env\[/g)) names.add(m[1] ?? "<dynamic>");
       expect(hiddenEnvRead(text), file).toBe(false);
     }
-    expect([...names].sort()).toEqual(["BACKEND_URL", "NEXT_PUBLIC_TERMS_VERSION"]);
+    expect([...names].sort()).toEqual([
+      "BACKEND_URL",
+      "NEXT_PUBLIC_CONTACT_EMAIL",
+      "NEXT_PUBLIC_PRIVACY_VERSION",
+      "NEXT_PUBLIC_TERMS_VERSION",
+    ]);
   });
 });

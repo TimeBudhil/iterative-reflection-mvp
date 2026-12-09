@@ -6,7 +6,7 @@
 
 **Covers:** R43.3
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/13-release-2-end-to-end-t22`)
 
 - [ ] Seed test: every active career has ≥4 pages and ≥2 VIDEO_EMBED or AUDIO_EMBED blocks
 - [ ] Every career has a page covering a day in the job and one covering the path into it (checked by hand against a list)

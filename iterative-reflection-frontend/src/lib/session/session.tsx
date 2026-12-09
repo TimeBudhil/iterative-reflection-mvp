@@ -14,6 +14,8 @@ export type Me = {
   role: Role;
   mustChangePassword: boolean;
   intakePromptDue: boolean;
+  swipeCount?: number;
+  exploreUnlocked?: boolean;
 };
 
 /** `GET /api/me`: the one place the current user is fetched (the query below, the 403 refetch, the password refetch). */

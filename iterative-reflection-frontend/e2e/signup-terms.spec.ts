@@ -29,6 +29,7 @@ test("valid signup from a clean browser signs in and lands on the student feed",
   await submit(page).click();
   await expect(page).toHaveURL(/\/student\/feed$/, { timeout: 30_000 }); // first dev compile of the feed is slow
   expect(payload.acceptedTermsVersion).toBe(process.env.NEXT_PUBLIC_TERMS_VERSION ?? "2026-11-18");
+  expect(payload.acceptedPrivacyVersion).toBe(process.env.NEXT_PUBLIC_PRIVACY_VERSION ?? "2026-12-09");
   expect(payload).not.toHaveProperty("counselorCode");
 });
 
@@ -119,7 +120,7 @@ test("unknown counselor code errors on the code field, keeps values, and creates
 
 test("terms link opens /terms, marked draft, showing the version", async ({ page }) => {
   await fillSignup(page);
-  const link = page.getByRole("link", { name: "terms" });
+  const link = page.locator("form").getByRole("link", { name: "Terms", exact: true });
   await expect(link).toHaveAttribute("href", "/terms");
   await page.goto("/terms");
   await expect(page.getByText("Draft — not legal text")).toBeVisible();
