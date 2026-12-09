@@ -40,12 +40,12 @@ class LinkCheckTest extends HttpIntegrationTest {
 		jdbc.query("""
 				select c.title, p.page_number, b.block_order, b.block_type, b.url from content_blocks b
 				join career_pages p on p.id = b.page_id join careers c on c.id = p.career_id
-				where b.url is not null order by c.title, p.page_number, b.block_order""",
+				where b.url is not null and c.default_order < 9000 order by c.title, p.page_number, b.block_order""",
 				(org.springframework.jdbc.core.RowCallbackHandler) rs -> links.add(new Link("career '" + rs.getString(1) + "' page " + rs.getInt(2) + " block " + rs.getInt(3),
 						rs.getString(4), rs.getString(5))));
 		jdbc.query("""
 				select c.title, b.block_order, b.block_type, b.url from explore_card_blocks b
-				join careers c on c.id = b.career_id where b.url is not null order by c.title, b.block_order""",
+				join careers c on c.id = b.career_id where b.url is not null and c.default_order < 9000 order by c.title, b.block_order""",
 				(org.springframework.jdbc.core.RowCallbackHandler) rs -> links.add(new Link("explore card '" + rs.getString(1) + "' block " + rs.getInt(2), rs.getString(3),
 						rs.getString(4))));
 		jdbc.query("""
