@@ -19,5 +19,7 @@ export const queryKeys = {
   feed: ["feed"] as const,
   intake: ["intake"] as const,
   intakeQuestions: ["intake-questions"] as const,
+  guides: ["guides"] as const,
+  guide: (slug: string) => ["guide", slug] as const,
   experience: (careerId: number | string) => ["experience", String(careerId)] as const,
 };
