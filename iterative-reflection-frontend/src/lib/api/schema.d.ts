@@ -276,6 +276,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/students/me/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["compare"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/students/me/access-log": {
         parameters: {
             query?: never;
@@ -804,6 +820,27 @@ export interface components {
         PagedModelCounselorLink: {
             content: components["schemas"]["CounselorLink"][];
             page: components["schemas"]["PageMetadata"];
+        };
+        CompareResponse: {
+            careers?: components["schemas"]["ComparedCareer"][];
+        };
+        ComparedAnswer: {
+            key?: string;
+            prompt?: string;
+            /** Format: int32 */
+            score?: number;
+            openText?: string;
+        };
+        ComparedCareer: {
+            /** Format: int64 */
+            careerId?: number;
+            title?: string;
+            summary?: string;
+            tags?: components["schemas"]["TagView"][];
+            /** Format: int32 */
+            estimatedMinutes?: number;
+            verdict?: string;
+            answers?: components["schemas"]["ComparedAnswer"][];
         };
         AccessLogEntry: {
             counselorName?: string;
@@ -1632,6 +1669,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["InsightsResponse"];
+                };
+            };
+        };
+    };
+    compare: {
+        parameters: {
+            query?: {
+                careerIds?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CompareResponse"];
                 };
             };
         };
