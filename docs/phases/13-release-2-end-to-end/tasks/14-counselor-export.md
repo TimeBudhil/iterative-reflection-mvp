@@ -6,7 +6,7 @@
 
 **Covers:** R40.4, R20.1, N8.9 [counselor export]
 
-**Status:** `⬜` ready
+**Status:** `🔵` built, not verified (branch `phase/13-release-2-end-to-end-t14`)
 
 - [x] HTTP test: R40.4's criterion holds: a linked active counselor gets the export without swipes, and an audit row is written
 - [x] HTTP test: an unlinked counselor gets 403 with an audit row; a deactivated counselor gets 403 (R26.9); the admin gets 403
