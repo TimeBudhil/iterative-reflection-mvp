@@ -6,7 +6,7 @@
 
 **Covers:** R38.1, R16.1, R16.2, R16.3, R16.4, N3.7 [comparison chart]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/13-release-2-end-to-end-t09`)
 
 - [ ] HTTP test: 2 and 3 careers come back in request order with every R38.1 field, comma and repeated forms both work, and a retired reflected career is included
 - [ ] HTTP test: 1, 4, duplicate-only, missing and non-numeric ids return 400 before any 409; an unreflected or another student's career returns 409
