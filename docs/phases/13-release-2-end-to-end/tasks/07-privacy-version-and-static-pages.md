@@ -6,7 +6,7 @@
 
 **Covers:** R25.14, R22.1, R22.2, R22.3, R22.4
 
-**Status:** `🔵` built, not verified (branch `phase/13-release-2-end-to-end`)
+**Status:** `✅` verified (branch `phase/13-release-2-end-to-end`)
 
 - [x] HTTP test: a signup without `acceptedPrivacyVersion` returns 400; with it, the version and a UTC timestamp are stored next to the terms version; an existing user still signs in (R25.14)
 - [x] The generated API schema is regenerated and committed

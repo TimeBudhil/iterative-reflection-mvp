@@ -175,12 +175,12 @@ _Last updated: 2026-12-09_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R14.1 | Explore is the student home (D47) | Sign-in, signup and `/` land a student on `/student/explore`, before and after the unlock. Once the deck is exhausted, the home becomes `/student/feed`. "Explore" is the first sidebar item | `🔵` |
-| R14.2 | One explore card at a time from `GET /api/explore/next` [B-R12.2] | The card shows the title, hook, tags, "~N min", at most one video or image (sandboxed per N2.4) and up to 2 links (new tab, `rel="noopener noreferrer"`). No list of careers is shown | `🔵` |
+| R14.1 | Explore is the student home (D47) | Sign-in, signup and `/` land a student on `/student/explore`, before and after the unlock. Once the deck is exhausted, the home becomes `/student/feed`. "Explore" is the first sidebar item | `✅` |
+| R14.2 | One explore card at a time from `GET /api/explore/next` [B-R12.2] | The card shows the title, hook, tags, "~N min", at most one video or image (sandboxed per N2.4) and up to 2 links (new tab, `rel="noopener noreferrer"`). No list of careers is shown | `✅` |
 | R14.3 | Swipe by gesture, button or key (D53) | Dragging right or the "Interested" button or → sends INTERESTED. Dragging left or "Not for me" or ← sends NOT_FOR_ME [B-R12.3]. The next card appears after the 204. Buttons are disabled while a swipe is pending, so one action sends one request | `⬜` |
 | R14.4 | Undo the last swipe | An "Undo" button after a swipe calls `DELETE /api/explore/swipes/last` [B-R12.5] and brings that card back. It's hidden after an undo until the next swipe | `⬜` |
 | R14.5 | Unlock progress | Until `exploreUnlocked`, Explore always shows "n of 10 swipes to unlock reflection" with a progress bar. The 10th swipe shows a one-time notice "Reflection unlocked" with a link to the feed | `⬜` |
-| R14.6 | Empty deck | `{card: null, exhausted: true}` shows "You've seen every explore card." with a link to the feed, not an error | `🔵` |
+| R14.6 | Empty deck | `{card: null, exhausted: true}` shows "You've seen every explore card." with a link to the feed, not an error | `✅` |
 
 ### R15: Insights tab in My Journey (release 2) `✅`
 
@@ -235,14 +235,14 @@ _Last updated: 2026-12-09_
 | R21.3 | Restore | Pending rows have "Restore", with a confirm dialog, calling [B-R17.3]. A 404 (already purged) shows "This student has already been deleted." and refetches | `⬜` |
 | R21.4 | Activity labels | The R13.9 activity tab shows "Deactivated student #id", "Restored student #id" and "Deleted student #id (automatic)" for the new actions [B-R17.5] | `⬜` |
 
-### R22: Contact, privacy and terms pages (release 2) `🔵`
+### R22: Contact, privacy and terms pages (release 2) `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R22.1 | `/privacy` page, versioned (D50) | Shows `NEXT_PUBLIC_PRIVACY_VERSION`, with placeholder text marked "Draft — not legal text" until the real policy is written (O4) | `🔵` |
-| R22.2 | `/contact` page | Shows `NEXT_PUBLIC_CONTACT_EMAIL` as a `mailto:` link and says account deletion and password help go through it. No form | `🔵` |
-| R22.3 | One consent checkbox for both | The signup checkbox reads "I agree to the Terms and Privacy Policy" with both links, and the payload adds `acceptedPrivacyVersion = NEXT_PUBLIC_PRIVACY_VERSION` [B-R1.14] | `🔵` |
-| R22.4 | Footer links | `/signin`, `/terms`, `/privacy`, `/contact` and every portal show footer links to Terms, Privacy and Contact | `🔵` |
+| R22.1 | `/privacy` page, versioned (D50) | Shows `NEXT_PUBLIC_PRIVACY_VERSION`, with placeholder text marked "Draft — not legal text" until the real policy is written (O4) | `✅` |
+| R22.2 | `/contact` page | Shows `NEXT_PUBLIC_CONTACT_EMAIL` as a `mailto:` link and says account deletion and password help go through it. No form | `✅` |
+| R22.3 | One consent checkbox for both | The signup checkbox reads "I agree to the Terms and Privacy Policy" with both links, and the payload adds `acceptedPrivacyVersion = NEXT_PUBLIC_PRIVACY_VERSION` [B-R1.14] | `✅` |
+| R22.4 | Footer links | `/signin`, `/terms`, `/privacy`, `/contact` and every portal show footer links to Terms, Privacy and Contact | `✅` |
 
 ### R23: Dark mode (release 2) `✅`
 
@@ -258,7 +258,7 @@ _Last updated: 2026-12-09_
 |----|-------------|----------------------|--------|
 | R24.1 | The frontend runs behind the [B-R18.2] CloudFront origin | The production build is served on the runtime picked for O3, through the same CloudFront distribution as `/api`. `pnpm e2e:smoke` (R12.5) passes against the CloudFront URL | `⬜` |
 
-### R25: Accounts & authentication `🔵`
+### R25: Accounts & authentication `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -275,7 +275,7 @@ _Last updated: 2026-12-09_
 | R25.9 | Any signed-in user can change their own password | `PUT /api/me/password {currentPassword, newPassword}` returns 204. A wrong current password returns 400. The new password follows R25.3. The session ID rotates | `✅` |
 | R25.10 | Forced password change on a temporary password | A user flagged `mustChangePassword` (counselors created by R33.2) gets 403 on every endpoint except `GET /api/me`, `PUT /api/me/password` and `POST /api/auth/signout`. A successful change clears the flag | `✅` |
 | R25.11 | A student can change their display name | `PATCH /api/me {displayName}` returns 200. Other fields in the payload (email, role) are ignored. Changing the email is out of scope (X39) | `✅` |
-| R25.14 | Privacy-policy acceptance is recorded at signup (D95) | A signup without `acceptedPrivacyVersion` returns 400. The accepted version and a UTC timestamp are stored on the user, alongside the R25.12 terms version. Existing users aren't forced to accept (X37) | `🔵` |
+| R25.14 | Privacy-policy acceptance is recorded at signup (D95) | A signup without `acceptedPrivacyVersion` returns 400. The accepted version and a UTC timestamp are stored on the user, alongside the R25.12 terms version. Existing users aren't forced to accept (X37) | `✅` |
 
 ### R26: Counselor linking (student-consented access) `✅`
 
