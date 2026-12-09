@@ -17,6 +17,9 @@ public interface ReflectionReader {
 	/** Every reflection of the student at its current version, most recently updated first. */
 	List<ReflectionRecord> reflectionsOf(long studentId);
 
+	/** Every reflection of the student with all its versions (oldest first), most recently updated first. */
+	List<ReflectionHistory> historyOf(long studentId);
+
 	/** Totals per student, in one query; students with no reflection are absent from the map. */
 	Map<Long, ReflectionActivity> activityOf(Collection<Long> studentIds);
 

@@ -36,6 +36,9 @@ public interface FeedService {
 	/** Abandon totals per student, in one query; students who never abandoned are absent from the map. */
 	java.util.Map<Long, AbandonActivity> abandonActivityOf(java.util.Collection<Long> studentIds);
 
+	/** Every swipe the student has recorded, most recent first. */
+	List<SwipeRecord> swipesOf(long studentId);
+
 	/** The student's abandoned careers (for counselor views), most recent first. */
 	List<AbandonedCareer> abandonedCareers(long studentId);
 
