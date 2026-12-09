@@ -9,7 +9,8 @@ test("portal navigation renders a heading or skeleton in under 500 ms (median)",
   await page.getByLabel("Email").fill("student1@demo.example");
   await page.getByLabel("Password").fill("demo");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page).toHaveURL(/\/student\/feed$/);
+  await expect(page).toHaveURL(/\/student\/explore$/);
+  await page.goto("/student/feed");
   await expect(page.getByRole("heading", { name: "Feed" })).toBeVisible();
 
   const targets = [

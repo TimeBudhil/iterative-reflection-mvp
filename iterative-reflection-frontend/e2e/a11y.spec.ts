@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { apiContext, seedLinkedStudent, send } from "./support/seed-student";
-import { signIn } from "./support/helpers";
+import { signIn, signInToFeed } from "./support/helpers";
 
 // N3.1 + N4.2: axe scan (serious/critical) and horizontal-scroll check on every page of the Page map, per role.
 const WIDTHS = [1280, 1024, 768];
@@ -58,7 +58,9 @@ test.describe("student pages", () => {
   test("every student page", async ({ page }) => {
     const s = await seedLinkedStudent({ reflections: 3, abandon: false, intake: true });
     await signIn(page, s.email, s.password);
-    await expect(page).toHaveURL(/\/student\/feed$/);
+    await expect(page).toHaveURL(/\/student\/explore$/);
+    await check(page, "/student/explore");
+    await page.goto("/student/feed");
     await check(page, "/student/feed");
     await page.getByRole("link", { name: "Start", exact: true }).click();
     await expect(page).toHaveURL(/\/student\/careers\/\d+$/);
@@ -75,7 +77,7 @@ test.describe("student pages", () => {
 
   test("review mode", async ({ page }) => {
     const s = await seedLinkedStudent({ reflections: 1, abandon: false, intake: false });
-    await signIn(page, s.email, s.password, /\/student\/feed$/);
+    await signInToFeed(page, s.email, s.password);
     await page.goto("/student/journey");
     await page.getByTestId("journey-row").first().getByRole("link").first().click();
     await expect(page).toHaveURL(/\/student\/careers\/\d+$/);
@@ -107,7 +109,7 @@ for (const preset of ["grove", "harbor", "plum", "slate"]) {
 
     test("student feed", async ({ page }) => {
       const s = await seedLinkedStudent({ reflections: 3, abandon: false, intake: true });
-      await signIn(page, s.email, s.password);
+      await signInToFeed(page, s.email, s.password);
       await expect(page).toHaveURL(/\/student\/feed$/);
       await force(page);
       await expectAccessible(page, `/student/feed [${preset}]`);

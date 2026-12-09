@@ -100,6 +100,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/explore/{careerId}/swipe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["swipe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/counselor/me/join-code/rotate": {
         parameters: {
             query?: never;
@@ -308,6 +324,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/explore/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["next_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/counselor/students": {
         parameters: {
             query?: never;
@@ -452,6 +484,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/explore/swipes/last": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["undo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -530,6 +578,9 @@ export interface components {
             /** Format: date-time */
             linkedAt?: string;
         };
+        SwipeRequest: {
+            direction?: string;
+        };
         RotateResponse: {
             joinCode?: string;
         };
@@ -552,6 +603,9 @@ export interface components {
             role?: "STUDENT" | "COUNSELOR" | "ADMIN";
             mustChangePassword?: boolean;
             intakePromptDue?: boolean;
+            /** Format: int32 */
+            swipeCount?: number;
+            exploreUnlocked?: boolean;
         };
         SignInRequest: {
             email: string;
@@ -657,9 +711,19 @@ export interface components {
             /** Format: int32 */
             lastViewedPage?: number;
         };
-        NextResponse: {
+        FeedNextResponse: unknown;
+        LockedResponse: components["schemas"]["FeedNextResponse"] & {
+            career?: components["schemas"]["CardView"];
+            locked?: boolean;
+            /** Format: int32 */
+            swipeCount?: number;
+            /** Format: int32 */
+            required?: number;
+        };
+        NextResponse: components["schemas"]["FeedNextResponse"] & {
             career?: components["schemas"]["CardView"];
             exhausted?: boolean;
+            locked?: boolean;
         };
         PagedModelRow: {
             content: components["schemas"]["Row"][];
@@ -785,6 +849,10 @@ export interface components {
             studentsWithIntake?: number;
             /** Format: double */
             percentIntakeCompleted?: number;
+            /** Format: int64 */
+            studentsExploreUnlocked?: number;
+            /** Format: double */
+            percentExploreUnlocked?: number;
             verdicts?: components["schemas"]["Verdicts"];
         };
         Verdicts: {
@@ -1088,6 +1156,30 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    swipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                careerId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SwipeRequest"];
+            };
+        };
         responses: {
             /** @description No Content */
             204: {
@@ -1424,6 +1516,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "*/*": components["schemas"]["LockedResponse"] | components["schemas"]["NextResponse"];
+                };
+            };
+        };
+    };
+    next_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "*/*": components["schemas"]["NextResponse"];
                 };
             };
@@ -1614,6 +1726,24 @@ export interface operations {
             path: {
                 id: number;
             };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    undo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;

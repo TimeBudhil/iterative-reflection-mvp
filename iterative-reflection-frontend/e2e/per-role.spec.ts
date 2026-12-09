@@ -43,7 +43,8 @@ test.describe.serial("per-role happy paths", () => {
     await page.getByLabel("Counselor code (optional)").fill(joinCode);
     await page.getByLabel(/I agree to the/).check();
     await page.getByRole("button", { name: "Create account" }).click();
-    await expect(page).toHaveURL(/\/student\/feed$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/student\/explore$/, { timeout: 30_000 });
+    await page.goto("/student/feed");
 
     const calls: string[] = [];
     page.on("request", (r) => {
@@ -159,7 +160,8 @@ test.describe("keyboard-only happy paths", () => {
   test("student: read, reflect with the 1-10 scale, verdict and submit; the abandon dialog traps focus", async ({ page }) => {
     const s = await seedLinkedStudent({ reflections: 0, abandon: false, intake: false });
     await keyboardSignIn(page, s.email, s.password);
-    await expect(page).toHaveURL(/\/student\/feed$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/student\/explore$/, { timeout: 30_000 });
+    await page.goto("/student/feed");
 
     // Abandon dialog first: open, focus is trapped, Escape closes and returns focus to its trigger.
     await tabTo(page, page.getByRole("link", { name: "Start", exact: true }));
@@ -223,7 +225,8 @@ test.describe("keyboard-only happy paths", () => {
     await page.keyboard.press("Space");
     await tabTo(page, page.getByRole("button", { name: "Create account" }));
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/student\/feed$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/student\/explore$/, { timeout: 30_000 });
+    await page.goto("/student/feed");
 
     const calls: string[] = [];
     page.on("request", (r) => {
@@ -290,7 +293,8 @@ test.describe("keyboard-only happy paths", () => {
   test("student: the revoke dialog is keyboard operable and traps focus", async ({ page }) => {
     const s = await seedLinkedStudent({ reflections: 0, abandon: false, intake: false });
     await keyboardSignIn(page, s.email, s.password);
-    await expect(page).toHaveURL(/\/student\/feed$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/student\/explore$/, { timeout: 30_000 });
+    await page.goto("/student/feed");
     await page.goto("/student/settings#my-counselors");
     const row = page.getByTestId("counselor-link");
     await expect(row).toHaveCount(1);

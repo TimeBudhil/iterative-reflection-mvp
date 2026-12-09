@@ -4,12 +4,14 @@ export type Role = "STUDENT" | "COUNSELOR" | "ADMIN";
 
 const PREFIX: Record<Role, string> = { STUDENT: "/student", COUNSELOR: "/counselor", ADMIN: "/admin" };
 const HOME: Record<Role, string> = {
-  STUDENT: "/student/feed",
+  STUDENT: "/student/explore",
   COUNSELOR: "/counselor/students",
   ADMIN: "/admin/metrics",
 };
 
 export const roleHome = (role: Role): string => HOME[role];
+/** The student's home (R14.1, D47): Explore, or the feed once the explore deck is exhausted. */
+export const studentHomePath = (exhausted: boolean): string => (exhausted ? "/student/feed" : "/student/explore");
 export const rolePrefix = (role: Role): string => PREFIX[role];
 
 export type GuardDecision = { allow: true } | { allow: false; redirectTo: string };
@@ -75,6 +77,7 @@ export type NavItem = { label: string; href: string };
 
 const NAV: Record<Role, NavItem[]> = {
   STUDENT: [
+    { label: "Explore", href: "/student/explore" },
     { label: "Feed", href: "/student/feed" },
     { label: "My Journey", href: "/student/journey" },
     { label: "Settings", href: "/student/settings" },

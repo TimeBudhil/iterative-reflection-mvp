@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { seedLinkedStudent, type SeededStudent } from "./support/seed-student";
-import { signIn as signInTo } from "./support/helpers";
+import { signInToFeed as signInTo } from "./support/helpers";
 
 // Needs the dev backend. Students are seeded through the real API (fresh each run).
-const signIn = (page: Page, s: SeededStudent) => signInTo(page, s.email, s.password, /\/student\/feed$/);
+const signIn = (page: Page, s: SeededStudent) => signInTo(page, s.email, s.password);
 
 type Reflection = { careerId: number; verdict: string; versionNumber: number; answers: { key: string; score: number; openText: string | null }[] };
 const reflections = (page: Page): Promise<Reflection[]> =>
