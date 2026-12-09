@@ -25,3 +25,12 @@ describe("barWidths", () => {
     expect(barWidths({ YES: 0, MAYBE: 0, NO: 0 })).toEqual({ YES: 0, MAYBE: 0, NO: 0 });
   });
 });
+
+import { unlockedTile } from "./model";
+describe("unlockedTile", () => {
+  it("formats the unlock percentage and handles missing data", () => {
+    expect(unlockedTile(33.333)).toBe("33.3%");
+    expect(unlockedTile(0)).toBe("0%");
+    expect(unlockedTile(undefined)).toBe("0%");
+  });
+});

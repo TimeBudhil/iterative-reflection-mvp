@@ -660,6 +660,9 @@ export interface components {
         NextResponse: {
             career?: components["schemas"]["CardView"];
             exhausted?: boolean;
+            locked?: boolean;
+            /** Format: int32 */
+            swipeCount?: number;
         };
         PagedModelRow: {
             content: components["schemas"]["Row"][];
@@ -785,6 +788,10 @@ export interface components {
             studentsWithIntake?: number;
             /** Format: double */
             percentIntakeCompleted?: number;
+            /** Format: int64 */
+            studentsExploreUnlocked?: number;
+            /** Format: double */
+            percentExploreUnlocked?: number;
             verdicts?: components["schemas"]["Verdicts"];
         };
         Verdicts: {
