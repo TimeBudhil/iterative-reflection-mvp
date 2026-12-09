@@ -38,6 +38,7 @@ export async function seedLinkedStudent(opts: { reflections: number; abandon: bo
     ...student,
     birthdate: "2000-01-01",
     acceptedTermsVersion: "1",
+    acceptedPrivacyVersion: "1",
     counselorCode: joinCode,
   });
   await send(c, "/api/auth/signin", { email: student.email, password: student.password });

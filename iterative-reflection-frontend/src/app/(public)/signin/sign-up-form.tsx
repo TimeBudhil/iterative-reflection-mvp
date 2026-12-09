@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api/client";
+import { PRIVACY_VERSION } from "@/lib/site/config";
 import { landingFor } from "@/lib/session/model";
 import { useSignIn } from "@/lib/session/session";
 import { mapSignupError, TERMS_VERSION, validateSignup, type FieldErrors, type SignupField, type SignupValues } from "@/lib/signup/model";
@@ -64,6 +65,7 @@ export function SignUpForm() {
           displayName: v.displayName.trim(),
           birthdate: v.birthdate,
           acceptedTermsVersion: TERMS_VERSION,
+          acceptedPrivacyVersion: PRIVACY_VERSION,
           ...(code ? { counselorCode: code } : {}),
         },
       });
@@ -127,7 +129,11 @@ export function SignUpForm() {
         <Label htmlFor="terms" className="font-normal leading-snug">
           I agree to the&nbsp;
           <Link href="/terms" target="_blank" className="underline">
-            terms
+            Terms
+          </Link>
+          &nbsp;and&nbsp;
+          <Link href="/privacy" target="_blank" className="underline">
+            Privacy Policy
           </Link>
         </Label>
       </div>

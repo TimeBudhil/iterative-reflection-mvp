@@ -54,6 +54,7 @@ export async function signUpStudent(page: Page, opts: NewStudent): Promise<strin
       displayName: opts.displayName ?? "E2E Student",
       birthdate: opts.birthdate ?? "2000-01-01",
       acceptedTermsVersion: opts.termsVersion ?? TERMS_VERSION,
+      acceptedPrivacyVersion: "1",
     },
   });
   expect(res.status()).toBe(201);
