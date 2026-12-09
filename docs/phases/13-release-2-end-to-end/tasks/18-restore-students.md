@@ -13,8 +13,7 @@
 - [x] HTTP test: a `STUDENT_RESTORED` row carries the student id only
 - [ ] R21.3's criterion holds by hand: Restore confirms and updates the row; a 404 shows "This student has already been deleted." and refetches
 - [ ] R21.4 [restored] holds by hand: the activity tab shows "Restored student #id"
-- [ ] Backend tests, Vitest, typecheck and lint pass
+- [x] Backend tests, Vitest, typecheck and lint pass
 
 _Unverified:_ R21.3 by-hand screen check (Restore confirm, row update, 404 message and refetch): left for the user's end-to-end check.
 _Unverified:_ R21.4 [restored] by-hand check (activity tab shows "Restored student #id"): left for the user's end-to-end check; the label text is covered by a Vitest test.
-_Unverified:_ "Backend tests, Vitest, typecheck and lint pass": see the final run after the merge below.
