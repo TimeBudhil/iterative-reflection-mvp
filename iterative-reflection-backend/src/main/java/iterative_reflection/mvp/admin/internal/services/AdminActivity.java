@@ -22,7 +22,7 @@ public class AdminActivity {
 	/** The kinds of admin action the log records; the name is what is stored and returned by the API. */
 	public enum Action {
 
-		THEME_CHANGED, COUNSELOR_CREATED, COUNSELOR_DEACTIVATED, COUNSELOR_REACTIVATED
+		THEME_CHANGED, COUNSELOR_CREATED, COUNSELOR_DEACTIVATED, COUNSELOR_REACTIVATED, STUDENT_DEACTIVATED
 
 	}
 

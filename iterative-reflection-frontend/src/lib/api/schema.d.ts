@@ -196,6 +196,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/students/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["deactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/counselors": {
         parameters: {
             query?: never;
@@ -284,6 +300,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["studentExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/students/me/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["compare"];
         put?: never;
         post?: never;
         delete?: never;
@@ -724,6 +756,18 @@ export interface components {
             email: string;
             password: string;
         };
+        StudentListing: {
+            /** Format: int64 */
+            id?: number;
+            displayName?: string;
+            email?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** @enum {string} */
+            status?: "ACTIVE" | "PENDING_DELETION";
+            /** Format: date-time */
+            purgeAt?: string;
+        };
         CreateCounselorRequest: {
             /** Format: email */
             email: string;
@@ -901,6 +945,27 @@ export interface components {
         PagedModelCounselorLink: {
             content: components["schemas"]["CounselorLink"][];
             page: components["schemas"]["PageMetadata"];
+        };
+        CompareResponse: {
+            careers?: components["schemas"]["ComparedCareer"][];
+        };
+        ComparedAnswer: {
+            key?: string;
+            prompt?: string;
+            /** Format: int32 */
+            score?: number;
+            openText?: string;
+        };
+        ComparedCareer: {
+            /** Format: int64 */
+            careerId?: number;
+            title?: string;
+            summary?: string;
+            tags?: components["schemas"]["TagView"][];
+            /** Format: int32 */
+            estimatedMinutes?: number;
+            verdict?: string;
+            answers?: components["schemas"]["ComparedAnswer"][];
         };
         AccessLogEntry: {
             counselorName?: string;
@@ -1097,18 +1162,6 @@ export interface components {
         PagedModelStudentListing: {
             content: components["schemas"]["StudentListing"][];
             page: components["schemas"]["PageMetadata"];
-        };
-        StudentListing: {
-            /** Format: int64 */
-            id?: number;
-            displayName?: string;
-            email?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            /** @enum {string} */
-            status?: "ACTIVE" | "PENDING_DELETION";
-            /** Format: date-time */
-            purgeAt?: string;
         };
         PilotMetrics: {
             /** Format: int64 */
@@ -1575,6 +1628,28 @@ export interface operations {
             };
         };
     };
+    deactivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StudentListing"];
+                };
+            };
+        };
+    };
     list_1: {
         parameters: {
             query: {
@@ -1749,6 +1824,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StudentExport"];
+                };
+            };
+        };
+    };
+    compare: {
+        parameters: {
+            query?: {
+                careerIds?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CompareResponse"];
                 };
             };
         };

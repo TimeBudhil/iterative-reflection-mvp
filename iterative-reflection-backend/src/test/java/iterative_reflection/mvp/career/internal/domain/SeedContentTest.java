@@ -100,6 +100,49 @@ class SeedContentTest extends HttpIntegrationTest {
 		assertThat(validator.validate(jdbc)).isEmpty();
 	}
 
+	/** R43.4: every hook, old and new, is at most 2 sentences and 40 words, and names the daily work (D115). */
+	@Test
+	void everyExploreHookMeetsTheWrittenChecklist() {
+		List<String> hooks = jdbc.queryForList("select e.hook from explore_cards e join careers c on c.id = e.career_id where " + SEED,
+				String.class);
+		assertThat(hooks).hasSizeGreaterThanOrEqualTo(41);
+		for (String hook : hooks) {
+			String[] sentences = hook.trim().split("(?<=[.!?])\\s+");
+			assertThat(sentences.length).as(hook + " sentences").isBetween(1, 2);
+			assertThat(hook.trim().split("\\s+").length).as(hook + " words").isLessThanOrEqualTo(40);
+			// checklist 2: opens with the work itself, not a question or a prompt to imagine
+			assertThat(sentences[0]).as(hook + " opens with a question").doesNotContain("?");
+			assertThat(hook).as(hook + " starts with You").startsWith("You ");
+			// checklist 4: no salary or prestige framing
+			assertThat(hook.toLowerCase()).as(hook + " money or prestige framing")
+					.doesNotContainPattern("\\b(salary|salaries|earn|earning|paid|pay|rich|wealth|prestig\\w*|dream job|best job)\\b");
+		}
+	}
+
+	/** R43.3, D115: every active career is enriched through V41 migrations, with a day-in-the-job and a path page. */
+	@Test
+	void everyActiveCareerHasFourPagesTwoEmbedsADayPageAndAPathPage() {
+		List<String> titles = jdbc.queryForList("select c.title from careers c where c.active = true and " + SEED, String.class);
+		assertThat(titles).hasSizeGreaterThanOrEqualTo(41);
+		for (String title : titles) {
+			String t = title.replace("'", "''");
+			assertThat(count("select count(*) from career_pages p join careers c on c.id = p.career_id "
+					+ "where c.title = '" + t + "'")).as(title + " pages").isGreaterThanOrEqualTo(4);
+			assertThat(count("""
+					select count(*) from content_blocks b join career_pages p on p.id = b.page_id
+					join careers c on c.id = p.career_id
+					where b.block_type in ('VIDEO_EMBED','AUDIO_EMBED') and c.title = '%s'""".formatted(t)))
+					.as(title + " embeds").isGreaterThanOrEqualTo(2);
+			assertThat(count("select count(*) from career_pages p join careers c on c.id = p.career_id "
+					+ "where c.title = '" + t + "' and lower(p.title) like '%day%'")).as(title + " day page")
+					.isGreaterThanOrEqualTo(1);
+			assertThat(count("select count(*) from career_pages p join careers c on c.id = p.career_id "
+					+ "where c.title = '" + t + "' and lower(p.title) like '%path%'")).as(title + " path page")
+					.isGreaterThanOrEqualTo(1);
+		}
+		assertThat(validator.validate(jdbc)).isEmpty();
+	}
+
 	@Test
 	void migratingAgainDoesNotDuplicateSeedRows() {
 		int careers = count("select count(*) from careers");

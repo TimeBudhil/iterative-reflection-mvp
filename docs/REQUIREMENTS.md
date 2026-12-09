@@ -189,21 +189,21 @@ _Last updated: 2026-12-09_
 | R15.1 | My Journey gets Reflections and Insights tabs, kept in the URL (`?tab=insights`) | Reflections is the default and is today's page, unchanged. Insights loads `GET /api/students/me/insights` [B-R13.1] only when opened | `✅` |
 | R15.2 | Insights content (D51) | Top 5 interests as chips grouped by category, abandoned careers (title, last page reached) and the per-dimension average by month as a small chart with a table equivalent. No affinity numbers are shown anywhere. With 0 reflections it shows the R6.5 empty state | `✅` |
 
-### R16: Career comparison (`/student/compare`) (release 2) `🟡`
+### R16: Career comparison (`/student/compare`) (release 2) `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R16.1 | Pick careers to compare in My Journey (D52) | Each reflection row has a checkbox. "Compare" is enabled with 2 or 3 ticked, disabled otherwise, and a 4th box can't be ticked. It opens `/student/compare?ids=a,b[,c]` | `🟡` |
-| R16.2 | Side-by-side columns from [B-R14.1] | One column per career: title, verdict badge (R6.6), summary, tags, duration, then one row per dimension with each score and the highest score in that row marked (text plus a non-color marker), then the open answers per dimension | `🟡` |
-| R16.3 | Grouped bar chart | One group per dimension, one bar per career, with a legend and an accessible table equivalent. Plain CSS/SVG, no chart library (N2.6) | `🟡` |
-| R16.4 | Invalid selections | A 400 or 409 (wrong count, or a career not reflected on) shows "These careers can't be compared." with a link back to My Journey | `🟡` |
+| R16.1 | Pick careers to compare in My Journey (D52) | Each reflection row has a checkbox. "Compare" is enabled with 2 or 3 ticked, disabled otherwise, and a 4th box can't be ticked. It opens `/student/compare?ids=a,b[,c]` | `🔵` |
+| R16.2 | Side-by-side columns from [B-R14.1] | One column per career: title, verdict badge (R6.6), summary, tags, duration, then one row per dimension with each score and the highest score in that row marked (text plus a non-color marker), then the open answers per dimension | `🔵` |
+| R16.3 | Grouped bar chart | One group per dimension, one bar per career, with a legend and an accessible table equivalent. Plain CSS/SVG, no chart library (N2.6) | `🔵` |
+| R16.4 | Invalid selections | A 400 or 409 (wrong count, or a career not reflected on) shows "These careers can't be compared." with a link back to My Journey | `🔵` |
 
-### R17: Celebration and reflection history (release 2) `⬜`
+### R17: Celebration and reflection history (release 2) `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R17.1 | Celebratory exhausted state | The R3.4 screen also shows total reflections, the YES/MAYBE/NO bar (R6.6), the top 3 YES careers (highest average score) and a "Compare" link that opens R16 with those careers. With fewer than 2 YES, the Compare link is hidden | `⬜` |
-| R17.2 | "See earlier versions" drawer | In review mode (R4.5) a drawer lists earlier versions from `GET /api/careers/{id}/reflection/versions`, newest first, each with date, verdict and scores, read-only. With one version the button is hidden | `⬜` |
+| R17.1 | Celebratory exhausted state | The R3.4 screen also shows total reflections, the YES/MAYBE/NO bar (R6.6), the top 3 YES careers (highest average score) and a "Compare" link that opens R16 with those careers. With fewer than 2 YES, the Compare link is hidden | `🔵` |
+| R17.2 | "See earlier versions" drawer | In review mode (R4.5) a drawer lists earlier versions from `GET /api/careers/{id}/reflection/versions`, newest first, each with date, verdict and scores, read-only. With one version the button is hidden | `🔵` |
 
 ### R18: Guides (`/student/guides`) (release 2) `✅`
 
@@ -231,7 +231,7 @@ _Last updated: 2026-12-09_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R21.1 | Student list | A "Students" sidebar item opens a paginated table from `GET /api/admin/students` [B-R17.1]: name, email, signup date and status (Active, or "Pending deletion: n days left"). A search input sends `?q=` (debounced) and is kept in the URL | `✅` |
-| R21.2 | Deactivate for deletion | A row action opens a confirm dialog ("<name> is signed out now and permanently deleted in 30 days. You can restore them until then.") and calls the deactivate endpoint [B-R17.2]. The status updates without a reload | `🟡` |
+| R21.2 | Deactivate for deletion | A row action opens a confirm dialog ("<name> is signed out now and permanently deleted in 30 days. You can restore them until then.") and calls the deactivate endpoint [B-R17.2]. The status updates without a reload | `🔵` |
 | R21.3 | Restore | Pending rows have "Restore", with a confirm dialog, calling [B-R17.3]. A 404 (already purged) shows "This student has already been deleted." and refetches | `⬜` |
 | R21.4 | Activity labels | The R13.9 activity tab shows "Deactivated student #id", "Restored student #id" and "Deleted student #id (automatic)" for the new actions [B-R17.5] | `⬜` |
 
@@ -416,11 +416,11 @@ _Last updated: 2026-12-09_
 |----|-------------|----------------------|--------|
 | R37.1 | `GET /api/students/me/insights` returns the student's own insight data | Returns the top 5 tags by affinity (tag + category, no scores), abandoned careers (title, `lastViewedPage`, abandon count) and the per-dimension average score by calendar month of the reflection's `updatedAt`. Another student's data is never returned | `✅` |
 
-### R38: Career comparison (release 2) `🟡`
+### R38: Career comparison (release 2) `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R38.1 | `GET /api/students/me/compare?careerIds=` returns 2–3 reflected careers side by side | For each career: title, summary, tags, duration, verdict, the current score per dimension and the open answers. Fewer than 2 or more than 3 ids returns 400. Any id the student hasn't reflected on returns 409 | `🟡` |
+| R38.1 | `GET /api/students/me/compare?careerIds=` returns 2–3 reflected careers side by side | For each career: title, summary, tags, duration, verdict, the current score per dimension and the open answers. Fewer than 2 or more than 3 ids returns 400. Any id the student hasn't reflected on returns 409 | `🔵` |
 
 ### R39: Guides (release 2) `✅`
 
@@ -443,7 +443,7 @@ _Last updated: 2026-12-09_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R41.1 | The admin lists students (D93) | `GET /api/admin/students?q=` returns display name, email, signup date, status (`ACTIVE` / `PENDING_DELETION`) and `purgeAt`, paginated per N14.1. `q` matches name or email case-insensitively. A non-admin gets 403 | `✅` |
-| R41.2 | The admin deactivates a student for deletion (D94) | `POST /api/admin/students/{id}/deactivate` sets `PENDING_DELETION` with `purgeAt` = now + 30 days. The student's sessions end and sign-in returns the generic 401. The student drops out of counselor lists, counselor detail returns 403, and pilot metrics no longer count them | `🟡` |
+| R41.2 | The admin deactivates a student for deletion (D94) | `POST /api/admin/students/{id}/deactivate` sets `PENDING_DELETION` with `purgeAt` = now + 30 days. The student's sessions end and sign-in returns the generic 401. The student drops out of counselor lists, counselor detail returns 403, and pilot metrics no longer count them | `🔵` |
 | R41.3 | The admin restores a student within the window | `POST /api/admin/students/{id}/restore` before `purgeAt` returns the student to `ACTIVE` with every row intact. After the purge it returns 404 | `⬜` |
 | R41.4 | A daily job purges students past `purgeAt` | The job hard-deletes the user, reflections and their history, affinity, intake, swipes, abandons, page progress and links. Counselor-view audit rows stay, with the student replaced by a "deleted student" placeholder (no id link, no name). This is the one exception to N9.3 | `⬜` |
 | R41.5 | Deletion actions go into the admin activity log | `STUDENT_DEACTIVATED`, `STUDENT_RESTORED` (by the admin) and `STUDENT_PURGED` (by the job, attributed to the system) are written per R35.6/R35.7, with the student id only, never the email or name | `⬜` |
@@ -464,8 +464,8 @@ _Last updated: 2026-12-09_
 |----|-------------|----------------------|--------|
 | R43.1 | Every external link and embed in the seed is checked (D85) | A link-check script run over all careers, explore cards and guides reports zero dead links or non-allowlisted hosts. The 27 bls.gov links written from memory are each opened and corrected | `⬜` |
 | R43.2 | A larger, balanced catalog | ≥40 active careers, with ≥3 in each of the 9 clusters (D70), each with a seeded explore card (R36.1) | `✅` |
-| R43.3 | Richer experiences | Every career has ≥4 pages and ≥2 media embeds, and at least one page covers a day in the job and one covers the path into it (education, cost, time) | `🟡` |
-| R43.4 | Explore cards that make a 30-second decision possible | Every hook names what the person actually does all day, in ≤ 2 sentences and ≤ 40 words, with no salary or prestige framing alone. Checked by hand against a written checklist, signed off by the project owner | `🟡` |
+| R43.3 | Richer experiences | Every career has ≥4 pages and ≥2 media embeds, and at least one page covers a day in the job and one covers the path into it (education, cost, time) | `✅` |
+| R43.4 | Explore cards that make a 30-second decision possible | Every hook names what the person actually does all day, in ≤ 2 sentences and ≤ 40 words, with no salary or prestige framing alone. Checked by hand against a written checklist, signed off by the project owner | `🔵` |
 | R43.5 | Content changes stay safe for existing students | New and changed content arrives through new Flyway migrations only (R27.6). Existing reflections, swipes and page progress survive (R27.7, R27.8), shown by migrating the dev H2 with data in place | `⬜` |
 
 ## Stretch
@@ -551,7 +551,7 @@ _Last updated: 2026-12-09_
 | N2.5 | Open-redirect safe `next` | `/signin?next=https://evil.com` and `next=//evil.com` both land on the role's home | `✅` |
 | N2.6 | No third-party scripts | The production build loads no scripts or fonts from third-party origins (fonts are self-hosted from the bundled `geist` package; the metrics chart is plain CSS, with no chart library) | `✅` |
 
-### N3: Accessibility `🟡`
+### N3: Accessibility `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -561,7 +561,7 @@ _Last updated: 2026-12-09_
 | N3.4 | Color contrast, every preset | For each of the four presets, the slot pairs that carry text (foreground, primary-foreground, highlight-text, positive-foreground, destructive-foreground, muted-foreground on their grounds, and the MAYBE chip tint) meet 4.5:1, enforced by the token check (N6.5). `highlight` is fill-only and never text. The axe scan (N3.1) also runs `/signin`, `/student/feed` and `/admin/settings` under each preset | `🔵` |
 | N3.5 | Theme card is accessible | The R13.5 radios are keyboard operable (arrow keys move, Space selects) and each one's accessible name is the preset name. Swatches and mock cards are `aria-hidden`. Save success/failure toasts are announced, and focus stays on Save | `🔵` |
 | N3.6 | Explore works without gestures | Every swipe has a button and an arrow-key equivalent (R14.3). With `prefers-reduced-motion` the card changes with no slide or fling animation. The axe scan (N3.1) covers `/student/explore` | `🔵` |
-| N3.7 | Charts have text equivalents | The comparison chart (R16.3) and the insights chart (R15.2) each have a table with the same numbers, reachable by screen readers | `🟡` |
+| N3.7 | Charts have text equivalents | The comparison chart (R16.3) and the insights chart (R15.2) each have a table with the same numbers, reachable by screen readers | `🔵` |
 | N3.8 | Dark presets pass AA | The token check (N6.5) asserts the N3.4 text/ground pairs at 4.5:1 for every preset's dark variant, and the axe scan runs `/student/explore` and `/student/journey` in dark mode | `✅` |
 
 ### N4: Compatibility `🔵`

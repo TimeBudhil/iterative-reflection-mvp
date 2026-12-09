@@ -1664,3 +1664,16 @@ Append-only, newest at bottom. Not read by default; grep by ID.
 - **D120:** The link check is a tagged JUnit test run by hand. It checks the content as migrated and reuses the allowlist config. Rejected: a standalone script that parses the seed SQL.
 - **D121:** Exports and the access log go in a new `privacy` module. This follows D103's insight pattern and keeps `identity` from depending on most other modules. Rejected: assembling the export in `identity`.
 - **D122:** The purge calls each owning module's public delete operation from `admin`, inside one transaction per student. Direct calls make the order and the single transaction explicit (N9.5). Rejected: a synchronous `StudentPurging` event with a listener per module.
+
+## 2026-12-09: R43.4 hook checklist (phase 13 task 23)
+
+Drafted for the project owner's sign-off. A hook passes only if all six hold:
+
+1. It is at most 2 sentences and at most 40 words.
+2. It starts with "You" and names the work itself, with no opening question and no "imagine" prompt.
+3. It names at least two concrete things the person does in a typical day (verb plus object).
+4. It has no salary, pay or prestige framing, and no "dream job" claims.
+5. It uses plain words a 15-year-old knows, with no jargon.
+6. It makes no promise about the job that the experience pages don't back up.
+
+Applied: V41_30 rewrites all 41 hooks to meet it; `SeedContentTest` checks items 1, 2 and 4 on every seed hook. Items 3, 5 and 6 are by hand. Sign-off: pending, left for the project owner.

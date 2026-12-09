@@ -6,9 +6,11 @@
 
 **Covers:** R43.4
 
-**Status:** `🟡` in progress (branch `phase/13-release-2-end-to-end-t23`)
+**Status:** `🔵` built, not verified (branch `phase/13-release-2-end-to-end`)
 
-- [ ] The written hook checklist exists and is recorded in HISTORY
-- [ ] Seed test: every hook is ≤ 2 sentences and ≤ 40 words
+- [x] The written hook checklist exists and is recorded in HISTORY
+- [x] Seed test: every hook is ≤ 2 sentences and ≤ 40 words
 - [ ] Every hook passes the checklist, signed off by the project owner, with the sign-off recorded in HISTORY
-- [ ] Changes arrive only through V41 migrations, and backend tests pass
+- [x] Changes arrive only through V41 migrations, and backend tests pass
+
+_Unverified:_ "Every hook passes the checklist, signed off by the project owner": the sign-off is the project owner's and was left for the user's sign-off; the checklist is in HISTORY and items 3, 5 and 6 of it are by-hand checks.

@@ -3,13 +3,17 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PaginatedTable, type Column } from "@/components/shared/paginated-table";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useAdminStudents } from "@/lib/admin/students";
+import { useAdminStudents, useDeactivateStudent } from "@/lib/admin/students";
 import {
   STUDENT_SEARCH_DEBOUNCE_MS,
   studentSearchFromParams,
   studentSearchToSearch,
+  deactivateConfirmText,
   studentStatusLabel,
 } from "@/lib/admin/student-model";
 import type { components } from "@/lib/api/schema";
@@ -24,6 +28,8 @@ export function StudentsView() {
   const [text, setText] = useState(q);
   const [page, setPage] = useState(0);
   const students = useAdminStudents(page, q);
+  const deactivate = useDeactivateStudent();
+  const [target, setTarget] = useState<StudentRow | null>(null);
 
   // The URL is the source of truth for the search: the box writes to it after a pause.
   useEffect(() => {
@@ -41,6 +47,16 @@ export function StudentsView() {
     { header: "Email", cell: (r) => r.email ?? "–" },
     { header: "Signed up", cell: (r) => (r.createdAt ? new Date(r.createdAt).toLocaleDateString() : "–") },
     { header: "Status", cell: (r) => studentStatusLabel(r.status, r.purgeAt, now) },
+    {
+      header: "Actions",
+      cell: (r) =>
+        r.status === "PENDING_DELETION" ? null : (
+          <Button variant="outline" size="sm" onClick={() => setTarget(r)}>
+            Deactivate
+            <span className="sr-only"> {r.displayName}</span>
+          </Button>
+        ),
+    },
   ];
 
   return (
@@ -64,6 +80,25 @@ export function StudentsView() {
         page={page}
         onPageChange={setPage}
         empty={q ? "No students match your search." : "No students yet."}
+      />
+      <ConfirmDialog
+        open={target !== null}
+        onOpenChange={(o) => !o && setTarget(null)}
+        title={`Deactivate ${target?.displayName}?`}
+        description={deactivateConfirmText(target?.displayName ?? "")}
+        confirmLabel="Deactivate"
+        destructive
+        pending={deactivate.isPending}
+        onConfirm={() =>
+          target &&
+          deactivate.mutate(target.id!, {
+            onSuccess: () => {
+              setTarget(null);
+              toast.success("Student deactivated");
+            },
+            onError: () => toast.error("Couldn't deactivate the student. Please try again."),
+          })
+        }
       />
     </div>
   );
