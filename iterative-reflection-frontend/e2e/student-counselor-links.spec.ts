@@ -40,12 +40,14 @@ test("link by code, reject duplicate, then revoke through the confirm dialog", a
 
   // Unknown code -> 404 message.
   await page.getByLabel("Join code").fill("ZZZZZZZZ");
-  await page.getByRole("button", { name: "Link counselor" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#counselor-code-error")).toHaveText("Code not found.");
 
   // Real code (lowercase is fine) -> row with name and date.
   await page.getByLabel("Join code").fill(counselor.joinCode.toLowerCase());
-  await page.getByRole("button", { name: "Link counselor" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByText(`${counselor.displayName} will see:`)).toBeVisible();
+  await page.getByRole("button", { name: "Link", exact: true }).click();
   const row = card.getByTestId("counselor-link");
   await expect(row).toHaveCount(1);
   await expect(row).toContainText(counselor.displayName);
@@ -54,7 +56,8 @@ test("link by code, reject duplicate, then revoke through the confirm dialog", a
 
   // Same code again -> 409 message.
   await page.getByLabel("Join code").fill(counselor.joinCode);
-  await page.getByRole("button", { name: "Link counselor" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Link", exact: true }).click();
   await expect(page.locator("#counselor-code-error")).toHaveText("You're already linked to this counselor.");
   await expect(row).toHaveCount(1);
 
@@ -73,6 +76,13 @@ test("link by code, reject duplicate, then revoke through the confirm dialog", a
 test("429 shows the throttle message (mocked, so the real limiter is untouched)", async ({ page }) => {
   const email = await signUpFreshStudent(page);
   await signIn(page, email, PASSWORD);
+  await page.route("**/api/counselors/preview**", (route) =>
+    route.fulfill({
+      status: 429,
+      contentType: "application/problem+json",
+      body: JSON.stringify({ title: "Too Many Requests", status: 429, detail: "Too many failed link attempts. Try again later." }),
+    }),
+  );
   await page.route("**/api/students/me/counselors", (route) =>
     route.request().method() === "POST"
       ? route.fulfill({
@@ -84,7 +94,7 @@ test("429 shows the throttle message (mocked, so the real limiter is untouched)"
   );
   await page.goto("/student/settings");
   await page.getByLabel("Join code").fill("ABCD2345");
-  await page.getByRole("button", { name: "Link counselor" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#counselor-code-error")).toHaveText("Too many attempts. Try again in 15 minutes.");
 });
 

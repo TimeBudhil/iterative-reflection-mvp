@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -41,8 +42,7 @@ public class StudentLinksController {
 	@ResponseStatus(HttpStatus.CREATED)
 	CounselorLink link(@AuthenticationPrincipal AppUserPrincipal me, @Valid @RequestBody LinkRequest request) {
 		if (limiter.isBlocked(me.id())) {
-			throw new ErrorResponseException(HttpStatus.TOO_MANY_REQUESTS, ProblemDetail.forStatusAndDetail(
-					HttpStatus.TOO_MANY_REQUESTS, "Too many failed link attempts. Try again later."), null);
+			throw tooManyRequests();
 		}
 		try {
 			return counselors.link(me.id(), request.code());
@@ -53,6 +53,31 @@ public class StudentLinksController {
 			}
 			throw e;
 		}
+	}
+
+	record Preview(String displayName) {
+	}
+
+	/** Consent preview [R40.2]: the counselor's name for a valid code; a miss counts toward the link rate limit. */
+	@GetMapping("/api/counselors/preview")
+	Preview preview(@AuthenticationPrincipal AppUserPrincipal me, @RequestParam @NotBlank @Size(max = 32) String code) {
+		if (limiter.isBlocked(me.id())) {
+			throw tooManyRequests();
+		}
+		try {
+			return new Preview(counselors.previewCounselorName(code));
+		}
+		catch (ErrorResponseException e) {
+			if (e.getStatusCode().value() == HttpStatus.NOT_FOUND.value()) {
+				limiter.recordFailure(me.id());
+			}
+			throw e;
+		}
+	}
+
+	private static ErrorResponseException tooManyRequests() {
+		return new ErrorResponseException(HttpStatus.TOO_MANY_REQUESTS, ProblemDetail.forStatusAndDetail(
+				HttpStatus.TOO_MANY_REQUESTS, "Too many failed link attempts. Try again later."), null);
 	}
 
 	@GetMapping("/api/students/me/counselors")
