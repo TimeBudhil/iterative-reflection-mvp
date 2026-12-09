@@ -6,7 +6,7 @@
 
 **Covers:** R23.1, R23.2, R23.3, N3.8, N6.5 [dark variants]
 
-**Status:** `🔵` built, not verified (branch `phase/13-release-2-end-to-end`)
+**Status:** `✅` verified (branch `phase/13-release-2-end-to-end`)
 
 - [x] Token check: every preset's dark variant defines all 15 slots and fails when one is removed (R23.1)
 - [x] Token check (N3.8): every dark variant's text/ground pairs pass 4.5:1
