@@ -9,7 +9,9 @@ import iterative_reflection.mvp.feed.AbandonActivity;
 import iterative_reflection.mvp.feed.AbandonedCareer;
 import iterative_reflection.mvp.feed.FeedCard;
 import iterative_reflection.mvp.feed.FeedService;
+import iterative_reflection.mvp.feed.SwipeRecord;
 import iterative_reflection.mvp.feed.TagAffinity;
+import iterative_reflection.mvp.feed.internal.repository.ExploreSwipeRepository;
 import iterative_reflection.mvp.reflection.ReflectionReader;
 import java.time.Clock;
 import java.util.List;
@@ -45,8 +47,12 @@ public class FeedStateService implements FeedService {
 
 	private final ExploreUnlockService unlock;
 
+	private final ExploreSwipeRepository swipes;
+
 	FeedStateService(FeedStateRepository feedState, AbandonRepository abandonRows, CareerCatalog catalog, ReflectionReader reflections, CardPicker picker,
-			Clock clock, AffinityApplier affinity, AbandonService abandons, ExploreUnlockService unlock) {
+			Clock clock, AffinityApplier affinity, AbandonService abandons, ExploreUnlockService unlock,
+			ExploreSwipeRepository swipes) {
+		this.swipes = swipes;
 		this.unlock = unlock;
 		this.abandons = abandons;
 		this.affinity = affinity;
@@ -119,6 +125,11 @@ public class FeedStateService implements FeedService {
 					s -> result.put(s.studentId(), new AbandonActivity(s.total(), s.lastAbandonedAt())));
 		}
 		return result;
+	}
+
+	@Override
+	public List<SwipeRecord> swipesOf(long studentId) {
+		return swipes.swipesOf(studentId);
 	}
 
 	@Override
