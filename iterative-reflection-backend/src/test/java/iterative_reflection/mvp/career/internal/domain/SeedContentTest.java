@@ -100,6 +100,25 @@ class SeedContentTest extends HttpIntegrationTest {
 		assertThat(validator.validate(jdbc)).isEmpty();
 	}
 
+	/** R43.4: every hook, old and new, is at most 2 sentences and 40 words, and names the daily work (D115). */
+	@Test
+	void everyExploreHookMeetsTheWrittenChecklist() {
+		List<String> hooks = jdbc.queryForList("select e.hook from explore_cards e join careers c on c.id = e.career_id where " + SEED,
+				String.class);
+		assertThat(hooks).hasSizeGreaterThanOrEqualTo(41);
+		for (String hook : hooks) {
+			String[] sentences = hook.trim().split("(?<=[.!?])\\s+");
+			assertThat(sentences.length).as(hook + " sentences").isBetween(1, 2);
+			assertThat(hook.trim().split("\\s+").length).as(hook + " words").isLessThanOrEqualTo(40);
+			// checklist 2: opens with the work itself, not a question or a prompt to imagine
+			assertThat(sentences[0]).as(hook + " opens with a question").doesNotContain("?");
+			assertThat(hook).as(hook + " starts with You").startsWith("You ");
+			// checklist 4: no salary or prestige framing
+			assertThat(hook.toLowerCase()).as(hook + " money or prestige framing")
+					.doesNotContainPattern("\\b(salary|salaries|earn|earning|paid|pay|rich|wealth|prestig\\w*|dream job|best job)\\b");
+		}
+	}
+
 	@Test
 	void migratingAgainDoesNotDuplicateSeedRows() {
 		int careers = count("select count(*) from careers");
