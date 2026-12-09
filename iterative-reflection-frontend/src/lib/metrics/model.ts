@@ -27,3 +27,8 @@ export function barWidths(c: VerdictCounts): VerdictCounts {
   const w = (n: number) => (max === 0 ? 0 : Math.round((n / max) * 100));
   return { YES: w(c.YES), MAYBE: w(c.MAYBE), NO: w(c.NO) };
 }
+
+/** The "% unlocked Explore" tile text: one decimal at most, 0% when absent. */
+export function unlockedTile(percent: number | undefined): string {
+  return `${Math.round((percent ?? 0) * 10) / 10}%`;
+}
