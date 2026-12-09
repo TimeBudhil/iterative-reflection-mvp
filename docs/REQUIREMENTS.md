@@ -53,7 +53,7 @@ _Last updated: 2026-12-09_
 | R3.4 | Exhausted state | `{career: null, exhausted: true}` shows "You've explored every career." with a link to My Journey, not an error | `✅` |
 | R3.5 | Intake prompt modal | When `/api/me` returns `intakePromptDue: true` on the feed, a modal offers "Fill it in" (→ `/student/intake`) and "Not now" (`POST /api/intake/dismiss`). After either choice the modal doesn't come back on reload | `✅` |
 | R3.6 | Progress | While the student has fewer than 3 reflections, the card shows a progress bar and "n of 3 reflections" toward unlocking the intake, and the line goes away after the 3rd. Once n > 0 the feed shows "n career(s) explored" (n = reflections; hidden at 0). There is no "of N" total yet: no endpoint exposes the career count | `✅` |
-| R3.7 | Locked feed before the unlock | While `GET /api/feed/next` returns `locked: true` [B-R12.6], the feed shows "n of 10 swipes to unlock reflection" with a progress bar and a link to Explore, and no card | `⬜` |
+| R3.7 | Locked feed before the unlock | While `GET /api/feed/next` returns `locked: true` [B-R12.6], the feed shows "n of 10 swipes to unlock reflection" with a progress bar and a link to Explore, and no card | `🟡` |
 
 ### R4: Career experience (`/student/careers/[id]`) `✅`
 
@@ -132,7 +132,7 @@ _Last updated: 2026-12-09_
 | R10.5 | Deactivate / reactivate | A row action with a confirm dialog sends `PATCH /api/admin/counselors/{id} {active}`. The badge updates. The deactivate confirm warns that the counselor is signed out immediately | `🔵` |
 | R10.6 | Audit log `/admin/audit` | Paginated table, newest first: counselor **name** (resolved from the admin counselor list, falling back to `#id`), student `#id`, an Allowed/Denied badge and the timestamp in local time. A student-id filter input sends `?studentId=` | `🔵` |
 | R10.7 | Admin Settings | `/admin/settings` reuses the Profile and Password cards | `🔵` |
-| R10.8 | Unlock-rate tile | `/admin/metrics` adds a "% unlocked Explore" tile from [B-R9.7], under the same date filter as R10.2 | `⬜` |
+| R10.8 | Unlock-rate tile | `/admin/metrics` adds a "% unlocked Explore" tile from [B-R9.7], under the same date filter as R10.2 | `🟡` |
 
 ### R11: Shared shell & API client `✅`
 
