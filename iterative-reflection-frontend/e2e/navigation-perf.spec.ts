@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openFeed } from "./support/helpers";
 
 // N1.2: client-side navigation between portal pages shows a skeleton or content within 500 ms. Local run; the
 // budget is generous on a quiet machine, so a noisy one is allowed to take the median of a few trips.
@@ -10,7 +11,7 @@ test("portal navigation renders a heading or skeleton in under 500 ms (median)",
   await page.getByLabel("Password").fill("demo");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/student\/explore$/);
-  await page.goto("/student/feed");
+  await openFeed(page);
   await expect(page.getByRole("heading", { name: "Feed" })).toBeVisible();
 
   const targets = [

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { apiContext, seedLinkedStudent, send } from "./support/seed-student";
-import { signIn, signInToFeed } from "./support/helpers";
+import { openFeed, signIn, signInToFeed } from "./support/helpers";
 
 // N3.1 + N4.2: axe scan (serious/critical) and horizontal-scroll check on every page of the Page map, per role.
 const WIDTHS = [1280, 1024, 768];
@@ -60,7 +60,7 @@ test.describe("student pages", () => {
     await signIn(page, s.email, s.password);
     await expect(page).toHaveURL(/\/student\/explore$/);
     await check(page, "/student/explore");
-    await page.goto("/student/feed");
+    await openFeed(page);
     await check(page, "/student/feed");
     await page.getByRole("link", { name: "Start", exact: true }).click();
     await expect(page).toHaveURL(/\/student\/careers\/\d+$/);

@@ -29,10 +29,34 @@ export async function signIn(page: Page, email: string, password = DEMO_PASSWORD
   else if (landing) await expect(page).toHaveURL(landing);
 }
 
-/** Signs in, lands on Explore (the student home, D47), then opens the feed for specs that start from it. */
+/**
+ * Swipes through the Explore deck over the API until the student is unlocked (10 swipes), so a fresh student can
+ * reach the feed (D47). Needs a signed-in context. Does nothing for a student who is already unlocked.
+ */
+export async function unlockExplore(ctx: APIRequestContext): Promise<void> {
+  for (let i = 0; i < 12; i++) {
+    const me = await (await ctx.get("/api/me")).json();
+    if (me.exploreUnlocked) return;
+    const next = await (await ctx.get("/api/explore/next")).json();
+    if (!next.card) return;
+    const res = await ctx.post(`/api/explore/${next.card.careerId}/swipe`, {
+      data: { direction: "NOT_FOR_ME" },
+      headers: await csrfHeaders(ctx),
+    });
+    expect(res.status()).toBe(204);
+  }
+}
+
+/** Unlocks the signed-in student over the API, then opens the feed. */
+export async function openFeed(page: Page) {
+  await unlockExplore(page.request);
+  await page.goto("/student/feed");
+}
+
+/** Signs in, lands on Explore (the student home, D47), then unlocks and opens the feed for specs that start from it. */
 export async function signInToFeed(page: Page, email: string, password = DEMO_PASSWORD) {
   await signIn(page, email, password, /\/student\/explore$/);
-  await page.goto("/student/feed");
+  await openFeed(page);
 }
 
 /** Primes the XSRF-TOKEN cookie (GET /api/me re-issues it, e.g. after sign-in cleared it) and returns the header. */
