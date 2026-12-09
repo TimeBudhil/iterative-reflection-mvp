@@ -21,6 +21,12 @@ public interface CounselorService {
 	 */
 	CounselorLink link(long studentId, String code);
 
+	/**
+	 * The display name of the counselor owning {@code code} (case-insensitive, trimmed), for the consent screen;
+	 * links nothing. Throws a 404 problem for an unknown code or a deactivated counselor.
+	 */
+	String previewCounselorName(String code);
+
 	/** Revokes the student's own active link; a 404 problem if there is none with that id. */
 	void revoke(long studentId, long linkId);
 

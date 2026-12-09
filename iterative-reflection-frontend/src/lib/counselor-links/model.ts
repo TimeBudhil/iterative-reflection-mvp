@@ -28,3 +28,21 @@ export function revokeDescription(name: string): string {
 export function formatLinkedDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
 }
+
+/** What a linked counselor will see (R19.2); shown before anything links. */
+export const CONSENT_ITEMS = [
+  "Your reflections, with scores and open answers",
+  "Careers you abandoned",
+  "Your top interests",
+  "Your intake answers",
+] as const;
+
+export function consentHeading(name?: string): string {
+  return `${name ?? "Your counselor"} will see:`;
+}
+
+export function outcomeLabel(outcome: string | undefined): "Allowed" | "Denied" {
+  return outcome === "ALLOWED" ? "Allowed" : "Denied";
+}
+
+export const NO_ACCESS_YET = "No counselor has viewed your data yet.";

@@ -101,6 +101,17 @@ public class CounselorProfiles implements CounselorService {
 	}
 
 	@Override
+	@Transactional(readOnly = true)
+	public String previewCounselorName(String code) {
+		CounselorProfileEntity profile = profiles.findByJoinCode(code.trim().toUpperCase(Locale.ROOT)).orElse(null);
+		UserSummary counselor = profile == null ? null : users.findById(profile.userId).orElse(null);
+		if (counselor == null || !counselor.active()) {
+			throw problem(HttpStatus.NOT_FOUND, "Unknown join code.");
+		}
+		return counselor.displayName();
+	}
+
+	@Override
 	@Transactional
 	public void revoke(long studentId, long linkId) {
 		CounselorLinkEntity link = links.findByIdAndStudentIdAndRevokedAtIsNull(linkId, studentId)

@@ -9,14 +9,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
-import { useCounselorLinks, useLinkCounselor, useRevokeCounselor } from "@/lib/counselor-links/api";
-import { formatLinkedDate, linkErrorMessage, normalizeCode, revokeDescription } from "@/lib/counselor-links/model";
+import { useCounselorLinks, useLinkCounselor, usePreviewCounselor, useRevokeCounselor } from "@/lib/counselor-links/api";
+import { CONSENT_ITEMS, consentHeading, formatLinkedDate, linkErrorMessage, normalizeCode, revokeDescription } from "@/lib/counselor-links/model";
 import { SettingsCard } from "./settings-card";
 
 export function MyCounselorsCard() {
   const links = useCounselorLinks();
   const link = useLinkCounselor();
   const revoke = useRevokeCounselor();
+  const preview = usePreviewCounselor();
+  const [consent, setConsent] = useState<{ code: string; name: string } | null>(null);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [revoking, setRevoking] = useState<{ id: number; name: string } | null>(null);
@@ -59,11 +61,9 @@ export function MyCounselorsCard() {
             const value = normalizeCode(code);
             if (!value) return setError("Enter a join code.");
             setError(null);
-            link.mutate(value, {
-              onSuccess: () => {
-                setCode("");
-                toast.success("Counselor linked.");
-              },
+            // the consent screen comes first: the preview links nothing (R19.2)
+            preview.mutate(value, {
+              onSuccess: (p) => setConsent({ code: value, name: p.displayName! }),
               onError: (err) => setError(linkErrorMessage(err instanceof ApiError ? err.status : 0)),
             });
           }}
@@ -79,8 +79,8 @@ export function MyCounselorsCard() {
               aria-describedby={error ? "counselor-code-error" : undefined}
               onChange={(e) => setCode(e.target.value)}
             />
-            <Button type="submit" disabled={link.isPending}>
-              Link counselor
+            <Button type="submit" disabled={preview.isPending || consent !== null}>
+              Continue
             </Button>
           </div>
           {error && (
@@ -89,6 +89,42 @@ export function MyCounselorsCard() {
             </p>
           )}
         </form>
+
+        {consent && (
+          <section aria-labelledby="consent-heading" className="max-w-md space-y-3 rounded-md border p-4">
+            <h3 id="consent-heading" className="font-medium">
+              {consentHeading(consent.name)}
+            </h3>
+            <ul className="list-disc space-y-1 pl-5 text-sm">
+              {CONSENT_ITEMS.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <div className="flex gap-2">
+              <Button
+                disabled={link.isPending}
+                onClick={() =>
+                  link.mutate(consent.code, {
+                    onSuccess: () => {
+                      setConsent(null);
+                      setCode("");
+                      toast.success("Counselor linked.");
+                    },
+                    onError: (err) => {
+                      setConsent(null);
+                      setError(linkErrorMessage(err instanceof ApiError ? err.status : 0));
+                    },
+                  })
+                }
+              >
+                Link
+              </Button>
+              <Button variant="outline" onClick={() => setConsent(null)}>
+                Cancel
+              </Button>
+            </div>
+          </section>
+        )}
       </div>
 
       <ConfirmDialog
