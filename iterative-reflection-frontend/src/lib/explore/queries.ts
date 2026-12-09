@@ -6,14 +6,21 @@ import type { ExploreNext, SwipeDirection } from "./model";
 export function useExploreNext() {
   return useQuery({
     queryKey: queryKeys.exploreNext,
-    queryFn: async () => (await api.GET("/api/explore/next")).data as ExploreNext,
+    queryFn: async () =>
+      (await api.GET("/api/explore/next")).data as ExploreNext,
   });
 }
 
 export function useSwipe() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ careerId, direction }: { careerId: number; direction: SwipeDirection }) => {
+    mutationFn: async ({
+      careerId,
+      direction,
+    }: {
+      careerId: number;
+      direction: SwipeDirection;
+    }) => {
       await api.POST("/api/explore/{careerId}/swipe", {
         params: { path: { careerId } },
         body: { direction },
@@ -21,8 +28,25 @@ export function useSwipe() {
     },
     // The next card appears after the 204; /api/me carries swipeCount.
     onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: queryKeys.exploreNext });
-      void qc.invalidateQueries({ queryKey: queryKeys.me });
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: queryKeys.exploreNext }),
+        qc.invalidateQueries({ queryKey: queryKeys.me }),
+      ]);
+    },
+  });
+}
+
+export function useUndoSwipe() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      await api.DELETE("/api/explore/swipes/last");
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: queryKeys.exploreNext }),
+        qc.invalidateQueries({ queryKey: queryKeys.me }),
+      ]);
     },
   });
 }
