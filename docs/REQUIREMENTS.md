@@ -43,7 +43,7 @@ _Last updated: 2026-12-09_
 | R2.6 | Unknown routes | Any unmatched path renders a 404 page with a link to the user's home | `✅` |
 | R2.7 | Unexpected 403 | A 403 not covered by page copy (e.g. R9.5) refetches `/api/me` and re-runs the guards, so a changed role or `mustChangePassword` redirects. If nothing changed, the page shows "You don't have access to this." with a link home | `✅` |
 
-### R3: Student Career Feed (`/student/feed`) `🟡`
+### R3: Student Career Feed (`/student/feed`) `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -53,7 +53,7 @@ _Last updated: 2026-12-09_
 | R3.4 | Exhausted state | `{career: null, exhausted: true}` shows "You've explored every career." with a link to My Journey, not an error | `✅` |
 | R3.5 | Intake prompt modal | When `/api/me` returns `intakePromptDue: true` on the feed, a modal offers "Fill it in" (→ `/student/intake`) and "Not now" (`POST /api/intake/dismiss`). After either choice the modal doesn't come back on reload | `✅` |
 | R3.6 | Progress | While the student has fewer than 3 reflections, the card shows a progress bar and "n of 3 reflections" toward unlocking the intake, and the line goes away after the 3rd. Once n > 0 the feed shows "n career(s) explored" (n = reflections; hidden at 0). There is no "of N" total yet: no endpoint exposes the career count | `✅` |
-| R3.7 | Locked feed before the unlock | While `GET /api/feed/next` returns `locked: true` [B-R12.6], the feed shows "n of 10 swipes to unlock reflection" with a progress bar and a link to Explore, and no card | `🟡` |
+| R3.7 | Locked feed before the unlock | While `GET /api/feed/next` returns `locked: true` [B-R12.6], the feed shows "n of 10 swipes to unlock reflection" with a progress bar and a link to Explore, and no card | `🔵` |
 
 ### R4: Career experience (`/student/careers/[id]`) `✅`
 
@@ -110,18 +110,18 @@ _Last updated: 2026-12-09_
 | R8.6 | Revoke a link | A confirm dialog ("<name> will no longer see your reflections") calls `DELETE …/{id}`, and the row disappears | `✅` |
 | R8.7 | Interests card | Shows "Completed" or "Not filled in" (from `GET /api/intake` returning 200 or 404) and a button to `/student/intake` | `✅` |
 
-### R9: Counselor portal `🟡`
+### R9: Counselor portal `⬜`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R9.1 | Join-code card on `/counselor/students` | Shows the code from `GET /api/counselor/me` and a Copy button that puts it on the clipboard and confirms with a toast | `🟡` |
-| R9.2 | Rotate the join code | "Rotate" opens a confirm dialog ("The old code stops working. Linked students stay linked."). `POST /api/counselor/me/join-code/rotate` swaps in the new code | `🟡` |
-| R9.3 | Linked-students table | From `GET /api/counselor/students`, paginated (20 per page, page controls). Columns: name, seen, reflected, abandoned, YES/MAYBE/NO, intake ✓, last active (relative time). Sorted by last active as the API returns it | `🟡` |
-| R9.4 | Empty state | With 0 students: "No students yet. Share your join code above." | `🟡` |
-| R9.5 | Student detail `/counselor/students/[id]` | Read-only sections: top 5 interests (tag + category), reflections (career, verdict, score per dimension, open answers, date), abandoned careers (career, last page reached, count) and intake answers. The page has no inputs that change student data. A 403 shows "This student hasn't shared their progress with you." | `🟡` |
-| R9.6 | Counselor Settings | `/counselor/settings` reuses the Profile and Password cards from R8.2–R8.3 | `🟡` |
+| R9.1 | Join-code card on `/counselor/students` | Shows the code from `GET /api/counselor/me` and a Copy button that puts it on the clipboard and confirms with a toast | `⬜` |
+| R9.2 | Rotate the join code | "Rotate" opens a confirm dialog ("The old code stops working. Linked students stay linked."). `POST /api/counselor/me/join-code/rotate` swaps in the new code | `⬜` |
+| R9.3 | Linked-students table | From `GET /api/counselor/students`, paginated (20 per page, page controls). Columns: name, seen, reflected, abandoned, YES/MAYBE/NO, intake ✓, last active (relative time). Sorted by last active as the API returns it | `⬜` |
+| R9.4 | Empty state | With 0 students: "No students yet. Share your join code above." | `⬜` |
+| R9.5 | Student detail `/counselor/students/[id]` | Read-only sections: top 5 interests (tag + category), reflections (career, verdict, score per dimension, open answers, date), abandoned careers (career, last page reached, count) and intake answers. The page has no inputs that change student data. A 403 shows "This student hasn't shared their progress with you." | `⬜` |
+| R9.6 | Counselor Settings | `/counselor/settings` reuses the Profile and Password cards from R8.2–R8.3 | `⬜` |
 
-### R10: Admin portal `🟡`
+### R10: Admin portal `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -132,7 +132,7 @@ _Last updated: 2026-12-09_
 | R10.5 | Deactivate / reactivate | A row action with a confirm dialog sends `PATCH /api/admin/counselors/{id} {active}`. The badge updates. The deactivate confirm warns that the counselor is signed out immediately | `🔵` |
 | R10.6 | Audit log `/admin/audit` | Paginated table, newest first: counselor **name** (resolved from the admin counselor list, falling back to `#id`), student `#id`, an Allowed/Denied badge and the timestamp in local time. A student-id filter input sends `?studentId=` | `🔵` |
 | R10.7 | Admin Settings | `/admin/settings` reuses the Profile and Password cards | `🔵` |
-| R10.8 | Unlock-rate tile | `/admin/metrics` adds a "% unlocked Explore" tile from [B-R9.7], under the same date filter as R10.2 | `🟡` |
+| R10.8 | Unlock-rate tile | `/admin/metrics` adds a "% unlocked Explore" tile from [B-R9.7], under the same date filter as R10.2 | `🔵` |
 
 ### R11: Shared shell & API client `✅`
 
