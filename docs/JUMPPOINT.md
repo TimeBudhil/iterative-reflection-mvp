@@ -6,13 +6,13 @@ _Last updated: 2026-12-09_
 
 ## Next
 
-- **Phase 02: Student loop:** `🔵`, blocked by nothing (01 is `✅`); only task 11 ([three-engines acceptance](phases/02-student-loop/tasks/11-three-engines-acceptance.md), `🔵`, branch `phase/frontend-02-student-loop`) is left to verify. Closes R3, R4, R5, R6, R7, R8. See [PLAN.md § 02](PLAN.md#02-student-loop).
-- **Next action:** the user's goal for the next phase: "the goal for the next phase is to get a working e2e that has all features backend inside also the frontend", i.e. a working end-to-end app where every backend feature is also built and wired up in the frontend. PLAN has no single phase for that yet: release 2 is split into a frontend phase ([§ 03](PLAN.md#03-release-2-features): R3.7, R9, R10, R13–R23) and a backend phase ([§ 08](PLAN.md#08-release-2-features): R25.14, R37–R41), and both phase docs are stale. Re-plan them into that goal first (to-plan, or amend), then to-phase-doc and to-tasks. Context: [phases/02-student-loop/phase.md](phases/02-student-loop/phase.md).
-- **After that:** 03 and 08 (release 2, frontend and backend, side by side), then 10 Content quality pass, 11 AWS refactor, 12 Deployment, in order; the frontend's 04 Deployment waits on 02, 03 and the backend's 10–12.
+- **Phase 02: Student loop:** `🔵`, blocked by nothing (01 is `✅`); only task 11, the three-engines acceptance run, is left to verify (`🔵` on branch `phase/frontend-02-student-loop`). Closes R3, R4, R5, R6, R7, R8. See [PLAN.md § 02](PLAN.md#02-student-loop).
+- **Next action:** start phase 13 Release 2 end to end with `/budhilthijm-skills:implement-phase 13`; frontier tasks 01, 04, 05, 06, 07, 08, 11, 15, 19 ([phases/13-release-2-end-to-end/phase.md](phases/13-release-2-end-to-end/phase.md), 25 tasks `⬜`, blocked by none). Phase 02's task 11 ([tasks/11-three-engines-acceptance.md](phases/02-student-loop/tasks/11-three-engines-acceptance.md), `🔵`) can still be verified and archived alongside. Context: [phases/02-student-loop/phase.md](phases/02-student-loop/phase.md), [PLAN.md § 13](PLAN.md#13-release-2-end-to-end).
+- **After that:** 02 and 13 run in parallel; 14 AWS refactor and deployment is last and waits on 13.
 
 ## Open questions
 
-None blocking phase 02. For the release 2 re-plan, [O4](REQUIREMENTS.md#open-questions) (privacy-policy text, contact address) touches R22.
+None blocking.
 
 ## Read rules
 
@@ -46,4 +46,4 @@ Bump `_Last updated_` in each doc you change.
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
 | [flows/INDEX.md](flows/INDEX.md) | One line per flow (F-id, kind, file, purpose), or `_None._`; flows in `flows/<kind>-<slug>.md` |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. 02-student-loop (10 of 11 tasks `✅`), 03-counselor-and-admin-portals and 08-insight-comparison-and-guides (both stale, from the old scope) |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Now: 02 (10 of 11 tasks `✅`, task 11 `🔵`) and 13 (25 tasks `⬜`) |

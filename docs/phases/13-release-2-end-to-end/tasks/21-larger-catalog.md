@@ -1,0 +1,14 @@
+# 21: Larger catalog
+
+**What to build:** Grow the catalog to at least 40 active careers, at least 3 in each of the 9 clusters (D70), each with its seeded explore card, through new V41 migrations only (D115, R27.6). Content is drafted to match the existing seed format and the approved taxonomy.
+
+**Blocked by:** 11
+
+**Covers:** R43.2, R43.5 [new content through new migrations only]
+
+**Status:** `⬜` ready
+
+- [ ] Seed test: ≥40 active careers, ≥3 in each of the 9 clusters, and every active career has an explore card
+- [ ] Every new or changed row arrives in a V41 migration that sorts above every version on `main`; no earlier migration is edited
+- [ ] The catalog's after-migrate validation passes on the new content
+- [ ] Backend tests pass
