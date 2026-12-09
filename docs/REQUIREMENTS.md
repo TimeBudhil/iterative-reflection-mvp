@@ -458,12 +458,12 @@ _Last updated: 2026-12-09_
 | R42.4 | The R41.4 purge runs on a schedule | An EventBridge (or equivalent) daily schedule triggers the purge, and a run's result is logged per N11.2 | `⬜` |
 | R42.5 | Smoke test passes against the deployed stack | The frontend `pnpm e2e:smoke` flow (frontend R36.5) passes against the CloudFront URL | `⬜` |
 
-### R43: Content quality pass (after the release 2 features) `⬜`
+### R43: Content quality pass (after the release 2 features) `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R43.1 | Every external link and embed in the seed is checked (D85) | A link-check script run over all careers, explore cards and guides reports zero dead links or non-allowlisted hosts. The 27 bls.gov links written from memory are each opened and corrected | `⬜` |
-| R43.2 | A larger, balanced catalog | ≥40 active careers, with ≥3 in each of the 9 clusters (D70), each with a seeded explore card (R36.1) | `⬜` |
+| R43.2 | A larger, balanced catalog | ≥40 active careers, with ≥3 in each of the 9 clusters (D70), each with a seeded explore card (R36.1) | `🟡` |
 | R43.3 | Richer experiences | Every career has ≥4 pages and ≥2 media embeds, and at least one page covers a day in the job and one covers the path into it (education, cost, time) | `⬜` |
 | R43.4 | Explore cards that make a 30-second decision possible | Every hook names what the person actually does all day, in ≤ 2 sentences and ≤ 40 words, with no salary or prestige framing alone. Checked by hand against a written checklist, signed off by the project owner | `⬜` |
 | R43.5 | Content changes stay safe for existing students | New and changed content arrives through new Flyway migrations only (R27.6). Existing reflections, swipes and page progress survive (R27.7, R27.8), shown by migrating the dev H2 with data in place | `⬜` |
