@@ -205,12 +205,12 @@ _Last updated: 2026-12-09_
 | R17.1 | Celebratory exhausted state | The R3.4 screen also shows total reflections, the YES/MAYBE/NO bar (R6.6), the top 3 YES careers (highest average score) and a "Compare" link that opens R16 with those careers. With fewer than 2 YES, the Compare link is hidden | `⬜` |
 | R17.2 | "See earlier versions" drawer | In review mode (R4.5) a drawer lists earlier versions from `GET /api/careers/{id}/reflection/versions`, newest first, each with date, verdict and scores, read-only. With one version the button is hidden | `⬜` |
 
-### R18: Guides (`/student/guides`) (release 2) `⬜`
+### R18: Guides (`/student/guides`) (release 2) `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R18.1 | Guide list | A "Guides" sidebar item opens a list from `GET /api/guides` [B-R15.2] with title and summary. Available before the unlock | `⬜` |
-| R18.2 | Guide pages | `/student/guides/[slug]` renders the pages with the R4.1 block renderer, Previous/Next and "Page n of m". An unknown slug shows the 404 page | `⬜` |
+| R18.1 | Guide list | A "Guides" sidebar item opens a list from `GET /api/guides` [B-R15.2] with title and summary. Available before the unlock | `🟡` |
+| R18.2 | Guide pages | `/student/guides/[slug]` renders the pages with the R4.1 block renderer, Previous/Next and "Page n of m". An unknown slug shows the 404 page | `🟡` |
 
 ### R19: Student privacy: who viewed, consent and export (release 2) `⬜`
 
@@ -422,12 +422,12 @@ _Last updated: 2026-12-09_
 |----|-------------|----------------------|--------|
 | R38.1 | `GET /api/students/me/compare?careerIds=` returns 2–3 reflected careers side by side | For each career: title, summary, tags, duration, verdict, the current score per dimension and the open answers. Fewer than 2 or more than 3 ids returns 400. Any id the student hasn't reflected on returns 409 | `⬜` |
 
-### R39: Guides (release 2) `⬜`
+### R39: Guides (release 2) `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R39.1 | Guides are seeded read-only content in a `guide` module | A Flyway seed adds ≥3 guides (LinkedIn basics, talking to a professional, informational interviews), each with a slug, title, summary and ordered pages of R27.2 content blocks, validated like R27.3. No create/update/delete endpoints exist | `⬜` |
-| R39.2 | Any student can read the guides | `GET /api/guides` lists slug, title and summary. `GET /api/guides/{slug}` returns the pages. An unknown slug returns 404. Guides aren't gated by the unlock, and no progress is tracked | `⬜` |
+| R39.1 | Guides are seeded read-only content in a `guide` module | A Flyway seed adds ≥3 guides (LinkedIn basics, talking to a professional, informational interviews), each with a slug, title, summary and ordered pages of R27.2 content blocks, validated like R27.3. No create/update/delete endpoints exist | `🟡` |
+| R39.2 | Any student can read the guides | `GET /api/guides` lists slug, title and summary. `GET /api/guides/{slug}` returns the pages. An unknown slug returns 404. Guides aren't gated by the unlock, and no progress is tracked | `🟡` |
 
 ### R40: Student privacy: access log, consent preview and export (release 2) `⬜`
 
