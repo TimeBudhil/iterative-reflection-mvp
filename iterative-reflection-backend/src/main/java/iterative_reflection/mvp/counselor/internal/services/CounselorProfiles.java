@@ -136,6 +136,13 @@ public class CounselorProfiles implements CounselorService {
 	}
 
 	@Override
+	public boolean authorizeAndAuditRead(long counselorId, long studentId) {
+		boolean allowed = canSee(counselorId, studentId);
+		audit.record(counselorId, studentId, allowed);
+		return allowed;
+	}
+
+	@Override
 	public Page<iterative_reflection.mvp.counselor.AuditEntry> auditLog(Long studentId, Pageable pageable) {
 		return audit.find(studentId, pageable);
 	}
