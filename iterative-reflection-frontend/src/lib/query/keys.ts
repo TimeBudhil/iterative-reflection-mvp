@@ -9,6 +9,7 @@ export const queryKeys = {
   adminAudit: (page: number, studentId: number | undefined) => ["admin", "audit", page, studentId ?? null] as const,
   adminActivity: (page: number) => ["admin", "activity", page] as const,
   reflections: ["reflections"] as const,
+  insights: ["insights"] as const,
   reflectionQuestions: ["reflection-questions"] as const,
   counselorMe: ["counselor", "me"] as const,
   counselorStudents: (page: number) => ["counselor", "students", page] as const,
