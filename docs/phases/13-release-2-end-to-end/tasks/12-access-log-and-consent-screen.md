@@ -6,7 +6,7 @@
 
 **Covers:** R40.1, R40.2, R19.1, R19.2
 
-**Status:** `🟡` in progress (branch `phase/13-release-2-end-to-end-t12`)
+**Status:** `🔵` built, not verified (branch `phase/13-release-2-end-to-end`)
 
 - [x] HTTP test: R40.1's criterion holds: the student's audit rows, newest first and paginated; another student's rows never appear
 - [x] HTTP test: R40.2's criterion holds: a valid active code returns the name; an unknown or deactivated code returns 404 and counts toward the rate limit until 429

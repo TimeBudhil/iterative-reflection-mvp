@@ -216,8 +216,8 @@ _Last updated: 2026-12-09_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R19.1 | "Who viewed my data" card in Settings | A `#access` card lists rows from `GET /api/students/me/access-log` [B-R16.1]: counselor name, Allowed/Denied badge and local time, paginated. With none: "No counselor has viewed your data yet." | `🟡` |
-| R19.2 | Consent screen before linking | Entering a code (Settings, R8.5) first calls `GET /api/counselors/preview?code=` [B-R16.2] and shows "<name> will see:" with the list: reflections with scores and open answers, abandoned careers, top interests and intake answers. Only "Link" sends the POST. At signup the same text shows under the code field before submit. 404 and 429 use the R8.5 copy | `🟡` |
+| R19.1 | "Who viewed my data" card in Settings | A `#access` card lists rows from `GET /api/students/me/access-log` [B-R16.1]: counselor name, Allowed/Denied badge and local time, paginated. With none: "No counselor has viewed your data yet." | `🔵` |
+| R19.2 | Consent screen before linking | Entering a code (Settings, R8.5) first calls `GET /api/counselors/preview?code=` [B-R16.2] and shows "<name> will see:" with the list: reflections with scores and open answers, abandoned careers, top interests and intake answers. Only "Link" sends the POST. At signup the same text shows under the code field before submit. 404 and 429 use the R8.5 copy | `🔵` |
 | R19.3 | Download my data | A `#data` card has "Download my data", which saves the [B-R16.3] JSON as `iterative-reflection-export-<date>.json` | `⬜` |
 
 ### R20: Counselor export (release 2) `⬜`
@@ -433,8 +433,8 @@ _Last updated: 2026-12-09_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R40.1 | A student can see who viewed their data | `GET /api/students/me/access-log` returns the R32.6 rows about the student: counselor display name, outcome (allowed/denied) and UTC timestamp, newest first, paginated per N14.1 | `🟡` |
-| R40.2 | Consent preview before linking | `GET /api/counselors/preview?code=` returns the counselor's display name for a valid, active code, so the frontend can show the consent screen. An unknown or deactivated code returns 404 and counts toward the R26.6 rate limit | `🟡` |
+| R40.1 | A student can see who viewed their data | `GET /api/students/me/access-log` returns the R32.6 rows about the student: counselor display name, outcome (allowed/denied) and UTC timestamp, newest first, paginated per N14.1 | `🔵` |
+| R40.2 | Consent preview before linking | `GET /api/counselors/preview?code=` returns the counselor's display name for a valid, active code, so the frontend can show the consent screen. An unknown or deactivated code returns 404 and counts toward the R26.6 rate limit | `🔵` |
 | R40.3 | A student downloads their own data | `GET /api/students/me/export` returns one JSON file (`Content-Disposition: attachment`) with profile (no password hash), counselor links, every reflection with its version history, intake, swipes, abandons and page progress | `⬜` |
 | R40.4 | A linked counselor downloads a student's export (D99) | `GET /api/counselor/students/{id}/export` returns the R40.3 file minus swipes for a linked, active counselor. It writes an R32.6 audit row, including on 403 for an unlinked student. It's a GET, so R32.4 still holds | `⬜` |
 
