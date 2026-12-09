@@ -1,6 +1,6 @@
 # Iterative Reflection Frontend: Requirements
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-09_
 
 ## Summary
 
@@ -786,6 +786,15 @@ _Skipped areas:_ backups and uptime (move to the R42 deploy phase), accessibilit
 - **D111:** Swipe and undo errors: an unknown or retired career returns 404; a reflected or abandoned career returns 409; a missing or unknown direction returns 400; re-swiping an already swiped career is allowed (D92); undo with nothing to undo returns 409 (R36.3, R36.5).
 - **D112:** Response shapes: `GET /api/explore/next` returns `{card: {careerId, title, tags, estimatedMinutes, hook, blocks}, exhausted: false}`, with the card's blocks in the experience's block shape; `GET /api/feed/next` always carries `locked` (false once unlocked); `GET /api/me` gives non-students `swipeCount: 0` and `exploreUnlocked: false`; pilot metrics add `studentsExploreUnlocked` and `percentExploreUnlocked` (R36.2, R36.6, R33.7).
 - **D113:** Phase 07's Flyway migrations are numbered V30_n; before its branch merges, they must sort above every version already on `main`, or are renumbered (R36.1, R36.3).
+- **D114:** Phase 13's frontend screens are verified by hand by the developer, end to end on a local deployment; the phase writes no new Playwright specs. Backend checks run through the HTTP integration tests and pure frontend logic through Vitest (N6.7, N3.6, N3.8, N4.3).
+- **D115:** Phase 13's Flyway migrations are numbered V40_n for the release 2 features and V41_n for the R43 content pass; before its branch merges they must sort above every version already on `main`, or are renumbered (replaces D107, whose phase 08 merged into 13; R39.1, R43.5).
+- **D116:** Both exports are fetched through the typed client and saved from a blob as `iterative-reflection-export-<date>.json`, so a 403 shows page copy instead of a raw response (R19.3, R20.1).
+- **D117:** In phase 13 the R41.4 purge is a job that can be called but has no schedule; phase 14 schedules it (R42.4).
+- **D118:** The Explore drag is hand-written with Pointer Events, no gesture library: a horizontal drag past 25% of the card's width swipes, and vertical movement scrolls the page (`touch-action: pan-y`) (R14.3, N4.3).
+- **D119:** R13.10 (the carried-over CI, rehearsal and three-engine smoke run) moves to phase 14, with the deployment work it needs (R13.10, R12).
+- **D120:** The R43.1 link check is a JUnit test, tagged so CI skips it and run by hand, that reads every career, explore card and guide block after Flyway migrates, checks the embed allowlist and opens each URL (R43.1, D85).
+- **D121:** Exports and the access log live in a new `privacy` module with no tables, reading only other modules' public APIs (identity, counselor links and audit rows, reflection with history, intake, feed swipes, abandons and page progress) (R40.1, R40.3, R40.4).
+- **D122:** The purge runs in the `admin` module. For each student, in one transaction, it calls a delete-student-data operation on each owning module's public API, has counselor anonymize that student's audit rows, then deletes the user in identity (R41.4, N9.5).
 
 ## Open Questions
 

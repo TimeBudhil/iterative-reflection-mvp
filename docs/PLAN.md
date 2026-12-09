@@ -2,7 +2,7 @@
 
 Ordered phases of R-ids from [REQUIREMENTS.md](REQUIREMENTS.md). No task text here; tasks live in `phases/NN-slug/tasks/`.
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-09_
 
 ## Phases
 
@@ -10,19 +10,13 @@ _Last updated: 2026-12-04_
 |---|---|---|---|---|---|
 | 01 | Shell, auth and routing | R1, R2, R11 | N2, N6.1, N6.4 | none | `✅` |
 | 02 | Student loop | R3, R4, R5, R6, R7, R8 | N1, N3.1, N3.2, N3.3, N4, N5.1, N5.2 | 01 | `🔵` |
-| 03 | Release 2 features | R3.7, R9, R10, R13, R14, R15, R16, R17, R18, R19, R20, R21, R22, R23 | N3.4, N3.5, N3.6, N3.7, N3.8, N4.3, N5.3, N5.4, N6.5, N6.6, N6.7 | 01 | `⬜` |
-| 04 | Deployment | R12, R24 | N6.2, N6.3 | 02, 03 | `⬜` |
 | 05 | MVP and update 2 (built before the pack) | R25.1–R25.13, R26, R27, R28, R29, R30, R31.1, R31.2, R31.3, R31.4, R32, R33.1–R33.6, R34, R35 | N8.1–N8.7, N9.1–N9.4, N10.1, N10.2, N10.3, N10.4, N11, N12.2, N12.3, N13, N14 | none | `✅` |
 | 06 | Verification close-out | R31.5 | N7.1, N7.2, N10.5, N12.1 | 05 | `✅` |
 | 07 | Explore swipe deck and unlock | R36, R33.7 | N7.3 | none | `✅` |
-| 08 | Release 2 features | R25.14, R37, R38, R39, R40, R41 | N7.4, N8.8, N8.9, N9.5 | none | `⬜` |
-| 10 | Content quality pass | R43 | none | 08 | `⬜` |
-| 11 | AWS refactor | R42.1, R42.3, R42.4 | none | 10 | `⬜` |
-| 12 | Deployment | R42.2, R42.5 | N12.4 | 11 | `⬜` |
+| 13 | Release 2 end to end | R3.7, R9, R10, R13.1–R13.9, R14, R15, R16, R17, R18, R19, R20, R21, R22, R23, R25.14, R37, R38, R39, R40, R41, R43 | N3.4, N3.5, N3.6, N3.7, N3.8, N4.3, N5.3, N5.4, N6.5, N6.6, N6.7, N7.4, N8.8, N8.9, N9.5 | none | `⬜` |
+| 14 | AWS refactor and deployment | R12, R13.10, R24, R42 | N6.2, N6.3, N12.4 | 13 | `⬜` |
 
-**Parallel:** 02 (only its Firefox run left) and 03 can run at the same time; 04 is last and also waits on the backend's 07–09 (content, AWS refactor, deployment).
-
-**Parallel:** none. 04 (all release 2 features, alongside the frontend's release 2 phase) comes next; then 07, 08 and 09 in order. 05 and 06 were folded into 04 and their numbers are retired.
+**Parallel:** 02 (only task 11, the three-engines run, left to verify) and 13 can run at the same time; 14 is last and waits on 13. Numbers 03, 04, 08, 10, 11 and 12 are retired: 03, 08 and 10 were merged into 13, and 04, 11 and 12 into 14 (2026-12-09).
 
 ## 02: Student loop
 
@@ -31,50 +25,20 @@ _Last updated: 2026-12-04_
 - **Done when:** a student goes from sign-up through 3 reflections and the intake to My Journey with no help, every R3–R8 acceptance check passes, and the Lighthouse and accessibility checks pass.
 - **Phase doc:** [phases/02-student-loop/phase.md](phases/02-student-loop/phase.md)
 
-## 03: Release 2 features
+## 13: Release 2 end to end
 
-- **Closes:** R3.7 (locked feed message); R14 (Explore swipe deck, the student home); R15 (Insights tab); R16 (career comparison); R17 (celebration and reflection history); R18 (guides); R19 (who viewed, consent, download my data); R20 (counselor export); R21 (admin student list and deletion); R22 (contact, privacy and terms pages); R23 (dark mode). Also R9 and R10 (counselor and admin portals) and R13 (theme presets), which R20, R21 and R23 build on.
-- **Why here:** the user chose to ship every release 2 feature in one phase, matching the backend's phase 04 (2026-12-04). Explore and the locked feed use backend phase 03 (done); Insights, comparison, guides, privacy, export and deletion use backend 04's endpoints, so those slices wait on them. R2.1 (Explore as home) sits in frozen phase 01; R14.1 builds it.
-- **Done when:** a new student signs up, lands on Explore, swipes 10 cards and reflects (N6.7); every R3.7, R9, R10, R13–R23 acceptance check passes against the dev backend; the theme and dark-preset contrast checks pass (N3.4, N3.8).
-- **Phase doc:** [phases/03-counselor-and-admin-portals/phase.md](phases/03-counselor-and-admin-portals/phase.md) (written for the old portals-only scope: re-run to-phase-doc and to-tasks)
-
-## 04: Deployment
-
-- **Closes:** R12 (production build, deploy folder, nginx front door, HTTPS rehearsal smoke test), R24 (the frontend behind the backend's CloudFront origin). Also checks N6.2 (e2e happy path per role) and N6.3 (CI).
-- **Why here:** the end-to-end work over every page from 01–03. It deploys with the backend's 09, after its content pass (07) and AWS refactor (08). Waits on O3 (which runtime serves Next behind CloudFront), decided with the backend's deployment.
-- **Done when:** the root CI run is green, the local HTTPS rehearsal and `pnpm e2e:smoke` pass on Chromium, Firefox and WebKit, the e2e happy path passes for each role, and the smoke test passes against the CloudFront URL.
+- **Closes:** frontend R3.7 (locked feed), R9 (counselor portal), R10 (admin portal, incl. unlock-rate tile), R13.1–R13.9 (theme presets), R14 (Explore as student home), R15 (Insights tab), R16 (career comparison), R17 (celebration and reflection history), R18 (guides), R19 (who viewed, consent, download my data), R20 (counselor export), R21 (admin students and deletion), R22 (contact, privacy, terms pages), R23 (dark mode); backend R25.14 (privacy version at signup), R37 (self-insight), R38 (comparison), R39 (seeded guides), R40 (access log, consent preview, exports), R41 (admin deletion, restore, daily purge); R43 (content quality pass).
+- **Why here:** the user's goal (2026-12-09): a working end-to-end app where every backend feature is built and wired into the frontend, so each feature's endpoint and screen land together. Explore and the unlock (07) are done. The content pass (R43, D102) comes last in the phase: it checks the explore cards and guides built here and must leave existing swipes and reflections intact. The user dropped D49's wait on 02, so this runs alongside 02's last check. R22 ships placeholder privacy text until O4 is settled. The R41.4 purge runs as a plain job here; its schedule is R42.4 (14).
+- **Done when:** against the dev backend, a new student signs up, lands on Explore, swipes 10 cards, reflects, sees Insights, compares 3 careers, reads a guide and downloads an export holding only their own data; a linked counselor downloads an audit-logged export with no swipes; the admin deactivates and restores a student, and the purge is idempotent (N9.5); the theme works in light and dark on every preset (N3.4, N3.8); every acceptance check of this phase's R-ids passes, the release 2 e2e (N6.7) is green, and the link check reports zero dead links.
 - **Phase doc:** not written yet
 
-## 08: Release 2 features
+## 14: AWS refactor and deployment
 
-- **Closes:** R37 (student self-insight); R38 (comparison of 2–3 reflected careers); R39 (seeded read-only guides); R25.14 and R40 (privacy-policy version at signup, access log, consent preview, student and linked-counselor export); R41 (admin student list, deactivate, restore, daily purge, activity entries).
-- **Why here:** the user chose to ship every release 2 feature in one phase, with the frontend building its screens alongside (2026-12-04). 03's swipes are done, so the export (R40.3, D99) and the purge (R41) can cover them; the purge also covers the privacy fields added in this phase. The Lambda schedule for the purge is R42.4 (08).
-- **Done when:** a seeded student gets insights, compares 3 reflected careers, reads a guide and downloads an export holding only their own data (N8.9); a linked counselor's export has no swipes and is audit-logged; a deactivated student is restored intact, and past `purgeAt` the job removes every row of theirs except anonymized audit rows, twice in a row with nothing extra purged (N9.5); the N7.4 export latency check passes.
-- **Phase doc:** [phases/08-insight-comparison-and-guides/phase.md](phases/08-insight-comparison-and-guides/phase.md) (written for the old, smaller scope: re-run to-phase-doc and to-tasks)
-
-## 10: Content quality pass
-
-- **Closes:** R43 (link and embed check, ≥40 balanced careers, richer experiences, explore cards for a 30-second decision, migration-only content changes).
-- **Why here:** D102 puts it after the release 2 features: it checks and grows explore cards (03) and guides (04), and must leave existing swipes and reflections intact.
-- **Done when:** the link-check script reports zero dead or non-allowlisted links, the catalog meets the R43.2/R43.3 counts, and the dev H2 migrates with data in place.
-- **Phase doc:** not written yet
-
-## 11: AWS refactor
-
-- **Closes:** R42.1 (backend runs on AWS Lambda with SnapStart), R42.3 (sessions and rate limits across instances), R42.4 (the R41.4 purge on a schedule).
-- **Why here:** the user split the old Lambda phase into a refactor and a deployment (2026-12-04). This is the code-side move (D96), after content is final. Waits on O7 (session and rate-limit store, blocks R42.3), decided in this phase.
-- **Done when:** the app runs in a Lambda-style runtime with sessions and rate limits shared across two instances, and the scheduled purge runs the R41.4 job.
-- **Phase doc:** not written yet
-
-## 12: Deployment
-
-- **Closes:** R42.2 (one origin behind CloudFront), R42.5 (smoke test against the deployed stack).
-- **Why here:** last phase of release 2 (D96), after the refactor. Waits on O6 (frontend runtime behind CloudFront, R42.2), decided here with the frontend's deployment phase.
-- **Done when:** the frontend `pnpm e2e:smoke` flow passes against the CloudFront URL, and the first full month's cost is ≤ $20 (N12.4).
+- **Closes:** R42 (backend on Lambda with SnapStart, one origin behind CloudFront, sessions and rate limits across instances, the R41.4 purge on a schedule, smoke test on the deployed stack); R12 (production build, deploy folder, nginx front door, local HTTPS rehearsal); R13.10 (carried-over CI, rehearsal and smoke run, D119); R24 (the frontend behind the CloudFront origin). Also checks N6.2 (e2e happy path per role), N6.3 (CI) and N12.4 (hosting budget).
+- **Why here:** the user merged the AWS refactor and both deployments into one phase (2026-12-09). It needs final code and content from 13 (D96). Waits on O3/O6 (frontend runtime behind CloudFront, the same question asked twice) and O7 (session and rate-limit store, blocks R42.3), both decided here.
+- **Done when:** the root CI run is green, the e2e happy path passes for each role, the scheduled purge runs, sessions and rate limits hold across two instances, `pnpm e2e:smoke` passes against the CloudFront URL, and the first full month's cost is ≤ $20.
 - **Phase doc:** not written yet
 
 ## Not planned
 
-S1 (reflection version history), S2 ("seen it all" screen), S3 (dark mode), S4 ("Forgot password?" help) and S5 (backfilled admin activity) are waiting. Each needs an `amend` that promotes it to In-Scope; S5 also needs backend S6 first.
-
-S10 (manual password reset), S13 (Testcontainers Postgres test), S14 (backfilled `COUNSELOR_CREATED` rows), S15 (phase 2 assignments) and S16 (counselor notes and nudges) are waiting. Each needs an `amend` that promotes it to In-Scope; S13 is the likeliest, alongside the R42 deploy; S14 is paired with frontend S13; S15 comes after release 2; S16 first needs a decision on the read-only counselor rule (R32.4).
+S4 ("Forgot password?" help), S5 (backfilled admin activity), S6 and S15 (phase 2 assignments), S7 and S16 (counselor notes and nudges), S10 (manual password reset), S13 (Testcontainers Postgres test) and S14 (backfilled `COUNSELOR_CREATED` rows) are waiting. Each needs an `amend` that promotes it to In-Scope. S13 is the likeliest, alongside 14; S5 and S14 go together; S6/S15 come after release 2; S7/S16 first need a decision on the read-only counselor rule (R32.4).

@@ -1652,3 +1652,15 @@ Append-only, newest at bottom. Not read by default; grep by ID.
 - **Phase 10:** was phase 07 in iterative-reflection-backend/docs, moved to the next free number.
 - **Phase 11:** was phase 08 in iterative-reflection-backend/docs, moved to the next free number.
 - **Phase 12:** was phase 09 in iterative-reflection-backend/docs, moved to the next free number.
+
+## 2026-12-09: Decisions for phase 13 (D114, D115, D116, D117, D118, D119, D120, D121, D122)
+
+- **D114:** Phase 13's frontend screens are verified by hand on a local deployment, with no new Playwright specs. The developer chose to check the UI personally. Rejected: Playwright e2e against the dev backend for every screen, and running the D55 three-engine split.
+- **D115:** Phase 13 numbers its migrations V40_n for features and V41_n for content. Phase 08, which D107 covered, was merged into 13, and the content pass is kept in its own range. Rejected: one V40_n range for everything.
+- **D116:** Exports are fetched and saved from a blob. This lets a 403 show the R9.5 copy in the page. Rejected: a plain link, where an error lands on a raw response page.
+- **D117:** The purge has no schedule in phase 13. Scheduling belongs to the Lambda move (R42.4). Rejected: a Spring `@Scheduled` cron in the meantime.
+- **D118:** The drag gesture uses hand-written Pointer Events. This adds no dependency. Rejected: a gesture library.
+- **D119:** R13.10 moves to phase 14. Its CI, rehearsal and smoke runs belong with the deployment work. Rejected: running the rehearsal at the end of phase 13.
+- **D120:** The link check is a tagged JUnit test run by hand. It checks the content as migrated and reuses the allowlist config. Rejected: a standalone script that parses the seed SQL.
+- **D121:** Exports and the access log go in a new `privacy` module. This follows D103's insight pattern and keeps `identity` from depending on most other modules. Rejected: assembling the export in `identity`.
+- **D122:** The purge calls each owning module's public delete operation from `admin`, inside one transaction per student. Direct calls make the order and the single transaction explicit (N9.5). Rejected: a synchronous `StudentPurging` event with a listener per module.
