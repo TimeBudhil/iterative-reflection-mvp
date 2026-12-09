@@ -6,7 +6,7 @@
 
 **Covers:** R9.1, R9.2, R9.3, R9.4, R9.5, R9.6
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/13-release-2-end-to-end-t05`)
 
 - [ ] R9.1 and R9.2's criteria hold by hand: Copy puts the code on the clipboard with a toast, Rotate confirms and swaps in a new code
 - [ ] R9.3 and R9.4's criteria hold by hand: the table paginates at 20 with every listed column, and 0 students shows the empty state
