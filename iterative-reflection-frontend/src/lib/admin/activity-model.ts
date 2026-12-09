@@ -30,6 +30,7 @@ const ACTIONS: Record<string, { label: string; detail: (d: Detail) => string }> 
   COUNSELOR_DEACTIVATED: { label: "Counselor deactivated", detail: (d) => `Deactivated counselor ${d.email ?? "?"}` },
   COUNSELOR_REACTIVATED: { label: "Counselor reactivated", detail: (d) => `Reactivated counselor ${d.email ?? "?"}` },
   STUDENT_DEACTIVATED: { label: "Student deactivated", detail: (d) => `Deactivated student #${d.studentId ?? "?"}` },
+  STUDENT_RESTORED: { label: "Student restored", detail: (d) => `Restored student #${d.studentId ?? "?"}` },
 };
 
 export function actionLabel(action: string | undefined): string {

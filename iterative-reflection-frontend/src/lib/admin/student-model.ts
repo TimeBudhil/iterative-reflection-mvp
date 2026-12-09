@@ -31,6 +31,18 @@ export function deactivateConfirmText(name: string): string {
   return `${name} is signed out now and permanently deleted in 30 days. You can restore them until then.`;
 }
 
+/** The confirm dialog's body for restoring a pending student (R21.3). */
+export function restoreConfirmText(name: string): string {
+  return `${name} will be able to sign in again, with everything they had.`;
+}
+
+export const ALREADY_DELETED_MESSAGE = "This student has already been deleted.";
+
+/** A restore that answers 404 means the purge got there first (R21.3). */
+export function isAlreadyDeleted(error: unknown): boolean {
+  return typeof error === "object" && error !== null && (error as { status?: unknown }).status === 404;
+}
+
 type Listing = { id?: number };
 type PageOf<T> = { content: T[] };
 

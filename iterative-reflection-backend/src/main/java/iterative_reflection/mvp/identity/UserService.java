@@ -55,6 +55,13 @@ public interface UserService {
 	 */
 	StudentDeactivation deactivateStudent(long studentId);
 
+	/**
+	 * Brings a pending-deletion STUDENT back to active: status ACTIVE, {@code purgeAt} cleared, account enabled
+	 * (R41.3). Already active: nothing changes. Throws a 404 problem ("This student has already been deleted.") if the
+	 * id is not a student, which is also what a purged student looks like.
+	 */
+	StudentDeactivation restoreStudent(long studentId);
+
 	/** Ids of students pending deletion whose {@code purgeAt} is at or before {@code now} (D94). */
 	java.util.List<Long> purgeableStudentIds(java.time.Instant now);
 

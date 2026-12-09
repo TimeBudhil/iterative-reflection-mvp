@@ -46,4 +46,16 @@ public class AdminStudentController {
 		return result.student();
 	}
 
+	/** Restores a pending student before the purge (R41.3); a purged student is a 404. Logs the student id only. */
+	@PostMapping("/api/admin/students/{id}/restore")
+	@Transactional
+	StudentListing restore(@PathVariable long id, @AuthenticationPrincipal AppUserPrincipal me) {
+		StudentDeactivation result = users.restoreStudent(id);
+		if (result.changed()) {
+			activity.recordAfterCommit(me.id(), AdminActivity.Action.STUDENT_RESTORED,
+					Map.of("studentId", String.valueOf(id)));
+		}
+		return result.student();
+	}
+
 }

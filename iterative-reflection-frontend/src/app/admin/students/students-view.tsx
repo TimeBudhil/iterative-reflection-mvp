@@ -8,12 +8,15 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useAdminStudents, useDeactivateStudent } from "@/lib/admin/students";
+import { useAdminStudents, useDeactivateStudent, useRestoreStudent } from "@/lib/admin/students";
 import {
   STUDENT_SEARCH_DEBOUNCE_MS,
   studentSearchFromParams,
   studentSearchToSearch,
+  ALREADY_DELETED_MESSAGE,
   deactivateConfirmText,
+  isAlreadyDeleted,
+  restoreConfirmText,
   studentStatusLabel,
 } from "@/lib/admin/student-model";
 import type { components } from "@/lib/api/schema";
@@ -29,7 +32,9 @@ export function StudentsView() {
   const [page, setPage] = useState(0);
   const students = useAdminStudents(page, q);
   const deactivate = useDeactivateStudent();
+  const restore = useRestoreStudent();
   const [target, setTarget] = useState<StudentRow | null>(null);
+  const [restoreTarget, setRestoreTarget] = useState<StudentRow | null>(null);
 
   // The URL is the source of truth for the search: the box writes to it after a pause.
   useEffect(() => {
@@ -50,7 +55,12 @@ export function StudentsView() {
     {
       header: "Actions",
       cell: (r) =>
-        r.status === "PENDING_DELETION" ? null : (
+        r.status === "PENDING_DELETION" ? (
+          <Button variant="outline" size="sm" onClick={() => setRestoreTarget(r)}>
+            Restore
+            <span className="sr-only"> {r.displayName}</span>
+          </Button>
+        ) : (
           <Button variant="outline" size="sm" onClick={() => setTarget(r)}>
             Deactivate
             <span className="sr-only"> {r.displayName}</span>
@@ -97,6 +107,30 @@ export function StudentsView() {
               toast.success("Student deactivated");
             },
             onError: () => toast.error("Couldn't deactivate the student. Please try again."),
+          })
+        }
+      />
+      <ConfirmDialog
+        open={restoreTarget !== null}
+        onOpenChange={(o) => !o && setRestoreTarget(null)}
+        title={`Restore ${restoreTarget?.displayName}?`}
+        description={restoreConfirmText(restoreTarget?.displayName ?? "")}
+        confirmLabel="Restore"
+        pending={restore.isPending}
+        onConfirm={() =>
+          restoreTarget &&
+          restore.mutate(restoreTarget.id!, {
+            onSuccess: () => {
+              setRestoreTarget(null);
+              toast.success("Student restored");
+            },
+            onError: (e) => {
+              setRestoreTarget(null);
+              if (isAlreadyDeleted(e)) {
+                toast.error(ALREADY_DELETED_MESSAGE);
+                void students.refetch();
+              } else toast.error("Couldn't restore the student. Please try again.");
+            },
           })
         }
       />
