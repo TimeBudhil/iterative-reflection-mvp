@@ -32,3 +32,18 @@ export function useRevokeCounselor() {
     onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.counselorLinks }),
   });
 }
+
+export function usePreviewCounselor() {
+  return useMutation({
+    mutationFn: async (code: string) =>
+      (await api.GET("/api/counselors/preview", { params: { query: { code } } })).data!,
+  });
+}
+
+export function useAccessLog(page: number) {
+  return useQuery({
+    queryKey: queryKeys.accessLog(page),
+    queryFn: async () =>
+      (await api.GET("/api/students/me/access-log", { params: { query: { pageable: { page, size: 10 } } } })).data!,
+  });
+}

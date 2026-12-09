@@ -171,15 +171,15 @@ _Last updated: 2026-12-09_
 | R13.10 | Carried-over verification | Ships in the same PR: tickets 01, 05 and 22 are verified. A GitHub Actions run of the root CI is green (N6.3). Following the deploy README, `https://localhost` serves the app on Postgres (R12.3, R12.4). `pnpm e2e:smoke` passes on Chromium, Firefox and WebKit (R12.5). The ticket checkboxes are ticked, and anything that had to change is noted in HISTORY.md | `🟡` written, never run; pending the developer (CI, compose rehearsal and HTTPS smoke could not be run in the build environment) |
 
 
-### R14: Explore (`/student/explore`) (release 2) `🟡`
+### R14: Explore (`/student/explore`) (release 2) `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R14.1 | Explore is the student home (D47) | Sign-in, signup and `/` land a student on `/student/explore`, before and after the unlock. Once the deck is exhausted, the home becomes `/student/feed`. "Explore" is the first sidebar item | `✅` |
 | R14.2 | One explore card at a time from `GET /api/explore/next` [B-R12.2] | The card shows the title, hook, tags, "~N min", at most one video or image (sandboxed per N2.4) and up to 2 links (new tab, `rel="noopener noreferrer"`). No list of careers is shown | `✅` |
 | R14.3 | Swipe by gesture, button or key (D53) | Dragging right or the "Interested" button or → sends INTERESTED. Dragging left or "Not for me" or ← sends NOT_FOR_ME [B-R12.3]. The next card appears after the 204. Buttons are disabled while a swipe is pending, so one action sends one request | `🔵` |
-| R14.4 | Undo the last swipe | An "Undo" button after a swipe calls `DELETE /api/explore/swipes/last` [B-R12.5] and brings that card back. It's hidden after an undo until the next swipe | `⬜` |
-| R14.5 | Unlock progress | Until `exploreUnlocked`, Explore always shows "n of 10 swipes to unlock reflection" with a progress bar. The 10th swipe shows a one-time notice "Reflection unlocked" with a link to the feed | `⬜` |
+| R14.4 | Undo the last swipe | An "Undo" button after a swipe calls `DELETE /api/explore/swipes/last` [B-R12.5] and brings that card back. It's hidden after an undo until the next swipe | `🔵` |
+| R14.5 | Unlock progress | Until `exploreUnlocked`, Explore always shows "n of 10 swipes to unlock reflection" with a progress bar. The 10th swipe shows a one-time notice "Reflection unlocked" with a link to the feed | `🔵` |
 | R14.6 | Empty deck | `{card: null, exhausted: true}` shows "You've seen every explore card." with a link to the feed, not an error | `✅` |
 
 ### R15: Insights tab in My Journey (release 2) `✅`
@@ -216,8 +216,8 @@ _Last updated: 2026-12-09_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R19.1 | "Who viewed my data" card in Settings | A `#access` card lists rows from `GET /api/students/me/access-log` [B-R16.1]: counselor name, Allowed/Denied badge and local time, paginated. With none: "No counselor has viewed your data yet." | `🟡` |
-| R19.2 | Consent screen before linking | Entering a code (Settings, R8.5) first calls `GET /api/counselors/preview?code=` [B-R16.2] and shows "<name> will see:" with the list: reflections with scores and open answers, abandoned careers, top interests and intake answers. Only "Link" sends the POST. At signup the same text shows under the code field before submit. 404 and 429 use the R8.5 copy | `🟡` |
+| R19.1 | "Who viewed my data" card in Settings | A `#access` card lists rows from `GET /api/students/me/access-log` [B-R16.1]: counselor name, Allowed/Denied badge and local time, paginated. With none: "No counselor has viewed your data yet." | `🔵` |
+| R19.2 | Consent screen before linking | Entering a code (Settings, R8.5) first calls `GET /api/counselors/preview?code=` [B-R16.2] and shows "<name> will see:" with the list: reflections with scores and open answers, abandoned careers, top interests and intake answers. Only "Link" sends the POST. At signup the same text shows under the code field before submit. 404 and 429 use the R8.5 copy | `🔵` |
 | R19.3 | Download my data | A `#data` card has "Download my data", which saves the [B-R16.3] JSON as `iterative-reflection-export-<date>.json` | `⬜` |
 
 ### R20: Counselor export (release 2) `⬜`
@@ -433,8 +433,8 @@ _Last updated: 2026-12-09_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R40.1 | A student can see who viewed their data | `GET /api/students/me/access-log` returns the R32.6 rows about the student: counselor display name, outcome (allowed/denied) and UTC timestamp, newest first, paginated per N14.1 | `🟡` |
-| R40.2 | Consent preview before linking | `GET /api/counselors/preview?code=` returns the counselor's display name for a valid, active code, so the frontend can show the consent screen. An unknown or deactivated code returns 404 and counts toward the R26.6 rate limit | `🟡` |
+| R40.1 | A student can see who viewed their data | `GET /api/students/me/access-log` returns the R32.6 rows about the student: counselor display name, outcome (allowed/denied) and UTC timestamp, newest first, paginated per N14.1 | `🔵` |
+| R40.2 | Consent preview before linking | `GET /api/counselors/preview?code=` returns the counselor's display name for a valid, active code, so the frontend can show the consent screen. An unknown or deactivated code returns 404 and counts toward the R26.6 rate limit | `🔵` |
 | R40.3 | A student downloads their own data | `GET /api/students/me/export` returns one JSON file (`Content-Disposition: attachment`) with profile (no password hash), counselor links, every reflection with its version history, intake, swipes, abandons and page progress | `⬜` |
 | R40.4 | A linked counselor downloads a student's export (D99) | `GET /api/counselor/students/{id}/export` returns the R40.3 file minus swipes for a linked, active counselor. It writes an R32.6 audit row, including on 403 for an unlinked student. It's a GET, so R32.4 still holds | `⬜` |
 
@@ -465,7 +465,7 @@ _Last updated: 2026-12-09_
 | R43.1 | Every external link and embed in the seed is checked (D85) | A link-check script run over all careers, explore cards and guides reports zero dead links or non-allowlisted hosts. The 27 bls.gov links written from memory are each opened and corrected | `⬜` |
 | R43.2 | A larger, balanced catalog | ≥40 active careers, with ≥3 in each of the 9 clusters (D70), each with a seeded explore card (R36.1) | `✅` |
 | R43.3 | Richer experiences | Every career has ≥4 pages and ≥2 media embeds, and at least one page covers a day in the job and one covers the path into it (education, cost, time) | `🟡` |
-| R43.4 | Explore cards that make a 30-second decision possible | Every hook names what the person actually does all day, in ≤ 2 sentences and ≤ 40 words, with no salary or prestige framing alone. Checked by hand against a written checklist, signed off by the project owner | `⬜` |
+| R43.4 | Explore cards that make a 30-second decision possible | Every hook names what the person actually does all day, in ≤ 2 sentences and ≤ 40 words, with no salary or prestige framing alone. Checked by hand against a written checklist, signed off by the project owner | `🟡` |
 | R43.5 | Content changes stay safe for existing students | New and changed content arrives through new Flyway migrations only (R27.6). Existing reflections, swipes and page progress survive (R27.7, R27.8), shown by migrating the dev H2 with data in place | `⬜` |
 
 ## Stretch
@@ -579,7 +579,7 @@ _Last updated: 2026-12-09_
 | N5.1 | A student finishes the core loop unaided | From a fresh signup, the student reaches a submitted reflection with at most these clicks on top of reading pages: Start → Next × pages → Reflect → Submit | `✅` |
 | N5.2 | Consistent error copy | Every backend status a page can receive (400/401/403/404/409/429/5xx) has written copy (R1–R10). A raw JSON or stack text never shows, and neither does the backend's free-text `detail`. The one exception is per-field `errors[]` messages, which show under their inputs as R1.5 requires | `✅` |
 | N5.3 | No brand look-alikes | Before R13 merges, HISTORY.md records, for each preset, its `primary` + `highlight` pair, the nearest well-known brands that use a similar pairing, and why it isn't a look-alike. Drafted by Claude, signed off by the developer (draft recorded in HISTORY.md under D40–D45, "N5.3 brand check"; developer sign-off pending) | `🟡` brand check drafted; developer sign-off pending |
-| N5.4 | Zero-click start | After signup the student is on Explore and can swipe with no extra click. The unlock progress (R14.5) is visible without scrolling at 1280 px | `⬜` |
+| N5.4 | Zero-click start | After signup the student is on Explore and can swipe with no extra click. The unlock progress (R14.5) is visible without scrolling at 1280 px | `🔵` |
 
 ### N6: Maintainability `🟡`
 

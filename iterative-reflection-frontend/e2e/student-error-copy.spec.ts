@@ -101,7 +101,7 @@ test("failed student writes show written copy only", async ({ page }) => {
     // link counselor by code
     await go(page, s, "/student/settings");
     await page.getByLabel("Join code").fill("ABCD2345", { timeout: 5000 }).catch(() => {});
-    await tryClick(page, page.getByRole("button", { name: "Link counselor" }));
+    await tryClick(page, page.getByRole("button", { name: "Continue" }));
     await page.waitForTimeout(500);
     await expectClean(page, `link counselor @ ${status}`);
 

@@ -15,6 +15,7 @@ export const queryKeys = {
   counselorMe: ["counselor", "me"] as const,
   counselorStudents: (page: number) => ["counselor", "students", page] as const,
   counselorStudent: (id: number | string) => ["counselor", "student", String(id)] as const,
+  accessLog: (page: number) => ["student", "access-log", page] as const,
   counselorLinks: ["student", "counselors"] as const,
   feed: ["feed"] as const,
   exploreNext: ["explore", "next"] as const,

@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ProgressBar } from "@/components/ui/progress-bar";
+import { queryKeys } from "@/lib/query/keys";
+import { useMe, type Me } from "@/lib/session/session";
 import { Button } from "@/components/ui/button";
 import { BlockView } from "@/components/experience/blocks";
 import { RetryPanel } from "@/components/shared/retry-panel";
@@ -15,16 +19,68 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   exploreView,
+  justUnlocked,
   swipeDecision,
+  undoState,
+  unlockProgress,
   type SwipeDirection,
 } from "@/lib/explore/model";
-import { useExploreNext, useSwipe } from "@/lib/explore/queries";
+import { useExploreNext, useSwipe, useUndoSwipe } from "@/lib/explore/queries";
 
 export default function Page() {
   const explore = useExploreNext();
+  const me = useMe();
+  const qc = useQueryClient();
+  const swipe = useSwipe();
+  const undo = useUndoSwipe();
+  const [canUndo, setCanUndo] = useState(false);
+  const [unlockedNotice, setUnlockedNotice] = useState(false);
+  const progress = me.data ? unlockProgress(me.data) : null;
+  const onSwipe = (careerId: number, direction: SwipeDirection) => {
+    const before = qc.getQueryData<Me>(queryKeys.me);
+    swipe.mutate(
+      { careerId, direction },
+      {
+        onSuccess: () => {
+          setCanUndo((c) => undoState(c, "swiped"));
+          if (justUnlocked(before, qc.getQueryData<Me>(queryKeys.me)))
+            setUnlockedNotice(true);
+        },
+      },
+    );
+  };
+  const onUndo = () =>
+    undo.mutate(undefined, {
+      onSuccess: () => setCanUndo((c) => undoState(c, "undone")),
+      onError: () => setCanUndo((c) => undoState(c, "undone")),
+    });
   return (
     <div className="max-w-2xl space-y-4">
       <h1 className="text-2xl font-semibold">Explore</h1>
+      {progress && (
+        <div className="space-y-1.5" data-testid="unlock-progress">
+          <p className="text-sm text-muted-foreground">{progress.label}</p>
+          <ProgressBar
+            fraction={progress.fraction}
+            value={progress.current}
+            max={progress.max}
+            label={progress.label}
+            className="w-full"
+          />
+        </div>
+      )}
+      {unlockedNotice && (
+        <p
+          role="status"
+          data-testid="unlocked-notice"
+          className="rounded-md border p-3 text-sm"
+        >
+          Reflection unlocked.{" "}
+          <Link href="/student/feed" className="underline">
+            Go to the feed
+          </Link>
+        </p>
+      )}
       {explore.isPending ? (
         <Skeleton className="h-48 w-full" aria-label="Loading" />
       ) : explore.isError ? (
@@ -33,15 +89,32 @@ export default function Page() {
           onRetry={() => void explore.refetch()}
         />
       ) : (
-        <ExploreBody data={explore.data} />
+        <ExploreBody
+          data={explore.data}
+          pending={swipe.isPending || undo.isPending}
+          onSwipe={onSwipe}
+          canUndo={canUndo}
+          onUndo={onUndo}
+        />
       )}
     </div>
   );
 }
 
-function ExploreBody({ data }: { data: Parameters<typeof exploreView>[0] }) {
+function ExploreBody({
+  data,
+  pending,
+  onSwipe,
+  canUndo,
+  onUndo,
+}: {
+  data: Parameters<typeof exploreView>[0];
+  pending: boolean;
+  onSwipe: (careerId: number, direction: SwipeDirection) => void;
+  canUndo: boolean;
+  onUndo: () => void;
+}) {
   const view = exploreView(data);
-  const swipe = useSwipe();
   const cardRef = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const [offset, setOffset] = useState(0);
@@ -50,8 +123,8 @@ function ExploreBody({ data }: { data: Parameters<typeof exploreView>[0] }) {
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const careerId = view.kind === "card" ? view.careerId : undefined;
   const send = (direction: SwipeDirection) => {
-    if (careerId === undefined || swipe.isPending) return;
-    swipe.mutate({ careerId, direction });
+    if (careerId === undefined || pending) return;
+    onSwipe(careerId, direction);
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -74,6 +147,16 @@ function ExploreBody({ data }: { data: Parameters<typeof exploreView>[0] }) {
         <Link href="/student/feed" className="underline">
           Go to the feed
         </Link>
+        {canUndo && (
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={pending}
+            onClick={onUndo}
+          >
+            Undo
+          </Button>
+        )}
       </div>
     );
   }
@@ -143,18 +226,28 @@ function ExploreBody({ data }: { data: Parameters<typeof exploreView>[0] }) {
         <Button
           type="button"
           variant="outline"
-          disabled={swipe.isPending}
+          disabled={pending}
           onClick={() => send("NOT_FOR_ME")}
         >
           Not for me
         </Button>
         <Button
           type="button"
-          disabled={swipe.isPending}
+          disabled={pending}
           onClick={() => send("INTERESTED")}
         >
           Interested
         </Button>
+        {canUndo && (
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={pending}
+            onClick={onUndo}
+          >
+            Undo
+          </Button>
+        )}
       </div>
     </div>
   );
