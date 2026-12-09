@@ -27,7 +27,7 @@ async function failUntilRecovered(page: Page, url: string, fail: (route: Route) 
 
 test("R2.3: an expired session goes to /signin?next=<path> with the notice, and sign-in returns there", async ({ page }) => {
   await signIn(page);
-  await expect(page).toHaveURL(/\/student\/feed$/);
+  await expect(page).toHaveURL(/\/student\/explore$/);
   await page.goto("/student/journey");
   await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
 
@@ -72,13 +72,13 @@ for (const [label, next] of [
     await page.getByLabel("Email").fill("student1@demo.example");
     await page.getByLabel("Password").fill("demo");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page).toHaveURL(/localhost:\d+\/student\/feed$/);
+    await expect(page).toHaveURL(/localhost:\d+\/student\/explore$/);
   });
 }
 
 test("R2.6: an unmatched path renders a 404 with a link to the user's home", async ({ page }) => {
   await signIn(page);
-  await expect(page).toHaveURL(/\/student\/feed$/);
+  await expect(page).toHaveURL(/\/student\/explore$/);
   await page.goto("/no/such/page");
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await page.getByTestId("not-found-home").click();
@@ -87,7 +87,7 @@ test("R2.6: an unmatched path renders a 404 with a link to the user's home", asy
 
 test("R2.7: an unexpected 403 with nothing changed shows the no-access panel with a link home", async ({ page }) => {
   await signIn(page);
-  await expect(page).toHaveURL(/\/student\/feed$/);
+  await expect(page).toHaveURL(/\/student\/explore$/);
   await page.route("**/api/auth/signout", (route) =>
     route.fulfill(problem(403, { title: "Forbidden", detail: "Access is denied." })),
   );
@@ -103,7 +103,7 @@ test("R2.7: an unexpected 403 with nothing changed shows the no-access panel wit
 
 test("R2.7: an unexpected 403 after the role changed re-runs the guards instead", async ({ page }) => {
   await signIn(page);
-  await expect(page).toHaveURL(/\/student\/feed$/);
+  await expect(page).toHaveURL(/\/student\/explore$/);
   await page.route("**/api/auth/signout", (route) =>
     route.fulfill(problem(403, { title: "Forbidden" })),
   );
@@ -121,7 +121,7 @@ test("R2.7: an unexpected 403 after the role changed re-runs the guards instead"
 
 test("R11.6: a 5xx shows the retry panel with the request ID and Try again refetches", async ({ page }) => {
   await signIn(page);
-  await expect(page).toHaveURL(/\/student\/feed$/);
+  await expect(page).toHaveURL(/\/student\/explore$/);
   const recover = await failUntilRecovered(page, "**/api/me", (route) =>
     route.fulfill({
       status: 503,
@@ -144,7 +144,7 @@ test("R11.6: a 5xx shows the retry panel with the request ID and Try again refet
 
 test("R11.6: a network failure also shows the retry panel", async ({ page }) => {
   await signIn(page);
-  await expect(page).toHaveURL(/\/student\/feed$/);
+  await expect(page).toHaveURL(/\/student\/explore$/);
   await page.route("**/api/me", (route) => route.abort());
   await page.goto("/student/journey");
   await expect(page.getByTestId("retry-panel")).toContainText("We couldn't reach the server");
@@ -153,7 +153,7 @@ test("R11.6: a network failure also shows the retry panel", async ({ page }) => 
 
 test("data pages show a skeleton while loading", async ({ page }) => {
   await signIn(page);
-  await expect(page).toHaveURL(/\/student\/feed$/);
+  await expect(page).toHaveURL(/\/student\/explore$/);
   await page.route("**/api/me", async (route) => {
     await new Promise((r) => setTimeout(r, 1500));
     await route.continue();
@@ -167,7 +167,7 @@ test("data pages show a skeleton while loading", async ({ page }) => {
 // test and the feed tests below use the feed's data request instead of the /api/me guard fetch.
 test("R2.7: an unexpected 403 after mustChangePassword flipped redirects to /change-password", async ({ page }) => {
   await signIn(page);
-  await expect(page).toHaveURL(/\/student\/feed$/);
+  await expect(page).toHaveURL(/\/student\/explore$/);
   await page.route("**/api/auth/signout", (route) =>
     route.fulfill(problem(403, { title: "Forbidden" })),
   );
@@ -185,7 +185,7 @@ test("R2.7: an unexpected 403 after mustChangePassword flipped redirects to /cha
 
 test("R2.7: an unexpected 403 on a page's own data request shows the no-access panel", async ({ page }) => {
   await signIn(page);
-  await expect(page).toHaveURL(/\/student\/feed$/);
+  await expect(page).toHaveURL(/\/student\/explore$/);
   await page.route("**/api/feed/next", (route) => route.fulfill(problem(403, { title: "Forbidden", detail: "Access is denied." })));
   await page.goto("/student/feed");
   await expect(page.getByTestId("no-access")).toHaveText(/You don't have access to this\./);
@@ -194,7 +194,7 @@ test("R2.7: an unexpected 403 on a page's own data request shows the no-access p
 
 test("a slow feed request shows the skeleton, then the page", async ({ page }) => {
   await signIn(page);
-  await expect(page).toHaveURL(/\/student\/feed$/);
+  await expect(page).toHaveURL(/\/student\/explore$/);
   await page.route("**/api/feed/next", async (route) => {
     await new Promise((r) => setTimeout(r, 1500));
     await route.continue();
@@ -206,7 +206,7 @@ test("a slow feed request shows the skeleton, then the page", async ({ page }) =
 
 test("R11.6: a feed 5xx shows the retry panel with the request ID and Try again refetches", async ({ page }) => {
   await signIn(page);
-  await expect(page).toHaveURL(/\/student\/feed$/);
+  await expect(page).toHaveURL(/\/student\/explore$/);
   const recover = await failUntilRecovered(page, "**/api/feed/next", (route) =>
     route.fulfill({ status: 500, headers: { "X-Request-Id": "req-feed-500" }, contentType: "application/json", body: "{}" }),
   );
@@ -223,7 +223,7 @@ test("R11.6: a feed 5xx shows the retry panel with the request ID and Try again 
 
 test("R11.6: a feed network failure shows the retry panel and Try again refetches", async ({ page }) => {
   await signIn(page);
-  await expect(page).toHaveURL(/\/student\/feed$/);
+  await expect(page).toHaveURL(/\/student\/explore$/);
   const recover = await failUntilRecovered(page, "**/api/feed/next", (route) => route.abort());
   await page.goto("/student/feed");
   const panel = page.getByTestId("retry-panel");
