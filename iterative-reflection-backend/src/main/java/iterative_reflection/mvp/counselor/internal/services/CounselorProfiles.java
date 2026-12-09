@@ -120,7 +120,8 @@ public class CounselorProfiles implements CounselorService {
 	@Transactional(readOnly = true)
 	public boolean canSee(long counselorId, long studentId) {
 		return links.existsByCounselorIdAndStudentIdAndRevokedAtIsNull(counselorId, studentId)
-				&& users.findById(counselorId).map(UserSummary::active).orElse(false);
+				&& users.findById(counselorId).map(UserSummary::active).orElse(false)
+				&& users.findById(studentId).map(UserSummary::active).orElse(false);
 	}
 
 	@Override

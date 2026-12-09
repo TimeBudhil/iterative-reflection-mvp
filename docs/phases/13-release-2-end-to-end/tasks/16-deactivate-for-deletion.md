@@ -8,9 +8,11 @@
 
 **Status:** `🟡` in progress (branch `phase/13-release-2-end-to-end-t16`)
 
-- [ ] HTTP test: R41.2's criterion holds: status and `purgeAt` set, the student's existing session returns 401, and sign-in returns the generic 401
-- [ ] HTTP test: the student drops out of a linked counselor's list, counselor detail returns 403, and pilot metrics no longer count them
-- [ ] HTTP test: a `STUDENT_DEACTIVATED` activity row carries the student id and no name or email
+- [x] HTTP test: R41.2's criterion holds: status and `purgeAt` set, the student's existing session returns 401, and sign-in returns the generic 401
+- [x] HTTP test: the student drops out of a linked counselor's list, counselor detail returns 403, and pilot metrics no longer count them
+- [x] HTTP test: a `STUDENT_DEACTIVATED` activity row carries the student id and no name or email
 - [ ] R21.2's criterion holds by hand: the confirm dialog text, and the status updates without a reload
 - [ ] R21.4 [deactivated] holds by hand: the activity tab shows "Deactivated student #id"
-- [ ] Backend tests, Vitest, typecheck and lint pass
+- [x] Backend tests, Vitest, typecheck and lint pass
+
+_Unverified:_ the two by-hand screen checks (R21.2 confirm dialog and in-place status update, R21.4 "Deactivated student #id" label) were left for the user's end-to-end check; the label wording is covered by a Vitest test.

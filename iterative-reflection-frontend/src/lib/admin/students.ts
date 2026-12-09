@@ -1,8 +1,9 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import { queryKeys } from "@/lib/query/keys";
+import { replaceStudentRow } from "./student-model";
 
 export const STUDENTS_PAGE_SIZE = 20;
 
@@ -17,5 +18,18 @@ export function useAdminStudents(page: number, q: string) {
         })
       ).data!,
     placeholderData: keepPreviousData,
+  });
+}
+
+/** `POST /api/admin/students/{id}/deactivate`; the cached list rows update in place, no refetch needed. */
+export function useDeactivateStudent() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: number) =>
+      (await api.POST("/api/admin/students/{id}/deactivate", { params: { path: { id } } })).data!,
+    onSuccess: (updated) =>
+      qc.setQueriesData({ queryKey: queryKeys.adminStudentsAll }, (old: { content: { id?: number }[] } | undefined) =>
+        replaceStudentRow(old, updated),
+      ),
   });
 }

@@ -48,4 +48,11 @@ public interface UserService {
 	 */
 	Page<StudentListing> searchStudents(String q, Pageable pageable);
 
+	/**
+	 * Marks a STUDENT pending deletion with {@code purgeAt} 30 days out, disables the account (so sign-in gives the
+	 * generic 401, the pilot cohort drops them) and deletes their sessions (D94). Already pending: nothing changes.
+	 * Throws a 404 problem if the id is not a student.
+	 */
+	StudentDeactivation deactivateStudent(long studentId);
+
 }

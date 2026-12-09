@@ -196,16 +196,16 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/students": {
+    "/api/admin/students/{id}/deactivate": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get?: never;
         put?: never;
-        post?: never;
+        post: operations["deactivate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -484,6 +484,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/pilot-metrics": {
         parameters: {
             query?: never;
@@ -674,6 +690,18 @@ export interface components {
         SignInRequest: {
             email: string;
             password: string;
+        };
+        StudentListing: {
+            /** Format: int64 */
+            id?: number;
+            displayName?: string;
+            email?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** @enum {string} */
+            status?: "ACTIVE" | "PENDING_DELETION";
+            /** Format: date-time */
+            purgeAt?: string;
         };
         CreateCounselorRequest: {
             /** Format: email */
@@ -951,6 +979,10 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        PagedModelStudentListing: {
+            content: components["schemas"]["StudentListing"][];
+            page: components["schemas"]["PageMetadata"];
+        };
         PilotMetrics: {
             /** Format: int64 */
             totalStudents?: number;
@@ -985,22 +1017,6 @@ export interface components {
             active?: boolean;
             /** Format: int64 */
             linkedStudentCount?: number;
-        };
-        StudentListing: {
-            /** Format: int64 */
-            id?: number;
-            displayName?: string;
-            email?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            /** @enum {string} */
-            status?: "ACTIVE" | "PENDING_DELETION";
-            /** Format: date-time */
-            purgeAt?: string;
-        };
-        PagedModelStudentListing: {
-            content: components["schemas"]["StudentListing"][];
-            page: components["schemas"]["PageMetadata"];
         };
         PagedModelListItem: {
             content: components["schemas"]["ListItem"][];
@@ -1432,14 +1448,13 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    deactivate: {
         parameters: {
-            query: {
-                q?: string;
-                pageable: components["schemas"]["Pageable"];
-            };
+            query?: never;
             header?: never;
-            path?: never;
+            path: {
+                id: number;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -1450,7 +1465,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PagedModelStudentListing"];
+                    "*/*": components["schemas"]["StudentListing"];
                 };
             };
         };
@@ -1861,6 +1876,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PagedModelVersionView"];
+                };
+            };
+        };
+    };
+    list_3: {
+        parameters: {
+            query: {
+                q?: string;
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PagedModelStudentListing"];
                 };
             };
         };
