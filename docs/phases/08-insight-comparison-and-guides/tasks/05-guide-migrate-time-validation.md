@@ -4,13 +4,13 @@
 
 **Blocked by:** 04
 
-**Covers:** R15.1 [migrate-time validation]
+**Covers:** R39.1 [migrate-time validation]
 
 **Status:** `⬜` ready
 
-- [ ] The existing catalog validation and seed tests still pass using the shared block rules (D48)
-- [ ] The guide validator rejects, over an in-memory guide, a non-allowlisted embed host, an http URL, a TEXT block with a url and a malformed block (D48)
-- [ ] The guide validator rejects a bad slug, a blank title, a blank summary, a guide with no pages, a page gap and an empty page (D48)
+- [ ] The existing catalog validation and seed tests still pass using the shared block rules (D106)
+- [ ] The guide validator rejects, over an in-memory guide, a non-allowlisted embed host, an http URL, a TEXT block with a url and a malformed block (D106)
+- [ ] The guide validator rejects a bad slug, a blank title, a blank summary, a guide with no pages, a page gap and an empty page (D106)
 - [ ] The real seed passes the check and the application starts
-- [ ] An invalid guide present at migrate time fails startup, as the catalog check does (R15.1's criterion holds: validated like R3.3)
-- [ ] The modularity test passes with `guide` depending on `career` only through its public API (D48)
+- [ ] An invalid guide present at migrate time fails startup, as the catalog check does (R39.1's criterion holds: validated like R27.3)
+- [ ] The modularity test passes with `guide` depending on `career` only through its public API (D106)
