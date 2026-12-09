@@ -46,3 +46,29 @@ export function outcomeLabel(outcome: string | undefined): "Allowed" | "Denied" 
 }
 
 export const NO_ACCESS_YET = "No counselor has viewed your data yet.";
+
+/** Where a consent preview stands, as the signup form sees it. */
+export type PreviewState =
+  | { status: "idle" }
+  | { status: "pending" }
+  | { status: "success"; displayName: string }
+  | { status: "error"; httpStatus: number };
+
+export type SignupConsent =
+  | { kind: "none" }
+  | { kind: "loading" }
+  | { kind: "ready"; heading: string; items: readonly string[] }
+  | { kind: "error"; message: string };
+
+/** The consent text under the signup code field (R19.2): nothing without a code, else the name or the R8.5 copy. */
+export function signupConsent(code: string, preview: PreviewState): SignupConsent {
+  if (!normalizeCode(code)) return { kind: "none" };
+  switch (preview.status) {
+    case "success":
+      return { kind: "ready", heading: consentHeading(preview.displayName), items: CONSENT_ITEMS };
+    case "error":
+      return { kind: "error", message: linkErrorMessage(preview.httpStatus) };
+    default:
+      return { kind: "loading" };
+  }
+}

@@ -4,6 +4,7 @@ import iterative_reflection.mvp.counselor.internal.services.LinkAttemptLimiter;
 import iterative_reflection.mvp.counselor.CounselorLink;
 import iterative_reflection.mvp.counselor.CounselorService;
 import iterative_reflection.mvp.identity.AppUserPrincipal;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -58,10 +59,15 @@ public class StudentLinksController {
 	record Preview(String displayName) {
 	}
 
-	/** Consent preview [R40.2]: the counselor's name for a valid code; a miss counts toward the link rate limit. */
+	/**
+	 * Consent preview [R40.2, R19.2]: the counselor's name for a valid code; a miss counts toward the link rate limit,
+	 * per student when signed in, per client address when anonymous (signup has no session yet).
+	 */
 	@GetMapping("/api/counselors/preview")
-	Preview preview(@AuthenticationPrincipal AppUserPrincipal me, @RequestParam @NotBlank @Size(max = 32) String code) {
-		if (limiter.isBlocked(me.id())) {
+	Preview preview(@AuthenticationPrincipal AppUserPrincipal me, HttpServletRequest request,
+			@RequestParam @NotBlank @Size(max = 32) String code) {
+		String ip = request.getRemoteAddr();
+		if (me != null ? limiter.isBlocked(me.id()) : limiter.isBlockedAddress(ip)) {
 			throw tooManyRequests();
 		}
 		try {
@@ -69,7 +75,12 @@ public class StudentLinksController {
 		}
 		catch (ErrorResponseException e) {
 			if (e.getStatusCode().value() == HttpStatus.NOT_FOUND.value()) {
-				limiter.recordFailure(me.id());
+				if (me != null) {
+					limiter.recordFailure(me.id());
+				}
+				else {
+					limiter.recordAddressFailure(ip);
+				}
 			}
 			throw e;
 		}

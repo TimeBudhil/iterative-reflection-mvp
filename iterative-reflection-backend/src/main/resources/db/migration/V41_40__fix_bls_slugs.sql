@@ -1,0 +1,8 @@
+-- R43.1, D85: BLS Occupational Outlook Handbook slugs written from memory that do not exist; corrected to the slugs bls.gov itself serves
+-- (each corrected page was opened and its title confirmed). The pages keep their current titles, only the URL path differs.
+UPDATE content_blocks SET url = 'https://www.bls.gov/ooh/arts-and-design/multimedia-artists-and-animators.htm' WHERE url = 'https://www.bls.gov/ooh/arts-and-design/special-effects-artists-and-animators.htm';
+UPDATE content_blocks SET url = 'https://www.bls.gov/ooh/computer-and-information-technology/web-developers.htm' WHERE url = 'https://www.bls.gov/ooh/computer-and-information-technology/web-developers-and-digital-designers.htm';
+UPDATE content_blocks SET url = 'https://www.bls.gov/ooh/media-and-communication/reporters-correspondents-and-broadcast-news-analysts.htm' WHERE url = 'https://www.bls.gov/ooh/media-and-communication/news-analysts-reporters-and-journalists.htm';
+UPDATE explore_card_blocks SET url = 'https://www.bls.gov/ooh/arts-and-design/multimedia-artists-and-animators.htm' WHERE url = 'https://www.bls.gov/ooh/arts-and-design/special-effects-artists-and-animators.htm';
+UPDATE explore_card_blocks SET url = 'https://www.bls.gov/ooh/computer-and-information-technology/web-developers.htm' WHERE url = 'https://www.bls.gov/ooh/computer-and-information-technology/web-developers-and-digital-designers.htm';
+UPDATE explore_card_blocks SET url = 'https://www.bls.gov/ooh/media-and-communication/reporters-correspondents-and-broadcast-news-analysts.htm' WHERE url = 'https://www.bls.gov/ooh/media-and-communication/news-analysts-reporters-and-journalists.htm';

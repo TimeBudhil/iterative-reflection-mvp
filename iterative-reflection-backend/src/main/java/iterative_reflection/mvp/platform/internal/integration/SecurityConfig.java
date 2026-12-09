@@ -10,6 +10,9 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.authorization.AuthenticatedAuthorizationManager;
+import org.springframework.security.authorization.AuthorityAuthorizationManager;
+import org.springframework.security.authorization.AuthorizationManagers;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -49,6 +52,11 @@ public class SecurityConfig {
 						// shared, read-only content (career pages, reflection prompts) is open to every role
 						.requestMatchers(HttpMethod.GET, "/api/careers/*/experience", "/api/reflection-questions")
 						.hasAnyRole("STUDENT", "COUNSELOR", "ADMIN")
+						// R19.2: signup has no session yet, so the consent preview (a counselor's display name for a
+						// join code, misses rate-limited per client address) is open to anonymous callers and students
+						.requestMatchers(HttpMethod.GET, "/api/counselors/preview")
+						.access(AuthorizationManagers.anyOf(AuthenticatedAuthorizationManager.anonymous(),
+								AuthorityAuthorizationManager.hasRole("STUDENT")))
 						// guides are a student's read-only reading, not gated by the Explore unlock (R39.2)
 						.requestMatchers(HttpMethod.GET, "/api/guides", "/api/guides/*").hasRole("STUDENT")
 						// deny by default to students: any other route reads or writes a student's own data, so a

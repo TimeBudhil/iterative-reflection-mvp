@@ -40,6 +40,17 @@ export function usePreviewCounselor() {
   });
 }
 
+/** Signup consent preview (R19.2): anonymous, runs once the typed code has settled so partial codes don't count as misses. */
+export function useSignupPreview(code: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["counselor-preview", code] as const,
+    queryFn: async () => (await api.GET("/api/counselors/preview", { params: { query: { code } } })).data!,
+    enabled: enabled && code.length > 0,
+    retry: false,
+    staleTime: Infinity,
+  });
+}
+
 export function useAccessLog(page: number) {
   return useQuery({
     queryKey: queryKeys.accessLog(page),

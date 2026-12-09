@@ -14,4 +14,4 @@
 - [ ] R19.2's criterion holds by hand: in Settings only "Link" sends the request after "<name> will see:"; at signup the same text shows under the code field; 404 and 429 use the R8.5 copy
 - [x] Backend tests, Vitest, typecheck and lint pass
 
-_Unverified:_ The two by-hand screen checks (R19.1 card, R19.2 consent flow in Settings and at signup) are left for the user's end-to-end check. At signup the preview endpoint is STUDENT-only and the person has no session yet, so the signup consent text is generic ("Your counselor will see:") rather than naming the counselor. The Playwright specs for the link flow were edited for the new Continue then Link steps but not run (no headless runs).
+_Unverified:_ The two by-hand screen checks (R19.1 card, R19.2 consent flow in Settings and at signup) are left for the user's end-to-end check. The preview is open to anonymous callers (misses rate-limited per client IP), so the signup text names the counselor; that is covered by tests but the screen itself is part of the R19.2 by-hand check. The Playwright specs for the link flow were edited for the new Continue then Link steps but not run (no headless runs).

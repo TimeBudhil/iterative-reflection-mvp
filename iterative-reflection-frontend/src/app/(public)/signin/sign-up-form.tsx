@@ -1,16 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { api } from "@/lib/api/client";
+import { api, ApiError } from "@/lib/api/client";
+import { useSignupPreview } from "@/lib/counselor-links/api";
 import { PRIVACY_VERSION } from "@/lib/site/config";
 import { landingFor } from "@/lib/session/model";
-import { CONSENT_ITEMS, consentHeading } from "@/lib/counselor-links/model";
+import { normalizeCode, signupConsent, type PreviewState } from "@/lib/counselor-links/model";
 import { useSignIn } from "@/lib/session/session";
 import { mapSignupError, TERMS_VERSION, validateSignup, type FieldErrors, type SignupField, type SignupValues } from "@/lib/signup/model";
 
@@ -74,6 +75,22 @@ export function SignUpForm() {
     },
   });
 
+  // look the counselor up once the code stops changing, so half-typed codes are not counted as misses
+  const code = normalizeCode(values.counselorCode);
+  const [settledCode, setSettledCode] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => setSettledCode(code), 600);
+    return () => clearTimeout(t);
+  }, [code]);
+  const lookup = useSignupPreview(settledCode, settledCode === code);
+  const previewState: PreviewState =
+    settledCode !== code || lookup.isPending
+      ? { status: "pending" }
+      : lookup.isError
+        ? { status: "error", httpStatus: lookup.error instanceof ApiError ? lookup.error.status : 0 }
+        : { status: "success", displayName: lookup.data.displayName ?? "" };
+  const consent = signupConsent(values.counselorCode, previewState);
+
   const set = (field: SignupField) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setValues((prev) => ({ ...prev, [field]: e.target.value }));
   const props = (field: SignupField) => ({
@@ -119,15 +136,20 @@ export function SignUpForm() {
       <Field id="counselorCode" label="Counselor code (optional)" error={errors.counselorCode}>
         <Input {...props("counselorCode")} type="text" autoComplete="off" />
       </Field>
-      {values.counselorCode.trim() && (
+      {consent.kind === "ready" && (
         <div className="rounded-md border p-3 text-sm" data-testid="signup-consent">
-          <p className="font-medium">{consentHeading()}</p>
+          <p className="font-medium">{consent.heading}</p>
           <ul className="mt-1 list-disc space-y-1 pl-5">
-            {CONSENT_ITEMS.map((item) => (
+            {consent.items.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
         </div>
+      )}
+      {consent.kind === "error" && (
+        <p role="alert" className="text-sm text-destructive" data-testid="signup-consent-error">
+          {consent.message}
+        </p>
       )}
       <div className="flex items-start gap-2">
         <input
