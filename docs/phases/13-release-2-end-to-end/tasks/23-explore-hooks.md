@@ -6,7 +6,7 @@
 
 **Covers:** R43.4
 
-**Status:** `🟡` in progress (branch `phase/13-release-2-end-to-end-t23`)
+**Status:** `🔵` built, not verified (branch `phase/13-release-2-end-to-end`)
 
 - [x] The written hook checklist exists and is recorded in HISTORY
 - [x] Seed test: every hook is ≤ 2 sentences and ≤ 40 words
