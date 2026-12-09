@@ -94,6 +94,11 @@ public class FeedStateService implements FeedService {
 	}
 
 	@Override
+	public List<TagAffinity> topInterests(long studentId, int n) {
+		return affinity.topPositive(studentId, n);
+	}
+
+	@Override
 	public OptionalLong inProgressCareerId(long studentId) {
 		Set<Long> reflected = reflections.reflectedCareerIds(studentId);
 		return storedCareerId(studentId).filter(id -> !reflected.contains(id))

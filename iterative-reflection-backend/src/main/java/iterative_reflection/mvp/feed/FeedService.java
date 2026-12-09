@@ -22,6 +22,12 @@ public interface FeedService {
 	List<TagAffinity> topAffinities(long studentId, int n);
 
 	/**
+	 * The student's top {@code n} interests: tags whose summed affinity is above zero, highest first (ties by tag id)
+	 * [D104].
+	 */
+	List<TagAffinity> topInterests(long studentId, int n);
+
+	/**
 	 * Abandons an opened career: 409 if no page was viewed (or already reflected / abandoned for good), 404 if unknown
 	 * or inactive. Applies the abandon penalty to each tag and clears the in-progress card, in one transaction.
 	 */

@@ -11,12 +11,18 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { NoAccessPanel } from "@/components/feedback/no-access-panel";
 import { useAccessDenied } from "@/lib/session/access";
 import { navFor, roleHome, settingsHref, type Role } from "@/lib/session/model";
 import { RoleGuard } from "@/components/session/role-guard";
+import { COLOR_MODES, COLOR_MODE_NAMES } from "@/lib/theme/color-mode";
+import { useColorMode } from "@/lib/theme/use-color-mode";
 import { useSignOut, type Me } from "@/lib/session/session";
 
 function PortalSkeleton() {
@@ -37,6 +43,7 @@ function PortalSkeleton() {
 
 function UserMenu({ me }: { me: Me }) {
   const signOut = useSignOut();
+  const [colorMode, setColorMode] = useColorMode();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex w-full items-center justify-between rounded-md px-3 py-2 text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -49,6 +56,16 @@ function UserMenu({ me }: { me: Me }) {
         <DropdownMenuItem asChild>
           <Link href={settingsHref(me.role)}>Settings</Link>
         </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel>Color mode</DropdownMenuLabel>
+        <DropdownMenuRadioGroup value={colorMode} onValueChange={setColorMode}>
+          {COLOR_MODES.map((m) => (
+            <DropdownMenuRadioItem key={m} value={m} onSelect={(e) => e.preventDefault()}>
+              {COLOR_MODE_NAMES[m]}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
         <DropdownMenuItem disabled={signOut.isPending} onSelect={() => signOut.mutate()}>
           Sign out
         </DropdownMenuItem>

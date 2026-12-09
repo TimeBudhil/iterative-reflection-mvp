@@ -260,6 +260,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/students/me/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["insights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/theme": {
         parameters: {
             query?: never;
@@ -677,6 +693,32 @@ export interface components {
             createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
+        };
+        AbandonedCareerView: {
+            /** Format: int64 */
+            careerId?: number;
+            title?: string;
+            /** Format: int32 */
+            lastViewedPage?: number;
+            /** Format: int32 */
+            abandonCount?: number;
+        };
+        InsightsResponse: {
+            topInterests?: components["schemas"]["Interest"][];
+            abandonedCareers?: components["schemas"]["AbandonedCareerView"][];
+            scoreTrends?: components["schemas"]["Month"][];
+        };
+        Interest: {
+            /** Format: int64 */
+            tagId?: number;
+            name?: string;
+            category?: string;
+        };
+        Month: {
+            month?: string;
+            averages?: {
+                [key: string]: number;
+            };
         };
         PagedModelCounselorLink: {
             content: components["schemas"]["CounselorLink"][];
@@ -1437,6 +1479,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PagedModelReflectionView"];
+                };
+            };
+        };
+    };
+    insights: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InsightsResponse"];
                 };
             };
         };

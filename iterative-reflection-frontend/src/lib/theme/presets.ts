@@ -1,3 +1,5 @@
+import { COLOR_MODE_HEAD_SCRIPT } from "./color-mode";
+
 /** The curated theme presets. Colors live in globals.css; the backend stores only the id. */
 export const PRESET_IDS = ["grove", "harbor", "plum", "slate"] as const;
 export type PresetId = (typeof PRESET_IDS)[number];
@@ -46,7 +48,7 @@ function writeThemeHint(id: PresetId): void {
  * Inline script for the document head: sets `data-theme` from the stored hint before first paint.
  * Accepts only known preset ids; any storage failure is swallowed. Built from PRESET_IDS so it can't drift.
  */
-export const THEME_HEAD_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(THEME_HINT_KEY)});if(${JSON.stringify(PRESET_IDS)}.indexOf(t)>-1)document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
+export const THEME_HEAD_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(THEME_HINT_KEY)});if(${JSON.stringify(PRESET_IDS)}.indexOf(t)>-1)document.documentElement.setAttribute("data-theme",t)}catch(e){}${COLOR_MODE_HEAD_SCRIPT}`;
 
 /**
  * The one place that applies a theme to the page: sets `data-theme` on `<html>` and refreshes the no-flash hint.
