@@ -445,7 +445,7 @@ _Last updated: 2026-12-09_
 | R41.1 | The admin lists students (D93) | `GET /api/admin/students?q=` returns display name, email, signup date, status (`ACTIVE` / `PENDING_DELETION`) and `purgeAt`, paginated per N14.1. `q` matches name or email case-insensitively. A non-admin gets 403 | `✅` |
 | R41.2 | The admin deactivates a student for deletion (D94) | `POST /api/admin/students/{id}/deactivate` sets `PENDING_DELETION` with `purgeAt` = now + 30 days. The student's sessions end and sign-in returns the generic 401. The student drops out of counselor lists, counselor detail returns 403, and pilot metrics no longer count them | `🔵` |
 | R41.3 | The admin restores a student within the window | `POST /api/admin/students/{id}/restore` before `purgeAt` returns the student to `ACTIVE` with every row intact. After the purge it returns 404 | `⬜` |
-| R41.4 | A daily job purges students past `purgeAt` | The job hard-deletes the user, reflections and their history, affinity, intake, swipes, abandons, page progress and links. Counselor-view audit rows stay, with the student replaced by a "deleted student" placeholder (no id link, no name). This is the one exception to N9.3 | `⬜` |
+| R41.4 | A daily job purges students past `purgeAt` | The job hard-deletes the user, reflections and their history, affinity, intake, swipes, abandons, page progress and links. Counselor-view audit rows stay, with the student replaced by a "deleted student" placeholder (no id link, no name). This is the one exception to N9.3 | `🔵` |
 | R41.5 | Deletion actions go into the admin activity log | `STUDENT_DEACTIVATED`, `STUDENT_RESTORED` (by the admin) and `STUDENT_PURGED` (by the job, attributed to the system) are written per R35.6/R35.7, with the student id only, never the email or name | `⬜` |
 
 ### R42: AWS Lambda deployment (release 2, last phase) `⬜`
@@ -618,7 +618,7 @@ _Skipped areas:_ reliability/availability (the frontend is a stateless, client-r
 | N8.8 | Minors' data minimization | Only the fields in R25–R33, R35–R41 are stored (R35 holds no student data). Release 2 adds swipes (student, career, direction, UTC timestamp) and `acceptedPrivacyVersion`. The birthdate is used only for the age gate and never persisted (R25.13). No third-party tracking | `🟡` release 2 fields not yet checked |
 | N8.9 | Exports hold only their own student's data | A test exports two seeded students (R40.3, R40.4) and asserts neither file contains the other's id, email, reflections or swipes, and no file contains a password hash | `⬜` |
 
-### N9: Reliability `🟡`
+### N9: Reliability `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -626,7 +626,7 @@ _Skipped areas:_ reliability/availability (the frontend is a stateless, client-r
 | N9.2 | No partial writes on multi-step operations | Reflection + affinity (R30.5) and intake + seeding (R31.4) are transactional, and tests force a failure to prove the rollback | `✅` |
 | N9.3 | Reflection history is never hard-deleted, except by the account purge | Edits create new versions, and no endpoint deletes reflection history. The only path that removes it is the R41.4 purge of a whole account | `✅` |
 | N9.4 | Concurrent edits don't double-count | Reflections and affinity rows use optimistic locking (`@Version`), so a stale edit returns 409. A unique (student, career) constraint means a double-submitted reflection can't create two reflections. A test fires two concurrent submits and asserts that only one counts toward affinity | `✅` |
-| N9.5 | The purge is idempotent and self-healing | Running the R41.4 job twice purges nothing extra. A run that fails part-way leaves no half-deleted student (one transaction per student), and the next daily run purges what was missed | `⬜` |
+| N9.5 | The purge is idempotent and self-healing | Running the R41.4 job twice purges nothing extra. A run that fails part-way leaves no half-deleted student (one transaction per student), and the next daily run purges what was missed | `🔵` |
 
 ### N10: Maintainability & extensibility `✅`
 

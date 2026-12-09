@@ -6,7 +6,7 @@
 
 **Covers:** R41.4, R41.5 [purged], R21.4 [deleted label], N9.5
 
-**Status:** `⬜` ready
+**Status:** `🔵` built, not verified (branch `phase/13-release-2-end-to-end-t17`)
 
 - [x] HTTP test: R41.4's criterion holds: past `purgeAt` the user, reflections and history, affinity, intake, swipes, abandons, page progress and links are gone, and audit rows show the placeholder
 - [x] HTTP test: a student before `purgeAt` and an active student are untouched
