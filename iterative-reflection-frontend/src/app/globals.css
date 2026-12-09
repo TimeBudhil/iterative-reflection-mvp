@@ -87,6 +87,80 @@
   --ring: #2b3038;
 }
 
+/* Dark variants (D48): all 15 slots per preset, applied by the .dark class on <html>. */
+.dark:root,
+.dark[data-theme="grove"] {
+  --background: #111410;
+  --surface: #1a1e18;
+  --foreground: #e9ece6;
+  --muted: #242922;
+  --muted-foreground: #a2a99e;
+  --border: #343a32;
+  --primary: #8fc79b;
+  --primary-foreground: #0e1a10;
+  --highlight: #e5c96b;
+  --highlight-text: #e5c96b;
+  --positive: #20363b;
+  --positive-foreground: #bfe0e6;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --ring: #8fc79b;
+}
+
+.dark[data-theme="harbor"] {
+  --background: #0f1519;
+  --surface: #182026;
+  --foreground: #e6edf0;
+  --muted: #212c33;
+  --muted-foreground: #9eafb8;
+  --border: #2f3d46;
+  --primary: #8ab8d6;
+  --primary-foreground: #0b1822;
+  --highlight: #3aa99f;
+  --highlight-text: #5cc7bc;
+  --positive: #3a3426;
+  --positive-foreground: #efe0bc;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --ring: #8ab8d6;
+}
+
+.dark[data-theme="plum"] {
+  --background: #161015;
+  --surface: #201920;
+  --foreground: #f1e9f0;
+  --muted: #2b212b;
+  --muted-foreground: #b5a5b7;
+  --border: #3d303e;
+  --primary: #d2a1da;
+  --primary-foreground: #1d0f20;
+  --highlight: #e9b96e;
+  --highlight-text: #e9b96e;
+  --positive: #2d2a3d;
+  --positive-foreground: #d9d3f0;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --ring: #d2a1da;
+}
+
+.dark[data-theme="slate"] {
+  --background: #101214;
+  --surface: #191c20;
+  --foreground: #e8eaed;
+  --muted: #23272c;
+  --muted-foreground: #a3a9b1;
+  --border: #343a41;
+  --primary: #b4bcc8;
+  --primary-foreground: #14171b;
+  --highlight: #6f9fd8;
+  --highlight-text: #8fb8ec;
+  --positive: #26312a;
+  --positive-foreground: #cfe0cf;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --ring: #b4bcc8;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);

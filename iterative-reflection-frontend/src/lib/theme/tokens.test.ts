@@ -35,6 +35,11 @@ const PRESETS: { name: string; selector: string }[] = [
   { name: "harbor", selector: '[data-theme="harbor"]' },
   { name: "plum", selector: '[data-theme="plum"]' },
   { name: "slate", selector: '[data-theme="slate"]' },
+  { name: "grove dark", selector: ".dark:root" },
+  { name: "grove dark (by name)", selector: '.dark[data-theme="grove"]' },
+  { name: "harbor dark", selector: '.dark[data-theme="harbor"]' },
+  { name: "plum dark", selector: '.dark[data-theme="plum"]' },
+  { name: "slate dark", selector: '.dark[data-theme="slate"]' },
 ];
 
 /** Pairs (text, ground) that must reach WCAG AA for normal text. */
@@ -59,8 +64,8 @@ function blockFor(selector: string): string {
   return match[1];
 }
 
-function slotValues(selector: string): Record<Slot, string> {
-  const block = blockFor(selector);
+function slotValues(selector: string, source?: string): Record<Slot, string> {
+  const block = source ?? blockFor(selector);
   const out = {} as Record<Slot, string>;
   for (const slot of SLOTS) {
     const m = new RegExp(`--${slot}:\\s*([^;]+);`).exec(block);
@@ -110,6 +115,13 @@ describe.each(PRESETS)("$name MAYBE chip", ({ selector }) => {
   it("a selected verdict's ring (foreground) is a 3:1 indicator against background and surface", () => {
     expect(contrast(v.foreground, v.background)).toBeGreaterThanOrEqual(3);
     expect(contrast(v.foreground, v.surface)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("dark variants", () => {
+  it("fail the check when a slot is removed (R23.1)", () => {
+    const dark = blockFor('.dark[data-theme="harbor"]').replace(/--ring:[^;]+;/, "");
+    expect(() => slotValues('.dark[data-theme="harbor"]', dark)).toThrow(/--ring/);
   });
 });
 
