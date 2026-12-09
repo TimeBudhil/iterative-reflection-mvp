@@ -6,7 +6,7 @@
 
 **Covers:** R43.2, R43.5 [new content through new migrations only]
 
-**Status:** `🟡` in progress (branch `phase/13-release-2-end-to-end-t21`)
+**Status:** `✅` verified (branch `phase/13-release-2-end-to-end`)
 
 - [x] Seed test: ≥40 active careers, ≥3 in each of the 9 clusters, and every active career has an explore card
 - [x] Every new or changed row arrives in a V41 migration that sorts above every version on `main`; no earlier migration is edited
