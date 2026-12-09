@@ -244,13 +244,13 @@ _Last updated: 2026-12-09_
 | R22.3 | One consent checkbox for both | The signup checkbox reads "I agree to the Terms and Privacy Policy" with both links, and the payload adds `acceptedPrivacyVersion = NEXT_PUBLIC_PRIVACY_VERSION` [B-R1.14] | `🟡` |
 | R22.4 | Footer links | `/signin`, `/terms`, `/privacy`, `/contact` and every portal show footer links to Terms, Privacy and Contact | `🟡` |
 
-### R23: Dark mode (release 2) `⬜`
+### R23: Dark mode (release 2) `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R23.1 | Every preset has a dark variant (D48) | `globals.css` defines all 15 slots for each preset under a `.dark` variant. The token check fails if any dark preset is missing a slot. No component changes | `⬜` |
-| R23.2 | Light / Dark / System toggle | The user menu has a three-way control, System by default, following `prefers-color-scheme` live. The choice is stored in `localStorage` (`ir-color-mode`) only, never sent to the backend | `⬜` |
-| R23.3 | No flash of the wrong mode | The R13.3 head script also applies the stored mode before first paint. Playwright: with Dark stored, a reload has the dark class at DOMContentLoaded. If `localStorage` throws, System is used with no error | `⬜` |
+| R23.1 | Every preset has a dark variant (D48) | `globals.css` defines all 15 slots for each preset under a `.dark` variant. The token check fails if any dark preset is missing a slot. No component changes | `🟡` |
+| R23.2 | Light / Dark / System toggle | The user menu has a three-way control, System by default, following `prefers-color-scheme` live. The choice is stored in `localStorage` (`ir-color-mode`) only, never sent to the backend | `🟡` |
+| R23.3 | No flash of the wrong mode | The R13.3 head script also applies the stored mode before first paint. Playwright: with Dark stored, a reload has the dark class at DOMContentLoaded. If `localStorage` throws, System is used with no error | `🟡` |
 
 ### R24: Deploy behind CloudFront (release 2, last phase) `⬜`
 
@@ -562,7 +562,7 @@ _Last updated: 2026-12-09_
 | N3.5 | Theme card is accessible | The R13.5 radios are keyboard operable (arrow keys move, Space selects) and each one's accessible name is the preset name. Swatches and mock cards are `aria-hidden`. Save success/failure toasts are announced, and focus stays on Save | `🔵` |
 | N3.6 | Explore works without gestures | Every swipe has a button and an arrow-key equivalent (R14.3). With `prefers-reduced-motion` the card changes with no slide or fling animation. The axe scan (N3.1) covers `/student/explore` | `⬜` |
 | N3.7 | Charts have text equivalents | The comparison chart (R16.3) and the insights chart (R15.2) each have a table with the same numbers, reachable by screen readers | `⬜` |
-| N3.8 | Dark presets pass AA | The token check (N6.5) asserts the N3.4 text/ground pairs at 4.5:1 for every preset's dark variant, and the axe scan runs `/student/explore` and `/student/journey` in dark mode | `⬜` |
+| N3.8 | Dark presets pass AA | The token check (N6.5) asserts the N3.4 text/ground pairs at 4.5:1 for every preset's dark variant, and the axe scan runs `/student/explore` and `/student/journey` in dark mode | `🟡` |
 
 ### N4: Compatibility `🟡`
 
@@ -589,7 +589,7 @@ _Last updated: 2026-12-09_
 | N6.2 | E2E happy path per role | Playwright, against `./mvnw spring-boot:run` (dev) with the demo accounts (password `demo`). Every run signs up with a unique `e2e+<timestamp>@…` email, and `pnpm e2e:reset` deletes `../iterative-reflection-backend/data` for a clean start. Includes one flow from a clean browser with no cookies (CSRF bootstrap, R11.3): a student signs up, reflects ×3, handles the intake modal, sees My Journey. A counselor views the student's detail. An admin creates a counselor, and that counselor's first sign-in forces a password change | `🔵` |
 | N6.3 | CI | A frontend job in the root `.github/workflows/ci.yml` (Node 24, pnpm through corepack) runs `pnpm lint`, `pnpm typecheck` and `pnpm test` on every push and PR. E2E and smoke run locally (they need the backend) | `🔵` |
 | N6.4 | Config by env | Public values are fixed at build time: `NEXT_PUBLIC_TERMS_VERSION` (default `2026-11-18`). `BACKEND_URL` (default `http://localhost:8080`) is only used by the dev rewrite. The production server needs no runtime env vars, and nothing is hard-coded per environment | `✅` |
-| N6.5 | Color-slot rule and token check | Components and pages use only named color slots (`background`, `surface`, `foreground`, `muted`, `muted-foreground`, `border`, `primary`, `primary-foreground`, `highlight`, `highlight-text`, `positive`, `positive-foreground`, `destructive`, `destructive-foreground`, `ring`) and never raw values. Raw values live only in `globals.css`. A Vitest token check (`src/lib/theme/tokens.test.ts`) reads the slot values per preset, asserts WCAG AA on the text/ground pairs, and fails on hex, `rgb()`, `oklch()`, `hsl()` or Tailwind palette classes in source | `✅` |
+| N6.5 | Color-slot rule and token check | Components and pages use only named color slots (`background`, `surface`, `foreground`, `muted`, `muted-foreground`, `border`, `primary`, `primary-foreground`, `highlight`, `highlight-text`, `positive`, `positive-foreground`, `destructive`, `destructive-foreground`, `ring`) and never raw values. Raw values live only in `globals.css`. A Vitest token check (`src/lib/theme/tokens.test.ts`) reads the slot values per preset, asserts WCAG AA on the text/ground pairs, and fails on hex, `rgb()`, `oklch()`, `hsl()` or Tailwind palette classes in source | `⬜` |
 | N6.6 | Theme e2e | Against the dev stack: the admin selects `harbor`, saves, sees the toast, `<html data-theme="harbor">` and the "Last changed" line, and the activity tab lists the change. A fresh signed-out context then opens `/signin` with `data-theme="harbor"`. The test resets the theme to `grove` afterwards | `🔵` |
 | N6.7 | Release 2 e2e | The N6.2 student flow becomes: signup → Explore × 10 (one undo) → unlock → reflect × 3 → intake → My Journey → Compare. Separate flows cover the counselor export, the admin deactivate/restore, guides and dark mode. Every new page is in the axe scan | `⬜` |
 
