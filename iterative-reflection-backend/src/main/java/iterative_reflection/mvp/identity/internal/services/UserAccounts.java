@@ -86,6 +86,8 @@ public class UserAccounts implements UserService, UserDetailsService {
 		user.ageVerifiedAt = now;
 		user.acceptedTermsVersion = request.acceptedTermsVersion().trim();
 		user.acceptedTermsAt = now;
+		user.acceptedPrivacyVersion = request.acceptedPrivacyVersion().trim();
+		user.acceptedPrivacyAt = now;
 		user.createdAt = now;
 		UserSummary created;
 		try {

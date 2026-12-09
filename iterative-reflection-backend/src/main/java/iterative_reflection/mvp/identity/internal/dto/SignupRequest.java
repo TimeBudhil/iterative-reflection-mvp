@@ -14,5 +14,6 @@ public record SignupRequest(
 		@NotBlank @Size(max = 100) String displayName,
 		@NotNull @Past LocalDate birthdate,
 		@NotBlank @Size(max = 50) String acceptedTermsVersion,
+		@NotBlank @Size(max = 50) String acceptedPrivacyVersion,
 		@Size(max = 32) String counselorCode) {
 }

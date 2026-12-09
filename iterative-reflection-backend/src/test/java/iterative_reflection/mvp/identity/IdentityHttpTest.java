@@ -70,6 +70,25 @@ class IdentityHttpTest extends HttpIntegrationTest {
 	}
 
 	@Test
+	void signupWithoutPrivacyVersionIs400() {
+		String email = uniqueEmail();
+		signup(email, PASSWORD, adult(), "v1", "NOPRIVACY")
+				.expectStatus().isBadRequest()
+				.expectBody().jsonPath("$.errors[?(@.field == 'acceptedPrivacyVersion')]").exists();
+		assertThat(userCount(email)).isZero();
+	}
+
+	@Test
+	void privacyVersionAndUtcTimestampAreStoredNextToTerms() {
+		String email = uniqueEmail();
+		signup(email, PASSWORD, adult(), "v1", null).expectStatus().isCreated();
+		assertThat(jdbc.queryForObject("select accepted_privacy_version from users where email = ?", String.class,
+				email)).isEqualTo("2026-01");
+		assertThat(jdbc.queryForObject("select accepted_privacy_at from users where email = ?", Object.class, email))
+				.isNotNull();
+	}
+
+	@Test
 	void elevenCharacterPasswordIs400AndStoredPasswordIsBcrypt() {
 		String shortEmail = uniqueEmail();
 		signup(shortEmail, "12345678901", adult(), "v1", null)
@@ -212,8 +231,11 @@ class IdentityHttpTest extends HttpIntegrationTest {
 				.append("\"");
 		if (terms != null) {
 			b.append(", \"acceptedTermsVersion\": \"").append(terms).append("\"");
+			if (!(extra != null && extra.contains("NOPRIVACY"))) {
+				b.append(", \"acceptedPrivacyVersion\": \"2026-01\"");
+			}
 		}
-		if (extra != null) {
+		if (extra != null && !extra.contains("NOPRIVACY")) {
 			b.append(", ").append(extra);
 		}
 		return b.append("}").toString();

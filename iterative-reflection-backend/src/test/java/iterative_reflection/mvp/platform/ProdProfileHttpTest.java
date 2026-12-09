@@ -72,7 +72,7 @@ class ProdProfileHttpTest {
 		String email = "secure-cookie@test.example";
 		http.post().uri("/api/auth/signup").headers(csrf).contentType(MediaType.APPLICATION_JSON)
 				.body(Map.of("email", email, "password", "correct horse battery", "displayName", "S",
-						"birthdate", "2000-01-01", "acceptedTermsVersion", "v1"))
+						"birthdate", "2000-01-01", "acceptedTermsVersion", "v1", "acceptedPrivacyVersion", "v1"))
 				.exchange().expectStatus().isCreated();
 		List<String> cookies = http.post().uri("/api/auth/signin").headers(csrf)
 				.contentType(MediaType.APPLICATION_JSON)

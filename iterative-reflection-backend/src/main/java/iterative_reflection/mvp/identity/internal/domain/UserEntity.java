@@ -49,6 +49,12 @@ public class UserEntity {
 	@Column(name = "accepted_terms_at")
 	public Instant acceptedTermsAt;
 
+	@Column(name = "accepted_privacy_version")
+	public String acceptedPrivacyVersion;
+
+	@Column(name = "accepted_privacy_at")
+	public Instant acceptedPrivacyAt;
+
 	@Column(name = "created_at", nullable = false)
 	public Instant createdAt;
 
