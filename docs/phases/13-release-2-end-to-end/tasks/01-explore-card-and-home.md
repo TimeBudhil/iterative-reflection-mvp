@@ -6,7 +6,7 @@
 
 **Covers:** R14.1, R14.2, R14.6, N5.4 [lands on Explore with no extra click]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/13-release-2-end-to-end-t01`)
 
 - [ ] R14.1's criterion holds by hand: sign-in, signup and the root land a student on Explore before and after the unlock, and on the feed once the deck is exhausted
 - [ ] Explore is the first item in the student sidebar
