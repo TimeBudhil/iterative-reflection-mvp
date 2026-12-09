@@ -33,3 +33,16 @@ export function useDeactivateStudent() {
       ),
   });
 }
+
+/** `POST /api/admin/students/{id}/restore`; the cached list rows update in place. A 404 (purged) is the caller's to handle. */
+export function useRestoreStudent() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: number) =>
+      (await api.POST("/api/admin/students/{id}/restore", { params: { path: { id } } })).data!,
+    onSuccess: (updated) =>
+      qc.setQueriesData({ queryKey: queryKeys.adminStudentsAll }, (old: { content: { id?: number }[] } | undefined) =>
+        replaceStudentRow(old, updated),
+      ),
+  });
+}

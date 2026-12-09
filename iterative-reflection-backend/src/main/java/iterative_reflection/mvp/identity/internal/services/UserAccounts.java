@@ -235,6 +235,22 @@ public class UserAccounts implements UserService, UserDetailsService {
 	}
 
 	@Override
+	@Transactional
+	public iterative_reflection.mvp.identity.StudentDeactivation restoreStudent(long studentId) {
+		UserEntity user = users.findById(studentId).filter(u -> u.role == Role.STUDENT)
+				.orElseThrow(() -> problem(HttpStatus.NOT_FOUND, "This student has already been deleted."));
+		boolean changed = user.status == iterative_reflection.mvp.identity.StudentStatus.PENDING_DELETION;
+		if (changed) {
+			user.status = iterative_reflection.mvp.identity.StudentStatus.ACTIVE;
+			user.purgeAt = null;
+			user.active = true;
+			users.saveAndFlush(user);
+		}
+		return new iterative_reflection.mvp.identity.StudentDeactivation(new iterative_reflection.mvp.identity.StudentListing(
+				user.id, user.displayName, user.email, user.createdAt, user.status, user.purgeAt), changed);
+	}
+
+	@Override
 	@Transactional(readOnly = true)
 	public java.util.List<Long> purgeableStudentIds(java.time.Instant now) {
 		return users.purgeableStudentIds(now);

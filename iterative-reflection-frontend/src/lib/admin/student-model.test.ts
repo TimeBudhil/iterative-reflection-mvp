@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deactivateConfirmText, replaceStudentRow, studentSearchFromParams, studentSearchToSearch, studentStatusLabel } from "./student-model";
+import { ALREADY_DELETED_MESSAGE, deactivateConfirmText, isAlreadyDeleted, restoreConfirmText, replaceStudentRow, studentSearchFromParams, studentSearchToSearch, studentStatusLabel } from "./student-model";
 
 const NOW = new Date("2030-01-01T12:00:00Z");
 
@@ -44,5 +44,17 @@ describe("deactivate helpers", () => {
       page: 0,
     });
     expect(replaceStudentRow(undefined, { id: 2 })).toBeUndefined();
+  });
+});
+
+describe("restore copy", () => {
+  it("words the confirm dialog with the student's name", () => {
+    expect(restoreConfirmText("Ada")).toBe("Ada will be able to sign in again, with everything they had.");
+  });
+  it("treats only a 404 as already deleted", () => {
+    expect(isAlreadyDeleted({ status: 404 })).toBe(true);
+    expect(isAlreadyDeleted({ status: 500 })).toBe(false);
+    expect(isAlreadyDeleted(new Error("x"))).toBe(false);
+    expect(ALREADY_DELETED_MESSAGE).toBe("This student has already been deleted.");
   });
 });
