@@ -6,7 +6,7 @@
 
 **Covers:** R41.3, R41.5 [restored], R21.3, R21.4 [restored label]
 
-**Status:** `⬜` ready
+**Status:** `🔵` built, not verified (branch `phase/13-release-2-end-to-end-t18`)
 
 - [x] HTTP test: R41.3's criterion holds: restore before `purgeAt` returns the student to active, they can sign in, and their reflections, links and intake are intact
 - [x] HTTP test: restore after the purge returns 404
