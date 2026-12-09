@@ -159,7 +159,7 @@ test("link-by-code form: a 404 is described and announced", async ({ page }) => 
   await signInToFeed(page, s.email, s.password);
   await page.goto("/student/settings#my-counselors");
   await page.getByLabel("Join code").fill("ZZZZZZZZ");
-  await page.getByRole("button", { name: "Link counselor" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expectErrorsWired(page);
 });
 

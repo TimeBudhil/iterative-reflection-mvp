@@ -276,6 +276,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/students/me/access-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["accessLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/theme": {
         parameters: {
             query?: never;
@@ -380,6 +396,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["next_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/counselors/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["preview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -773,6 +805,16 @@ export interface components {
             content: components["schemas"]["CounselorLink"][];
             page: components["schemas"]["PageMetadata"];
         };
+        AccessLogEntry: {
+            counselorName?: string;
+            outcome?: string;
+            /** Format: date-time */
+            at?: string;
+        };
+        PagedModelAccessLogEntry: {
+            content: components["schemas"]["AccessLogEntry"][];
+            page: components["schemas"]["PageMetadata"];
+        };
         ThemeResponse: {
             presetId?: string;
         };
@@ -838,6 +880,9 @@ export interface components {
             career?: components["schemas"]["CardView"];
             exhausted?: boolean;
             locked?: boolean;
+        };
+        Preview: {
+            displayName?: string;
         };
         PagedModelRow: {
             content: components["schemas"]["Row"][];
@@ -1591,6 +1636,28 @@ export interface operations {
             };
         };
     };
+    accessLog: {
+        parameters: {
+            query: {
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PagedModelAccessLogEntry"];
+                };
+            };
+        };
+    };
     theme: {
         parameters: {
             query?: never;
@@ -1729,6 +1796,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["NextResponse"];
+                };
+            };
+        };
+    };
+    preview: {
+        parameters: {
+            query: {
+                code: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Preview"];
                 };
             };
         };

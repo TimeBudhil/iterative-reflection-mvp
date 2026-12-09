@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatLinkedDate, linkErrorMessage, normalizeCode, revokeDescription } from "./model";
+import { consentHeading, CONSENT_ITEMS, formatLinkedDate, outcomeLabel, linkErrorMessage, normalizeCode, revokeDescription } from "./model";
 
 describe("counselor link model", () => {
   it("normalizes a pasted code", () => {
@@ -16,5 +16,14 @@ describe("counselor link model", () => {
   });
   it("formats the linked date", () => {
     expect(formatLinkedDate("2026-11-18T12:00:00Z")).toMatch(/Nov 18, 2026/);
+  });
+  it("words the consent heading with the counselor's name", () => {
+    expect(consentHeading("Ms. Rivera")).toBe("Ms. Rivera will see:");
+    expect(consentHeading()).toBe("Your counselor will see:");
+    expect(CONSENT_ITEMS).toHaveLength(4);
+  });
+  it("labels audit outcomes", () => {
+    expect(outcomeLabel("ALLOWED")).toBe("Allowed");
+    expect(outcomeLabel("DENIED")).toBe("Denied");
   });
 });

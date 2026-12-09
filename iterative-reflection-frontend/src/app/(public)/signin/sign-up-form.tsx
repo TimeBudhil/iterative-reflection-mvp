@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api/client";
 import { PRIVACY_VERSION } from "@/lib/site/config";
 import { landingFor } from "@/lib/session/model";
+import { CONSENT_ITEMS, consentHeading } from "@/lib/counselor-links/model";
 import { useSignIn } from "@/lib/session/session";
 import { mapSignupError, TERMS_VERSION, validateSignup, type FieldErrors, type SignupField, type SignupValues } from "@/lib/signup/model";
 
@@ -118,6 +119,16 @@ export function SignUpForm() {
       <Field id="counselorCode" label="Counselor code (optional)" error={errors.counselorCode}>
         <Input {...props("counselorCode")} type="text" autoComplete="off" />
       </Field>
+      {values.counselorCode.trim() && (
+        <div className="rounded-md border p-3 text-sm" data-testid="signup-consent">
+          <p className="font-medium">{consentHeading()}</p>
+          <ul className="mt-1 list-disc space-y-1 pl-5">
+            {CONSENT_ITEMS.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="flex items-start gap-2">
         <input
           id="terms"
