@@ -21,6 +21,10 @@ public interface CounselorLinkRepository extends JpaRepository<CounselorLinkEnti
 	java.util.List<Long> findActiveStudentIds(
 			@org.springframework.data.repository.query.Param("counselorId") long counselorId);
 
+	@org.springframework.data.jpa.repository.Modifying
+	@org.springframework.data.jpa.repository.Query("delete from CounselorLinkEntity l where l.studentId = :studentId")
+	void deleteByStudentId(@org.springframework.data.repository.query.Param("studentId") long studentId);
+
 	long countByCounselorIdAndRevokedAtIsNull(long counselorId);
 
 }

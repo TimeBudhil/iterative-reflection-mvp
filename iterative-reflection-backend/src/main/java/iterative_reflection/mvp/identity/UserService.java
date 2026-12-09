@@ -55,4 +55,10 @@ public interface UserService {
 	 */
 	StudentDeactivation deactivateStudent(long studentId);
 
+	/** Ids of students pending deletion whose {@code purgeAt} is at or before {@code now} (D94). */
+	java.util.List<Long> purgeableStudentIds(java.time.Instant now);
+
+	/** Hard-deletes the user row of a pending-deletion student; the caller has deleted everything else (D122). */
+	void deleteStudent(long studentId);
+
 }

@@ -236,6 +236,23 @@ public class UserAccounts implements UserService, UserDetailsService {
 
 	@Override
 	@Transactional(readOnly = true)
+	public java.util.List<Long> purgeableStudentIds(java.time.Instant now) {
+		return users.purgeableStudentIds(now);
+	}
+
+	@Override
+	@Transactional
+	public void deleteStudent(long studentId) {
+		users.findById(studentId)
+				.filter(u -> u.role == Role.STUDENT && u.status == iterative_reflection.mvp.identity.StudentStatus.PENDING_DELETION)
+				.ifPresent(u -> {
+					users.delete(u);
+					users.flush();
+				});
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public Optional<UserSummary> findById(long id) {
 		return users.findById(id).map(UserAccounts::toSummary);
 	}

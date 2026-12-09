@@ -22,7 +22,7 @@ public class AdminActivity {
 	/** The kinds of admin action the log records; the name is what is stored and returned by the API. */
 	public enum Action {
 
-		THEME_CHANGED, COUNSELOR_CREATED, COUNSELOR_DEACTIVATED, COUNSELOR_REACTIVATED, STUDENT_DEACTIVATED
+		THEME_CHANGED, COUNSELOR_CREATED, COUNSELOR_DEACTIVATED, COUNSELOR_REACTIVATED, STUDENT_DEACTIVATED, STUDENT_PURGED
 
 	}
 
@@ -51,16 +51,33 @@ public class AdminActivity {
 		}
 	}
 
+	/** Like {@link #recordAfterCommit} but attributed to the system, not an admin (the purge, D117). */
+	public void recordSystemAfterCommit(Action action, Map<String, String> detail) {
+		runAfterCommit(() -> {
+			try {
+				writer.insertSystem(action.name(), json.writeValueAsString(detail), clock.instant());
+			}
+			catch (RuntimeException e) {
+				log.warn("Admin activity write failed (action={}, requestId={}); the action itself is unaffected",
+						action, MDC.get("requestId"), e);
+			}
+		});
+	}
+
 	/** Writes after the surrounding transaction commits, so a rolled-back action leaves no row. */
 	public void recordAfterCommit(long adminId, Action action, Map<String, String> detail) {
+		runAfterCommit(() -> record(adminId, action, detail));
+	}
+
+	private static void runAfterCommit(Runnable work) {
 		if (!TransactionSynchronizationManager.isSynchronizationActive()) {
-			record(adminId, action, detail);
+			work.run();
 			return;
 		}
 		TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 			@Override
 			public void afterCommit() {
-				record(adminId, action, detail);
+				work.run();
 			}
 		});
 	}

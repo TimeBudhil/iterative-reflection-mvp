@@ -30,6 +30,12 @@ public class AuditLog {
 		repository.insert(counselorId, studentId, allowed ? "ALLOWED" : "DENIED", clock.instant());
 	}
 
+	/** Purge: replaces the student with the deleted-student placeholder in every row. Joins the caller. */
+	@Transactional
+	void anonymizeStudent(long studentId) {
+		repository.anonymizeStudent(studentId);
+	}
+
 	/** Newest first; all students when {@code studentId} is null. */
 	@Transactional(readOnly = true)
 	Page<AuditEntry> find(Long studentId, Pageable pageable) {

@@ -29,6 +29,12 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
 	Page<UserEntity> searchStudents(@org.springframework.data.repository.query.Param("q") String lowerQ,
 			Pageable pageable);
 
+	@org.springframework.data.jpa.repository.Query("""
+			select u.id from UserEntity u where u.role = iterative_reflection.mvp.identity.Role.STUDENT
+			  and u.status = iterative_reflection.mvp.identity.StudentStatus.PENDING_DELETION
+			  and u.purgeAt <= :now order by u.id""")
+	java.util.List<Long> purgeableStudentIds(@org.springframework.data.repository.query.Param("now") java.time.Instant now);
+
 	boolean existsByEmail(String email);
 
 }

@@ -23,6 +23,11 @@ public class AuditRepository {
 				.update();
 	}
 
+	/** Replaces the student with the deleted-student placeholder (a null student id) in every row (R41.4). */
+	public void anonymizeStudent(long studentId) {
+		jdbc.sql("update audit_log set student_id = null where student_id = :s").param("s", studentId).update();
+	}
+
 	/** Newest first; all students when {@code studentId} is null. */
 	public List<AuditEntry> find(Long studentId, int limit, long offset) {
 		String where = studentId == null ? "" : " where student_id = :s";
@@ -33,7 +38,7 @@ public class AuditRepository {
 			rows = rows.param("s", studentId);
 		}
 		return rows.query((rs, n) -> new AuditEntry(rs.getLong("id"), rs.getLong("counselor_id"),
-				rs.getLong("student_id"), rs.getString("outcome"), rs.getTimestamp("at").toInstant())).list();
+				rs.getObject("student_id", Long.class), rs.getString("outcome"), rs.getTimestamp("at").toInstant())).list();
 	}
 
 	public long count(Long studentId) {
