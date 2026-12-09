@@ -226,11 +226,11 @@ _Last updated: 2026-12-09_
 |----|-------------|----------------------|--------|
 | R20.1 | Download a linked student's data | The student detail page (R9.5) has "Download data", which saves the [B-R16.4] JSON. A 403 shows the R9.5 copy | `⬜` |
 
-### R21: Admin students and deletion (`/admin/students`) (release 2) `⬜`
+### R21: Admin students and deletion (`/admin/students`) (release 2) `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R21.1 | Student list | A "Students" sidebar item opens a paginated table from `GET /api/admin/students` [B-R17.1]: name, email, signup date and status (Active, or "Pending deletion: n days left"). A search input sends `?q=` (debounced) and is kept in the URL | `⬜` |
+| R21.1 | Student list | A "Students" sidebar item opens a paginated table from `GET /api/admin/students` [B-R17.1]: name, email, signup date and status (Active, or "Pending deletion: n days left"). A search input sends `?q=` (debounced) and is kept in the URL | `🟡` |
 | R21.2 | Deactivate for deletion | A row action opens a confirm dialog ("<name> is signed out now and permanently deleted in 30 days. You can restore them until then.") and calls the deactivate endpoint [B-R17.2]. The status updates without a reload | `⬜` |
 | R21.3 | Restore | Pending rows have "Restore", with a confirm dialog, calling [B-R17.3]. A 404 (already purged) shows "This student has already been deleted." and refetches | `⬜` |
 | R21.4 | Activity labels | The R13.9 activity tab shows "Deactivated student #id", "Restored student #id" and "Deleted student #id (automatic)" for the new actions [B-R17.5] | `⬜` |
@@ -438,11 +438,11 @@ _Last updated: 2026-12-09_
 | R40.3 | A student downloads their own data | `GET /api/students/me/export` returns one JSON file (`Content-Disposition: attachment`) with profile (no password hash), counselor links, every reflection with its version history, intake, swipes, abandons and page progress | `⬜` |
 | R40.4 | A linked counselor downloads a student's export (D99) | `GET /api/counselor/students/{id}/export` returns the R40.3 file minus swipes for a linked, active counselor. It writes an R32.6 audit row, including on 403 for an unlinked student. It's a GET, so R32.4 still holds | `⬜` |
 
-### R41: Account deletion, run by the admin (release 2) `⬜`
+### R41: Account deletion, run by the admin (release 2) `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R41.1 | The admin lists students (D93) | `GET /api/admin/students?q=` returns display name, email, signup date, status (`ACTIVE` / `PENDING_DELETION`) and `purgeAt`, paginated per N14.1. `q` matches name or email case-insensitively. A non-admin gets 403 | `⬜` |
+| R41.1 | The admin lists students (D93) | `GET /api/admin/students?q=` returns display name, email, signup date, status (`ACTIVE` / `PENDING_DELETION`) and `purgeAt`, paginated per N14.1. `q` matches name or email case-insensitively. A non-admin gets 403 | `🟡` |
 | R41.2 | The admin deactivates a student for deletion (D94) | `POST /api/admin/students/{id}/deactivate` sets `PENDING_DELETION` with `purgeAt` = now + 30 days. The student's sessions end and sign-in returns the generic 401. The student drops out of counselor lists, counselor detail returns 403, and pilot metrics no longer count them | `⬜` |
 | R41.3 | The admin restores a student within the window | `POST /api/admin/students/{id}/restore` before `purgeAt` returns the student to `ACTIVE` with every row intact. After the purge it returns 404 | `⬜` |
 | R41.4 | A daily job purges students past `purgeAt` | The job hard-deletes the user, reflections and their history, affinity, intake, swipes, abandons, page progress and links. Counselor-view audit rows stay, with the student replaced by a "deleted student" placeholder (no id link, no name). This is the one exception to N9.3 | `⬜` |
