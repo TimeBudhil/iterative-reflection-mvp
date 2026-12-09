@@ -184,4 +184,11 @@ public class CounselorProfiles implements CounselorService {
 		return new CounselorProfile(e.userId, e.joinCode);
 	}
 
+	@Override
+	@Transactional
+	public void deleteStudentData(long studentId) {
+		links.deleteByStudentId(studentId);
+		audit.anonymizeStudent(studentId);
+	}
+
 }

@@ -20,6 +20,13 @@ public class AdminActivityWriter {
 		this.jdbc = jdbc;
 	}
 
+	/** A row with no admin: an action the system took on its own. */
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void insertSystem(String action, String detailJson, Instant at) {
+		jdbc.sql("insert into admin_activity (action, detail, created_at) values (:x, :d, :t)").param("x", action)
+				.param("d", detailJson).param("t", Timestamp.from(at)).update();
+	}
+
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void insert(long adminId, String action, String detailJson, Instant at) {
 		jdbc.sql("insert into admin_activity (admin_id, action, detail, created_at) values (:a, :x, :d, :t)")

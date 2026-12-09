@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class AdminActivityReader {
 
-	public record Row(long id, long adminId, String action, String detailJson, Instant createdAt) {
+	public record Row(long id, Long adminId, String action, String detailJson, Instant createdAt) {
 	}
 
 	private final JdbcClient jdbc;
@@ -23,7 +23,7 @@ public class AdminActivityReader {
 		return jdbc.sql("select id, admin_id, action, detail, created_at from admin_activity"
 				+ " order by created_at desc, id desc limit :limit offset :offset")
 				.param("limit", pageable.getPageSize()).param("offset", pageable.getOffset())
-				.query((rs, n) -> new Row(rs.getLong("id"), rs.getLong("admin_id"), rs.getString("action"),
+				.query((rs, n) -> new Row(rs.getLong("id"), rs.getObject("admin_id", Long.class), rs.getString("action"),
 						rs.getString("detail"), rs.getTimestamp("created_at").toInstant()))
 				.list();
 	}

@@ -51,4 +51,10 @@ public interface CounselorService {
 	/** Join code and active linked-student count for each of the given counselor ids that has a profile. */
 	Map<Long, CounselorOverview> overviews(Collection<Long> counselorIds);
 
+	/**
+	 * Purge (D122): deletes the student's links and replaces the student in every audit row with the deleted-student
+	 * placeholder (a null student id; R41.4). Joins the caller's transaction.
+	 */
+	void deleteStudentData(long studentId);
+
 }
