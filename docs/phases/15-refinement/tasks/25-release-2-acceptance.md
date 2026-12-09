@@ -2,7 +2,7 @@
 
 **What to build:** Run the phase's acceptance by hand on a local deployment (D114): the full student flow from signup through Explore, the unlock, reflections, intake, My Journey, Insights, comparison, guides and export, the counselor export, the admin deactivate/restore and purge, and dark mode. Check that only the allowed fields are stored, and that the dev database migrates to the new content with existing data intact.
 
-**Blocked by:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24
+**Blocked by:** 06, 16, 17, 18, 23 (the other tasks it waited on were `✅` in phase 13)
 
 **Covers:** N6.7, N8.8, R43.5 [dev database migrates with data in place]
 

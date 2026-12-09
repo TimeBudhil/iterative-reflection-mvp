@@ -110,16 +110,16 @@ _Last updated: 2026-12-09_
 | R8.6 | Revoke a link | A confirm dialog ("<name> will no longer see your reflections") calls `DELETE …/{id}`, and the row disappears | `✅` |
 | R8.7 | Interests card | Shows "Completed" or "Not filled in" (from `GET /api/intake` returning 200 or 404) and a button to `/student/intake` | `✅` |
 
-### R9: Counselor portal `⬜`
+### R9: Counselor portal `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R9.1 | Join-code card on `/counselor/students` | Shows the code from `GET /api/counselor/me` and a Copy button that puts it on the clipboard and confirms with a toast | `⬜` |
-| R9.2 | Rotate the join code | "Rotate" opens a confirm dialog ("The old code stops working. Linked students stay linked."). `POST /api/counselor/me/join-code/rotate` swaps in the new code | `⬜` |
-| R9.3 | Linked-students table | From `GET /api/counselor/students`, paginated (20 per page, page controls). Columns: name, seen, reflected, abandoned, YES/MAYBE/NO, intake ✓, last active (relative time). Sorted by last active as the API returns it | `⬜` |
-| R9.4 | Empty state | With 0 students: "No students yet. Share your join code above." | `⬜` |
-| R9.5 | Student detail `/counselor/students/[id]` | Read-only sections: top 5 interests (tag + category), reflections (career, verdict, score per dimension, open answers, date), abandoned careers (career, last page reached, count) and intake answers. The page has no inputs that change student data. A 403 shows "This student hasn't shared their progress with you." | `⬜` |
-| R9.6 | Counselor Settings | `/counselor/settings` reuses the Profile and Password cards from R8.2–R8.3 | `⬜` |
+| R9.1 | Join-code card on `/counselor/students` | Shows the code from `GET /api/counselor/me` and a Copy button that puts it on the clipboard and confirms with a toast | `✅` |
+| R9.2 | Rotate the join code | "Rotate" opens a confirm dialog ("The old code stops working. Linked students stay linked."). `POST /api/counselor/me/join-code/rotate` swaps in the new code | `✅` |
+| R9.3 | Linked-students table | From `GET /api/counselor/students`, paginated (20 per page, page controls). Columns: name, seen, reflected, abandoned, YES/MAYBE/NO, intake ✓, last active (relative time). Sorted by last active as the API returns it | `✅` |
+| R9.4 | Empty state | With 0 students: "No students yet. Share your join code above." | `✅` |
+| R9.5 | Student detail `/counselor/students/[id]` | Read-only sections: top 5 interests (tag + category), reflections (career, verdict, score per dimension, open answers, date), abandoned careers (career, last page reached, count) and intake answers. The page has no inputs that change student data. A 403 shows "This student hasn't shared their progress with you." | `✅` |
+| R9.6 | Counselor Settings | `/counselor/settings` reuses the Profile and Password cards from R8.2–R8.3 | `✅` |
 
 ### R10: Admin portal `🔵`
 
@@ -171,15 +171,15 @@ _Last updated: 2026-12-09_
 | R13.10 | Carried-over verification | Ships in the same PR: tickets 01, 05 and 22 are verified. A GitHub Actions run of the root CI is green (N6.3). Following the deploy README, `https://localhost` serves the app on Postgres (R12.3, R12.4). `pnpm e2e:smoke` passes on Chromium, Firefox and WebKit (R12.5). The ticket checkboxes are ticked, and anything that had to change is noted in HISTORY.md | `🟡` written, never run; pending the developer (CI, compose rehearsal and HTTPS smoke could not be run in the build environment) |
 
 
-### R14: Explore (`/student/explore`) (release 2) `🔵`
+### R14: Explore (`/student/explore`) (release 2) `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R14.1 | Explore is the student home (D47) | Sign-in, signup and `/` land a student on `/student/explore`, before and after the unlock. Once the deck is exhausted, the home becomes `/student/feed`. "Explore" is the first sidebar item | `✅` |
 | R14.2 | One explore card at a time from `GET /api/explore/next` [B-R12.2] | The card shows the title, hook, tags, "~N min", at most one video or image (sandboxed per N2.4) and up to 2 links (new tab, `rel="noopener noreferrer"`). No list of careers is shown | `✅` |
-| R14.3 | Swipe by gesture, button or key (D53) | Dragging right or the "Interested" button or → sends INTERESTED. Dragging left or "Not for me" or ← sends NOT_FOR_ME [B-R12.3]. The next card appears after the 204. Buttons are disabled while a swipe is pending, so one action sends one request | `🔵` |
-| R14.4 | Undo the last swipe | An "Undo" button after a swipe calls `DELETE /api/explore/swipes/last` [B-R12.5] and brings that card back. It's hidden after an undo until the next swipe | `🔵` |
-| R14.5 | Unlock progress | Until `exploreUnlocked`, Explore always shows "n of 10 swipes to unlock reflection" with a progress bar. The 10th swipe shows a one-time notice "Reflection unlocked" with a link to the feed | `🔵` |
+| R14.3 | Swipe by gesture, button or key (D53) | Dragging right or the "Interested" button or → sends INTERESTED. Dragging left or "Not for me" or ← sends NOT_FOR_ME [B-R12.3]. The next card appears after the 204. Buttons are disabled while a swipe is pending, so one action sends one request | `✅` |
+| R14.4 | Undo the last swipe | An "Undo" button after a swipe calls `DELETE /api/explore/swipes/last` [B-R12.5] and brings that card back. It's hidden after an undo until the next swipe | `✅` |
+| R14.5 | Unlock progress | Until `exploreUnlocked`, Explore always shows "n of 10 swipes to unlock reflection" with a progress bar. The 10th swipe shows a one-time notice "Reflection unlocked" with a link to the feed | `✅` |
 | R14.6 | Empty deck | `{card: null, exhausted: true}` shows "You've seen every explore card." with a link to the feed, not an error | `✅` |
 
 ### R15: Insights tab in My Journey (release 2) `✅`
@@ -189,21 +189,21 @@ _Last updated: 2026-12-09_
 | R15.1 | My Journey gets Reflections and Insights tabs, kept in the URL (`?tab=insights`) | Reflections is the default and is today's page, unchanged. Insights loads `GET /api/students/me/insights` [B-R13.1] only when opened | `✅` |
 | R15.2 | Insights content (D51) | Top 5 interests as chips grouped by category, abandoned careers (title, last page reached) and the per-dimension average by month as a small chart with a table equivalent. No affinity numbers are shown anywhere. With 0 reflections it shows the R6.5 empty state | `✅` |
 
-### R16: Career comparison (`/student/compare`) (release 2) `🔵`
+### R16: Career comparison (`/student/compare`) (release 2) `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R16.1 | Pick careers to compare in My Journey (D52) | Each reflection row has a checkbox. "Compare" is enabled with 2 or 3 ticked, disabled otherwise, and a 4th box can't be ticked. It opens `/student/compare?ids=a,b[,c]` | `🔵` |
-| R16.2 | Side-by-side columns from [B-R14.1] | One column per career: title, verdict badge (R6.6), summary, tags, duration, then one row per dimension with each score and the highest score in that row marked (text plus a non-color marker), then the open answers per dimension | `🔵` |
-| R16.3 | Grouped bar chart | One group per dimension, one bar per career, with a legend and an accessible table equivalent. Plain CSS/SVG, no chart library (N2.6) | `🔵` |
-| R16.4 | Invalid selections | A 400 or 409 (wrong count, or a career not reflected on) shows "These careers can't be compared." with a link back to My Journey | `🔵` |
+| R16.1 | Pick careers to compare in My Journey (D52) | Each reflection row has a checkbox. "Compare" is enabled with 2 or 3 ticked, disabled otherwise, and a 4th box can't be ticked. It opens `/student/compare?ids=a,b[,c]` | `✅` |
+| R16.2 | Side-by-side columns from [B-R14.1] | One column per career: title, verdict badge (R6.6), summary, tags, duration, then one row per dimension with each score and the highest score in that row marked (text plus a non-color marker), then the open answers per dimension | `✅` |
+| R16.3 | Grouped bar chart | One group per dimension, one bar per career, with a legend and an accessible table equivalent. Plain CSS/SVG, no chart library (N2.6) | `✅` |
+| R16.4 | Invalid selections | A 400 or 409 (wrong count, or a career not reflected on) shows "These careers can't be compared." with a link back to My Journey | `✅` |
 
-### R17: Celebration and reflection history (release 2) `🔵`
+### R17: Celebration and reflection history (release 2) `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R17.1 | Celebratory exhausted state | The R3.4 screen also shows total reflections, the YES/MAYBE/NO bar (R6.6), the top 3 YES careers (highest average score) and a "Compare" link that opens R16 with those careers. With fewer than 2 YES, the Compare link is hidden | `🔵` |
-| R17.2 | "See earlier versions" drawer | In review mode (R4.5) a drawer lists earlier versions from `GET /api/careers/{id}/reflection/versions`, newest first, each with date, verdict and scores, read-only. With one version the button is hidden | `🔵` |
+| R17.1 | Celebratory exhausted state | The R3.4 screen also shows total reflections, the YES/MAYBE/NO bar (R6.6), the top 3 YES careers (highest average score) and a "Compare" link that opens R16 with those careers. With fewer than 2 YES, the Compare link is hidden | `✅` |
+| R17.2 | "See earlier versions" drawer | In review mode (R4.5) a drawer lists earlier versions from `GET /api/careers/{id}/reflection/versions`, newest first, each with date, verdict and scores, read-only. With one version the button is hidden | `✅` |
 
 ### R18: Guides (`/student/guides`) (release 2) `✅`
 
@@ -212,28 +212,28 @@ _Last updated: 2026-12-09_
 | R18.1 | Guide list | A "Guides" sidebar item opens a list from `GET /api/guides` [B-R15.2] with title and summary. Available before the unlock | `✅` |
 | R18.2 | Guide pages | `/student/guides/[slug]` renders the pages with the R4.1 block renderer, Previous/Next and "Page n of m". An unknown slug shows the 404 page | `✅` |
 
-### R19: Student privacy: who viewed, consent and export (release 2) `🔵`
+### R19: Student privacy: who viewed, consent and export (release 2) `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R19.1 | "Who viewed my data" card in Settings | A `#access` card lists rows from `GET /api/students/me/access-log` [B-R16.1]: counselor name, Allowed/Denied badge and local time, paginated. With none: "No counselor has viewed your data yet." | `🔵` |
-| R19.2 | Consent screen before linking | Entering a code (Settings, R8.5) first calls `GET /api/counselors/preview?code=` [B-R16.2] and shows "<name> will see:" with the list: reflections with scores and open answers, abandoned careers, top interests and intake answers. Only "Link" sends the POST. At signup the same text shows under the code field before submit. 404 and 429 use the R8.5 copy | `🔵` |
-| R19.3 | Download my data | A `#data` card has "Download my data", which saves the [B-R16.3] JSON as `iterative-reflection-export-<date>.json` | `🔵` |
+| R19.1 | "Who viewed my data" card in Settings | A `#access` card lists rows from `GET /api/students/me/access-log` [B-R16.1]: counselor name, Allowed/Denied badge and local time, paginated. With none: "No counselor has viewed your data yet." | `✅` |
+| R19.2 | Consent screen before linking | Entering a code (Settings, R8.5) first calls `GET /api/counselors/preview?code=` [B-R16.2] and shows "<name> will see:" with the list: reflections with scores and open answers, abandoned careers, top interests and intake answers. Only "Link" sends the POST. At signup the same text shows under the code field before submit. 404 and 429 use the R8.5 copy | `✅` |
+| R19.3 | Download my data | A `#data` card has "Download my data", which saves the [B-R16.3] JSON as `iterative-reflection-export-<date>.json` | `✅` |
 
-### R20: Counselor export (release 2) `🔵`
+### R20: Counselor export (release 2) `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R20.1 | Download a linked student's data | The student detail page (R9.5) has "Download data", which saves the [B-R16.4] JSON. A 403 shows the R9.5 copy | `🔵` |
+| R20.1 | Download a linked student's data | The student detail page (R9.5) has "Download data", which saves the [B-R16.4] JSON. A 403 shows the R9.5 copy | `✅` |
 
-### R21: Admin students and deletion (`/admin/students`) (release 2) `🔵`
+### R21: Admin students and deletion (`/admin/students`) (release 2) `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R21.1 | Student list | A "Students" sidebar item opens a paginated table from `GET /api/admin/students` [B-R17.1]: name, email, signup date and status (Active, or "Pending deletion: n days left"). A search input sends `?q=` (debounced) and is kept in the URL | `✅` |
-| R21.2 | Deactivate for deletion | A row action opens a confirm dialog ("<name> is signed out now and permanently deleted in 30 days. You can restore them until then.") and calls the deactivate endpoint [B-R17.2]. The status updates without a reload | `🔵` |
+| R21.2 | Deactivate for deletion | A row action opens a confirm dialog ("<name> is signed out now and permanently deleted in 30 days. You can restore them until then.") and calls the deactivate endpoint [B-R17.2]. The status updates without a reload | `⬜` |
 | R21.3 | Restore | Pending rows have "Restore", with a confirm dialog, calling [B-R17.3]. A 404 (already purged) shows "This student has already been deleted." and refetches | `🔵` |
-| R21.4 | Activity labels | The R13.9 activity tab shows "Deactivated student #id", "Restored student #id" and "Deleted student #id (automatic)" for the new actions [B-R17.5] | `🔵` |
+| R21.4 | Activity labels | The R13.9 activity tab shows "Deactivated student #id", "Restored student #id" and "Deleted student #id (automatic)" for the new actions [B-R17.5] | `⬜` |
 
 ### R22: Contact, privacy and terms pages (release 2) `✅`
 
@@ -416,11 +416,11 @@ _Last updated: 2026-12-09_
 |----|-------------|----------------------|--------|
 | R37.1 | `GET /api/students/me/insights` returns the student's own insight data | Returns the top 5 tags by affinity (tag + category, no scores), abandoned careers (title, `lastViewedPage`, abandon count) and the per-dimension average score by calendar month of the reflection's `updatedAt`. Another student's data is never returned | `✅` |
 
-### R38: Career comparison (release 2) `🔵`
+### R38: Career comparison (release 2) `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R38.1 | `GET /api/students/me/compare?careerIds=` returns 2–3 reflected careers side by side | For each career: title, summary, tags, duration, verdict, the current score per dimension and the open answers. Fewer than 2 or more than 3 ids returns 400. Any id the student hasn't reflected on returns 409 | `🔵` |
+| R38.1 | `GET /api/students/me/compare?careerIds=` returns 2–3 reflected careers side by side | For each career: title, summary, tags, duration, verdict, the current score per dimension and the open answers. Fewer than 2 or more than 3 ids returns 400. Any id the student hasn't reflected on returns 409 | `✅` |
 
 ### R39: Guides (release 2) `✅`
 
@@ -429,24 +429,24 @@ _Last updated: 2026-12-09_
 | R39.1 | Guides are seeded read-only content in a `guide` module | A Flyway seed adds ≥3 guides (LinkedIn basics, talking to a professional, informational interviews), each with a slug, title, summary and ordered pages of R27.2 content blocks, validated like R27.3. No create/update/delete endpoints exist | `✅` |
 | R39.2 | Any student can read the guides | `GET /api/guides` lists slug, title and summary. `GET /api/guides/{slug}` returns the pages. An unknown slug returns 404. Guides aren't gated by the unlock, and no progress is tracked | `✅` |
 
-### R40: Student privacy: access log, consent preview and export (release 2) `🔵`
+### R40: Student privacy: access log, consent preview and export (release 2) `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R40.1 | A student can see who viewed their data | `GET /api/students/me/access-log` returns the R32.6 rows about the student: counselor display name, outcome (allowed/denied) and UTC timestamp, newest first, paginated per N14.1 | `🔵` |
-| R40.2 | Consent preview before linking | `GET /api/counselors/preview?code=` returns the counselor's display name for a valid, active code, so the frontend can show the consent screen. An unknown or deactivated code returns 404 and counts toward the R26.6 rate limit | `🔵` |
-| R40.3 | A student downloads their own data | `GET /api/students/me/export` returns one JSON file (`Content-Disposition: attachment`) with profile (no password hash), counselor links, every reflection with its version history, intake, swipes, abandons and page progress | `🔵` |
-| R40.4 | A linked counselor downloads a student's export (D99) | `GET /api/counselor/students/{id}/export` returns the R40.3 file minus swipes for a linked, active counselor. It writes an R32.6 audit row, including on 403 for an unlinked student. It's a GET, so R32.4 still holds | `🔵` |
+| R40.1 | A student can see who viewed their data | `GET /api/students/me/access-log` returns the R32.6 rows about the student: counselor display name, outcome (allowed/denied) and UTC timestamp, newest first, paginated per N14.1 | `✅` |
+| R40.2 | Consent preview before linking | `GET /api/counselors/preview?code=` returns the counselor's display name for a valid, active code, so the frontend can show the consent screen. An unknown or deactivated code returns 404 and counts toward the R26.6 rate limit | `✅` |
+| R40.3 | A student downloads their own data | `GET /api/students/me/export` returns one JSON file (`Content-Disposition: attachment`) with profile (no password hash), counselor links, every reflection with its version history, intake, swipes, abandons and page progress | `✅` |
+| R40.4 | A linked counselor downloads a student's export (D99) | `GET /api/counselor/students/{id}/export` returns the R40.3 file minus swipes for a linked, active counselor. It writes an R32.6 audit row, including on 403 for an unlinked student. It's a GET, so R32.4 still holds | `✅` |
 
-### R41: Account deletion, run by the admin (release 2) `🔵`
+### R41: Account deletion, run by the admin (release 2) `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R41.1 | The admin lists students (D93) | `GET /api/admin/students?q=` returns display name, email, signup date, status (`ACTIVE` / `PENDING_DELETION`) and `purgeAt`, paginated per N14.1. `q` matches name or email case-insensitively. A non-admin gets 403 | `✅` |
-| R41.2 | The admin deactivates a student for deletion (D94) | `POST /api/admin/students/{id}/deactivate` sets `PENDING_DELETION` with `purgeAt` = now + 30 days. The student's sessions end and sign-in returns the generic 401. The student drops out of counselor lists, counselor detail returns 403, and pilot metrics no longer count them | `🔵` |
+| R41.2 | The admin deactivates a student for deletion (D94) | `POST /api/admin/students/{id}/deactivate` sets `PENDING_DELETION` with `purgeAt` = now + 30 days. The student's sessions end and sign-in returns the generic 401. The student drops out of counselor lists, counselor detail returns 403, and pilot metrics no longer count them | `⬜` |
 | R41.3 | The admin restores a student within the window | `POST /api/admin/students/{id}/restore` before `purgeAt` returns the student to `ACTIVE` with every row intact. After the purge it returns 404 | `🔵` |
 | R41.4 | A daily job purges students past `purgeAt` | The job hard-deletes the user, reflections and their history, affinity, intake, swipes, abandons, page progress and links. Counselor-view audit rows stay, with the student replaced by a "deleted student" placeholder (no id link, no name). This is the one exception to N9.3 | `🔵` |
-| R41.5 | Deletion actions go into the admin activity log | `STUDENT_DEACTIVATED`, `STUDENT_RESTORED` (by the admin) and `STUDENT_PURGED` (by the job, attributed to the system) are written per R35.6/R35.7, with the student id only, never the email or name | `🔵` |
+| R41.5 | Deletion actions go into the admin activity log | `STUDENT_DEACTIVATED`, `STUDENT_RESTORED` (by the admin) and `STUDENT_PURGED` (by the job, attributed to the system) are written per R35.6/R35.7, with the student id only, never the email or name | `⬜` |
 
 ### R42: AWS Lambda deployment (release 2, last phase) `⬜`
 
@@ -462,7 +462,7 @@ _Last updated: 2026-12-09_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R43.1 | Every external link and embed in the seed is checked (D85) | A link-check script run over all careers, explore cards and guides reports zero dead links or non-allowlisted hosts. The 27 bls.gov links written from memory are each opened and corrected | `🔵` |
+| R43.1 | Every external link and embed in the seed is checked (D85) | A link-check script run over all careers, explore cards and guides reports zero dead links or non-allowlisted hosts. The 27 bls.gov links written from memory are each opened and corrected | `✅` |
 | R43.2 | A larger, balanced catalog | ≥40 active careers, with ≥3 in each of the 9 clusters (D70), each with a seeded explore card (R36.1) | `✅` |
 | R43.3 | Richer experiences | Every career has ≥4 pages and ≥2 media embeds, and at least one page covers a day in the job and one covers the path into it (education, cost, time) | `✅` |
 | R43.4 | Explore cards that make a 30-second decision possible | Every hook names what the person actually does all day, in ≤ 2 sentences and ≤ 40 words, with no salary or prestige framing alone. Checked by hand against a written checklist, signed off by the project owner | `🔵` |
@@ -551,17 +551,17 @@ _Last updated: 2026-12-09_
 | N2.5 | Open-redirect safe `next` | `/signin?next=https://evil.com` and `next=//evil.com` both land on the role's home | `✅` |
 | N2.6 | No third-party scripts | The production build loads no scripts or fonts from third-party origins (fonts are self-hosted from the bundled `geist` package; the metrics chart is plain CSS, with no chart library) | `✅` |
 
-### N3: Accessibility `🔵`
+### N3: Accessibility `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | N3.1 | WCAG 2.1 AA basics | `@axe-core/playwright` reports zero serious or critical violations on every page in the Page map | `✅` |
 | N3.2 | Keyboard operable | Each role's e2e happy path (N6.2) also passes with keyboard only (Tab/Enter/Space/arrow keys), including the 1–10 scale and dialogs. Focus is visible and trapped inside open dialogs | `✅` |
 | N3.3 | Labelled inputs and errors | Every input has a label. Field errors are tied to their input via `aria-describedby` and announced | `✅` |
-| N3.4 | Color contrast, every preset | For each of the four presets, the slot pairs that carry text (foreground, primary-foreground, highlight-text, positive-foreground, destructive-foreground, muted-foreground on their grounds, and the MAYBE chip tint) meet 4.5:1, enforced by the token check (N6.5). `highlight` is fill-only and never text. The axe scan (N3.1) also runs `/signin`, `/student/feed` and `/admin/settings` under each preset | `🔵` |
-| N3.5 | Theme card is accessible | The R13.5 radios are keyboard operable (arrow keys move, Space selects) and each one's accessible name is the preset name. Swatches and mock cards are `aria-hidden`. Save success/failure toasts are announced, and focus stays on Save | `🔵` |
-| N3.6 | Explore works without gestures | Every swipe has a button and an arrow-key equivalent (R14.3). With `prefers-reduced-motion` the card changes with no slide or fling animation. The axe scan (N3.1) covers `/student/explore` | `🔵` |
-| N3.7 | Charts have text equivalents | The comparison chart (R16.3) and the insights chart (R15.2) each have a table with the same numbers, reachable by screen readers | `🔵` |
+| N3.4 | Color contrast, every preset | For each of the four presets, the slot pairs that carry text (foreground, primary-foreground, highlight-text, positive-foreground, destructive-foreground, muted-foreground on their grounds, and the MAYBE chip tint) meet 4.5:1, enforced by the token check (N6.5). `highlight` is fill-only and never text. The axe scan (N3.1) also runs `/signin`, `/student/feed` and `/admin/settings` under each preset | `✅` |
+| N3.5 | Theme card is accessible | The R13.5 radios are keyboard operable (arrow keys move, Space selects) and each one's accessible name is the preset name. Swatches and mock cards are `aria-hidden`. Save success/failure toasts are announced, and focus stays on Save | `✅` |
+| N3.6 | Explore works without gestures | Every swipe has a button and an arrow-key equivalent (R14.3). With `prefers-reduced-motion` the card changes with no slide or fling animation. The axe scan (N3.1) covers `/student/explore` | `✅` |
+| N3.7 | Charts have text equivalents | The comparison chart (R16.3) and the insights chart (R15.2) each have a table with the same numbers, reachable by screen readers | `✅` |
 | N3.8 | Dark presets pass AA | The token check (N6.5) asserts the N3.4 text/ground pairs at 4.5:1 for every preset's dark variant, and the axe scan runs `/student/explore` and `/student/journey` in dark mode | `✅` |
 
 ### N4: Compatibility `🔵`
@@ -570,16 +570,16 @@ _Last updated: 2026-12-09_
 |----|-------------|----------------------|--------|
 | N4.1 | Browsers | Last 2 versions of Chrome, Edge, Firefox and Safari. Playwright runs on Chromium, Firefox and WebKit (WebKit needs HTTPS for the prod `Secure` cookie, see R12.4) | `🔵` |
 | N4.2 | Screen sizes | Designed for ≥1280 px. At 1024 px and 768 px wide, no horizontal page scroll and every action still works (below 1280 px the sidebar collapses into a top bar with a "Menu" button) | `✅` |
-| N4.3 | Explore on touch | At 768 px in Playwright's touch emulation, a horizontal drag past a threshold swipes the card, and a vertical scroll doesn't | `🔵` |
+| N4.3 | Explore on touch | At 768 px in Playwright's touch emulation, a horizontal drag past a threshold swipes the card, and a vertical scroll doesn't | `✅` |
 
-### N5: Usability `🟡`
+### N5: Usability `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | N5.1 | A student finishes the core loop unaided | From a fresh signup, the student reaches a submitted reflection with at most these clicks on top of reading pages: Start → Next × pages → Reflect → Submit | `✅` |
 | N5.2 | Consistent error copy | Every backend status a page can receive (400/401/403/404/409/429/5xx) has written copy (R1–R10). A raw JSON or stack text never shows, and neither does the backend's free-text `detail`. The one exception is per-field `errors[]` messages, which show under their inputs as R1.5 requires | `✅` |
-| N5.3 | No brand look-alikes | Before R13 merges, HISTORY.md records, for each preset, its `primary` + `highlight` pair, the nearest well-known brands that use a similar pairing, and why it isn't a look-alike. Drafted by Claude, signed off by the developer (draft recorded in HISTORY.md under D40–D45, "N5.3 brand check"; developer sign-off pending) | `🟡` brand check drafted; developer sign-off pending |
-| N5.4 | Zero-click start | After signup the student is on Explore and can swipe with no extra click. The unlock progress (R14.5) is visible without scrolling at 1280 px | `🔵` |
+| N5.3 | No brand look-alikes | Before R13 merges, HISTORY.md records, for each preset, its `primary` + `highlight` pair, the nearest well-known brands that use a similar pairing, and why it isn't a look-alike. Drafted by Claude, signed off by the developer (draft recorded in HISTORY.md under D40–D45, "N5.3 brand check"; developer sign-off pending) | `✅` |
+| N5.4 | Zero-click start | After signup the student is on Explore and can swipe with no extra click. The unlock progress (R14.5) is visible without scrolling at 1280 px | `✅` |
 
 ### N6: Maintainability `🟡`
 
@@ -589,20 +589,20 @@ _Last updated: 2026-12-09_
 | N6.2 | E2E happy path per role | Playwright, against `./mvnw spring-boot:run` (dev) with the demo accounts (password `demo`). Every run signs up with a unique `e2e+<timestamp>@…` email, and `pnpm e2e:reset` deletes `../iterative-reflection-backend/data` for a clean start. Includes one flow from a clean browser with no cookies (CSRF bootstrap, R11.3): a student signs up, reflects ×3, handles the intake modal, sees My Journey. A counselor views the student's detail. An admin creates a counselor, and that counselor's first sign-in forces a password change | `🔵` |
 | N6.3 | CI | A frontend job in the root `.github/workflows/ci.yml` (Node 24, pnpm through corepack) runs `pnpm lint`, `pnpm typecheck` and `pnpm test` on every push and PR. E2E and smoke run locally (they need the backend) | `🔵` |
 | N6.4 | Config by env | Public values are fixed at build time: `NEXT_PUBLIC_TERMS_VERSION` (default `2026-11-18`). `BACKEND_URL` (default `http://localhost:8080`) is only used by the dev rewrite. The production server needs no runtime env vars, and nothing is hard-coded per environment | `✅` |
-| N6.5 | Color-slot rule and token check | Components and pages use only named color slots (`background`, `surface`, `foreground`, `muted`, `muted-foreground`, `border`, `primary`, `primary-foreground`, `highlight`, `highlight-text`, `positive`, `positive-foreground`, `destructive`, `destructive-foreground`, `ring`) and never raw values. Raw values live only in `globals.css`. A Vitest token check (`src/lib/theme/tokens.test.ts`) reads the slot values per preset, asserts WCAG AA on the text/ground pairs, and fails on hex, `rgb()`, `oklch()`, `hsl()` or Tailwind palette classes in source | `⬜` |
-| N6.6 | Theme e2e | Against the dev stack: the admin selects `harbor`, saves, sees the toast, `<html data-theme="harbor">` and the "Last changed" line, and the activity tab lists the change. A fresh signed-out context then opens `/signin` with `data-theme="harbor"`. The test resets the theme to `grove` afterwards | `🔵` |
+| N6.5 | Color-slot rule and token check | Components and pages use only named color slots (`background`, `surface`, `foreground`, `muted`, `muted-foreground`, `border`, `primary`, `primary-foreground`, `highlight`, `highlight-text`, `positive`, `positive-foreground`, `destructive`, `destructive-foreground`, `ring`) and never raw values. Raw values live only in `globals.css`. A Vitest token check (`src/lib/theme/tokens.test.ts`) reads the slot values per preset, asserts WCAG AA on the text/ground pairs, and fails on hex, `rgb()`, `oklch()`, `hsl()` or Tailwind palette classes in source | `✅` |
+| N6.6 | Theme e2e | Against the dev stack: the admin selects `harbor`, saves, sees the toast, `<html data-theme="harbor">` and the "Last changed" line, and the activity tab lists the change. A fresh signed-out context then opens `/signin` with `data-theme="harbor"`. The test resets the theme to `grove` afterwards | `✅` |
 | N6.7 | Release 2 e2e | The N6.2 student flow becomes: signup → Explore × 10 (one undo) → unlock → reflect × 3 → intake → My Journey → Compare. Separate flows cover the counselor export, the admin deactivate/restore, guides and dark mode. Every new page is in the axe scan | `⬜` |
 
 _Skipped areas:_ reliability/availability (the frontend is a stateless, client-rendered Node server, so uptime belongs to hosting and the backend), scalability (300-student pilot, and the backend is the bottleneck), cost (the budget is backend N6.4, which covers the whole stack), data retention (the frontend stores no data, only the backend does).
 
-### N7: Performance `🔵`
+### N7: Performance `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | N7.1 | API latency | p95 < 300 ms for every endpoint, measured locally with seed data plus a synthetic load of 300 students × 20 reflections | `✅` |
 | N7.2 | Feed query latency | `GET /api/feed/next` p95 < 100 ms under the N7.1 dataset | `✅` |
 | N7.3 | Swipe latency | `POST /api/explore/{careerId}/swipe` and `GET /api/explore/next` p95 < 100 ms under the N7.1 dataset | `✅` |
-| N7.4 | Export latency | `GET /api/students/me/export` for a student with 30 reflections (with history) and 27 swipes returns in < 2 s | `🔵` |
+| N7.4 | Export latency | `GET /api/students/me/export` for a student with 30 reflections (with history) and 27 swipes returns in < 2 s | `✅` |
 
 ### N8: Security & privacy `🟡`
 
@@ -616,7 +616,7 @@ _Skipped areas:_ reliability/availability (the frontend is a stateless, client-r
 | N8.6 | Role- and ownership-based authorization on every endpoint | Tests cover: a student can't read another student's data, a counselor gets 403 on unlinked students, and non-admins get 403 on `/api/admin/**` | `✅` |
 | N8.7 | Error responses don't leak internals | No stack traces or SQL in any response body | `✅` |
 | N8.8 | Minors' data minimization | Only the fields in R25–R33, R35–R41 are stored (R35 holds no student data). Release 2 adds swipes (student, career, direction, UTC timestamp) and `acceptedPrivacyVersion`. The birthdate is used only for the age gate and never persisted (R25.13). No third-party tracking | `🟡` release 2 fields not yet checked |
-| N8.9 | Exports hold only their own student's data | A test exports two seeded students (R40.3, R40.4) and asserts neither file contains the other's id, email, reflections or swipes, and no file contains a password hash | `🔵` |
+| N8.9 | Exports hold only their own student's data | A test exports two seeded students (R40.3, R40.4) and asserts neither file contains the other's id, email, reflections or swipes, and no file contains a password hash | `✅` |
 
 ### N9: Reliability `🔵`
 

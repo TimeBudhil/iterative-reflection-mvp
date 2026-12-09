@@ -1,6 +1,8 @@
 # Phase 13: Release 2 end to end
 
-_Written 2026-12-09 · closes R3.7, R9, R10, R13.1–R13.9, R14, R15, R16, R17, R18, R19, R20, R21, R22, R23, R25.14, R37, R38, R39, R40, R41, R43 · checks N3.4, N3.5, N3.6, N3.7, N3.8, N4.3, N5.3, N5.4, N6.5, N6.6, N6.7, N7.4, N8.8, N8.9, N9.5 · decisions D46, D47, D48, D50, D51, D52, D53, D56, D57, D58, D84, D85, D86, D90, D93, D94, D95, D99, D100, D102, D103, D104, D105, D106, D112, D114, D115, D116, D117, D118, D120, D121, D122 · blocked by: none · status `🟡`_
+_Written 2026-12-09 · closes R3.7, R9, R10, R13.1–R13.9, R14, R15, R16, R17, R18, R19, R20, R21, R22, R23, R25.14, R37, R38, R39, R40, R41, R43 · checks N3.4, N3.5, N3.6, N3.7, N3.8, N4.3, N5.3, N5.4, N6.5, N6.6, N6.7, N7.4, N8.8, N8.9, N9.5 · decisions D46, D47, D48, D50, D51, D52, D53, D56, D57, D58, D84, D85, D86, D90, D93, D94, D95, D99, D100, D102, D103, D104, D105, D106, D112, D114, D115, D116, D117, D118, D120, D121, D122 · blocked by: none · status `✅`_
+
+_Moved 2026-12-09: tasks 06, 16, 17, 18, 23 and 25 (R10.1–R10.7, R21.2–R21.4, R41.2–R41.5, R43.4, R43.5, N6.7, N8.8, N9.5) went to [phase 15: Refinement](../15-refinement/tasks/) after the by-hand e2e run. See HISTORY._
 
 ## Problem Statement
 

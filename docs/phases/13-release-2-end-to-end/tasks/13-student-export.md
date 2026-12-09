@@ -6,7 +6,7 @@
 
 **Covers:** R40.3, R19.3, N7.4, N8.9 [student export]
 
-**Status:** `🔵` built, not verified (branch `phase/13-release-2-end-to-end-t13`)
+**Status:** `✅` verified (branch `phase/13-release-2-end-to-end-t13`)
 
 - [x] HTTP test: R40.3's criterion holds: profile without password hash, links, every reflection with history, intake, swipes, abandons and page progress, sent as an attachment
 - [x] HTTP test (N8.9): two seeded students' exports each hold none of the other's id, email, reflections or swipes, and no password hash

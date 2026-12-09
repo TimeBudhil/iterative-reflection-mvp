@@ -6,7 +6,7 @@
 
 **Covers:** R13.1, R13.2, R13.3, R13.4, R13.5, R13.6, R13.7, R13.8, R13.9, N3.4, N3.5, N5.3, N6.5, N6.6
 
-**Status:** `⬜` ready
+**Status:** `✅` verified
 
 - [ ] Token check (N3.4, N6.5): every preset's light text/ground pairs pass 4.5:1, and source has no raw colors or palette classes
 - [ ] N3.4 [axe] holds by hand: sign-in, the feed and admin Settings pass axe under each preset

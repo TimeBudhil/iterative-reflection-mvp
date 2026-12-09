@@ -8,6 +8,8 @@
 
 **Status:** `🔵` built, not verified (branch `phase/13-release-2-end-to-end-t18`)
 
+_Found in the e2e run (2026-12-09, moved from phase 13):_ not tested: it needs a deactivated student, and 16 fails.
+
 - [x] HTTP test: R41.3's criterion holds: restore before `purgeAt` returns the student to active, they can sign in, and their reflections, links and intake are intact
 - [x] HTTP test: restore after the purge returns 404
 - [x] HTTP test: a `STUDENT_RESTORED` row carries the student id only
