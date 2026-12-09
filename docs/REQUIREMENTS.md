@@ -244,13 +244,13 @@ _Last updated: 2026-12-09_
 | R22.3 | One consent checkbox for both | The signup checkbox reads "I agree to the Terms and Privacy Policy" with both links, and the payload adds `acceptedPrivacyVersion = NEXT_PUBLIC_PRIVACY_VERSION` [B-R1.14] | `🟡` |
 | R22.4 | Footer links | `/signin`, `/terms`, `/privacy`, `/contact` and every portal show footer links to Terms, Privacy and Contact | `🟡` |
 
-### R23: Dark mode (release 2) `🟡`
+### R23: Dark mode (release 2) `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R23.1 | Every preset has a dark variant (D48) | `globals.css` defines all 15 slots for each preset under a `.dark` variant. The token check fails if any dark preset is missing a slot. No component changes | `🟡` |
-| R23.2 | Light / Dark / System toggle | The user menu has a three-way control, System by default, following `prefers-color-scheme` live. The choice is stored in `localStorage` (`ir-color-mode`) only, never sent to the backend | `🟡` |
-| R23.3 | No flash of the wrong mode | The R13.3 head script also applies the stored mode before first paint. Playwright: with Dark stored, a reload has the dark class at DOMContentLoaded. If `localStorage` throws, System is used with no error | `🟡` |
+| R23.1 | Every preset has a dark variant (D48) | `globals.css` defines all 15 slots for each preset under a `.dark` variant. The token check fails if any dark preset is missing a slot. No component changes | `🔵` |
+| R23.2 | Light / Dark / System toggle | The user menu has a three-way control, System by default, following `prefers-color-scheme` live. The choice is stored in `localStorage` (`ir-color-mode`) only, never sent to the backend | `🔵` |
+| R23.3 | No flash of the wrong mode | The R13.3 head script also applies the stored mode before first paint. Playwright: with Dark stored, a reload has the dark class at DOMContentLoaded. If `localStorage` throws, System is used with no error | `🔵` |
 
 ### R24: Deploy behind CloudFront (release 2, last phase) `⬜`
 
@@ -562,7 +562,7 @@ _Last updated: 2026-12-09_
 | N3.5 | Theme card is accessible | The R13.5 radios are keyboard operable (arrow keys move, Space selects) and each one's accessible name is the preset name. Swatches and mock cards are `aria-hidden`. Save success/failure toasts are announced, and focus stays on Save | `🔵` |
 | N3.6 | Explore works without gestures | Every swipe has a button and an arrow-key equivalent (R14.3). With `prefers-reduced-motion` the card changes with no slide or fling animation. The axe scan (N3.1) covers `/student/explore` | `⬜` |
 | N3.7 | Charts have text equivalents | The comparison chart (R16.3) and the insights chart (R15.2) each have a table with the same numbers, reachable by screen readers | `⬜` |
-| N3.8 | Dark presets pass AA | The token check (N6.5) asserts the N3.4 text/ground pairs at 4.5:1 for every preset's dark variant, and the axe scan runs `/student/explore` and `/student/journey` in dark mode | `🟡` |
+| N3.8 | Dark presets pass AA | The token check (N6.5) asserts the N3.4 text/ground pairs at 4.5:1 for every preset's dark variant, and the axe scan runs `/student/explore` and `/student/journey` in dark mode | `🔵` |
 
 ### N4: Compatibility `🟡`
 
