@@ -11,6 +11,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useReflectedCareers, type ReflectionView } from "@/lib/experience/queries";
 import { dimensionLabel, formatAverage, journeyModel, TABS, type TabId, type VerdictDistribution } from "@/lib/journey/model";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { canCompare, canTick, compareHref, toggleSelection } from "@/lib/compare/model";
 import { VerdictBadge } from "@/components/shared/verdict-badge";
 import { verdictStyle } from "@/lib/theme/status-styles";
 
@@ -29,6 +31,8 @@ function JourneyEmpty() {
 function Journey({ reflections }: { reflections: ReflectionView[] }) {
   const model = useMemo(() => journeyModel(reflections), [reflections]);
   const [tab, setTab] = useState<TabId>("saved");
+  const [selected, setSelected] = useState<number[]>([]);
+  const router = useRouter();
 
   if (model.total === 0) return <JourneyEmpty />;
   const rows = model.tab(tab);
@@ -60,12 +64,27 @@ function Journey({ reflections }: { reflections: ReflectionView[] }) {
         ))}
       </div>
 
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="button" disabled={!canCompare(selected)} onClick={() => router.push(compareHref(selected))}>
+          Compare
+        </Button>
+        <span className="text-sm text-muted-foreground">Tick 2 or 3 careers to compare ({selected.length} ticked).</span>
+      </div>
+
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">No careers here yet.</p>
       ) : (
         <ul className="space-y-2" data-testid="journey-rows">
           {rows.map((r) => (
             <li key={r.id} data-testid="journey-row" className="flex flex-wrap items-center gap-3 rounded-lg border p-3">
+              <input
+                type="checkbox"
+                aria-label={`Compare ${r.careerTitle}`}
+                className="size-4"
+                checked={selected.includes(r.careerId ?? 0)}
+                disabled={!canTick(selected, r.careerId ?? 0)}
+                onChange={() => setSelected((sel) => toggleSelection(sel, r.careerId ?? 0))}
+              />
               <Link href={`/student/careers/${r.careerId}`} className="min-w-0 flex-1 font-medium underline-offset-2 hover:underline">
                 {r.careerTitle}
               </Link>
