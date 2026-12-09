@@ -12,6 +12,7 @@ export const queryKeys = {
   reflections: ["reflections"] as const,
   insights: ["insights"] as const,
   compare: (ids: readonly number[]) => ["compare", ...ids] as const,
+  reflectionVersions: (careerId: number) => ["reflections", "versions", careerId] as const,
   reflectionQuestions: ["reflection-questions"] as const,
   counselorMe: ["counselor", "me"] as const,
   counselorStudents: (page: number) => ["counselor", "students", page] as const,

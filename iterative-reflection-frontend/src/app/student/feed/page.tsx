@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Celebration } from "@/components/journey/celebration";
 import { IntakePromptModal } from "@/components/intake/intake-prompt-modal";
 import { RetryPanel } from "@/components/shared/retry-panel";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -65,14 +66,7 @@ function FeedBody({ data }: { data: Parameters<typeof feedView>[0] }) {
     );
   }
   if (view.kind === "exhausted") {
-    return (
-      <div data-testid="feed-exhausted" className="space-y-2">
-        <p>You&apos;ve explored every career.</p>
-        <Link href="/student/journey" className="underline">
-          My Journey
-        </Link>
-      </div>
-    );
+    return <Celebration />;
   }
   return (
     <Card data-testid="career-card">
