@@ -196,6 +196,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/students/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["deactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/counselors": {
         parameters: {
             query?: never;
@@ -724,6 +740,18 @@ export interface components {
             email: string;
             password: string;
         };
+        StudentListing: {
+            /** Format: int64 */
+            id?: number;
+            displayName?: string;
+            email?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** @enum {string} */
+            status?: "ACTIVE" | "PENDING_DELETION";
+            /** Format: date-time */
+            purgeAt?: string;
+        };
         CreateCounselorRequest: {
             /** Format: email */
             email: string;
@@ -1037,18 +1065,6 @@ export interface components {
         PagedModelStudentListing: {
             content: components["schemas"]["StudentListing"][];
             page: components["schemas"]["PageMetadata"];
-        };
-        StudentListing: {
-            /** Format: int64 */
-            id?: number;
-            displayName?: string;
-            email?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            /** @enum {string} */
-            status?: "ACTIVE" | "PENDING_DELETION";
-            /** Format: date-time */
-            purgeAt?: string;
         };
         PilotMetrics: {
             /** Format: int64 */
@@ -1511,6 +1527,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    deactivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StudentListing"];
                 };
             };
         };

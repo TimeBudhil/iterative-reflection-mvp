@@ -97,6 +97,7 @@ public class StudentDashboard {
 	public Page<Row> students(long counselorId, Pageable pageable) {
 		boolean active = users.findById(counselorId).map(UserSummary::active).orElse(false);
 		List<Long> ids = active ? links.findActiveStudentIds(counselorId) : List.of();
+		ids = ids.stream().filter(id -> users.findById(id).map(UserSummary::active).orElse(false)).toList();
 		Map<Long, ViewActivity> views = careers.viewActivityOf(ids);
 		Map<Long, ReflectionActivity> refl = reflections.activityOf(ids);
 		Map<Long, AbandonActivity> abandons = feed.abandonActivityOf(ids);

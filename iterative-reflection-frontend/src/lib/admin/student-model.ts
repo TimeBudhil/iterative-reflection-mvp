@@ -25,3 +25,17 @@ export function studentSearchToSearch(text: string, current = ""): string {
   const s = params.toString();
   return s ? `?${s}` : "";
 }
+
+/** The confirm dialog's body for deactivating a student (R21.2). */
+export function deactivateConfirmText(name: string): string {
+  return `${name} is signed out now and permanently deleted in 30 days. You can restore them until then.`;
+}
+
+type Listing = { id?: number };
+type PageOf<T> = { content: T[] };
+
+/** The page with the row of the same id swapped for `updated`; any other page shape is returned as is. */
+export function replaceStudentRow<T extends Listing, P extends PageOf<T>>(page: P | undefined, updated: T): P | undefined {
+  if (!page?.content) return page;
+  return { ...page, content: page.content.map((r) => (r.id === updated.id ? updated : r)) };
+}

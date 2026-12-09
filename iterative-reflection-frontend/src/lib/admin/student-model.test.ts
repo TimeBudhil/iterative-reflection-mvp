@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { studentSearchFromParams, studentSearchToSearch, studentStatusLabel } from "./student-model";
+import { deactivateConfirmText, replaceStudentRow, studentSearchFromParams, studentSearchToSearch, studentStatusLabel } from "./student-model";
 
 const NOW = new Date("2030-01-01T12:00:00Z");
 
@@ -28,5 +28,21 @@ describe("student search in the URL", () => {
     expect(studentSearchToSearch("ann lee")).toBe("?q=ann+lee");
     expect(studentSearchToSearch("  ")).toBe("");
     expect(studentSearchToSearch("x", "z=1&q=old")).toBe("?z=1&q=x");
+  });
+});
+
+describe("deactivate helpers", () => {
+  it("words the confirm text", () => {
+    expect(deactivateConfirmText("Ada")).toBe(
+      "Ada is signed out now and permanently deleted in 30 days. You can restore them until then.",
+    );
+  });
+  it("replaces only the matching row", () => {
+    const page = { content: [{ id: 1, status: "ACTIVE" }, { id: 2, status: "ACTIVE" }], page: 0 };
+    expect(replaceStudentRow(page, { id: 2, status: "PENDING_DELETION" })).toEqual({
+      content: [{ id: 1, status: "ACTIVE" }, { id: 2, status: "PENDING_DELETION" }],
+      page: 0,
+    });
+    expect(replaceStudentRow(undefined, { id: 2 })).toBeUndefined();
   });
 });

@@ -218,6 +218,23 @@ public class UserAccounts implements UserService, UserDetailsService {
 	}
 
 	@Override
+	@Transactional
+	public iterative_reflection.mvp.identity.StudentDeactivation deactivateStudent(long studentId) {
+		UserEntity user = users.findById(studentId).filter(u -> u.role == Role.STUDENT)
+				.orElseThrow(() -> problem(HttpStatus.NOT_FOUND, "No such student."));
+		boolean changed = user.status != iterative_reflection.mvp.identity.StudentStatus.PENDING_DELETION;
+		if (changed) {
+			user.status = iterative_reflection.mvp.identity.StudentStatus.PENDING_DELETION;
+			user.purgeAt = clock.instant().plus(java.time.Duration.ofDays(30));
+			user.active = false;
+			users.saveAndFlush(user);
+			sessions.findByPrincipalName(user.email).keySet().forEach(sessions::deleteById);
+		}
+		return new iterative_reflection.mvp.identity.StudentDeactivation(new iterative_reflection.mvp.identity.StudentListing(
+				user.id, user.displayName, user.email, user.createdAt, user.status, user.purgeAt), changed);
+	}
+
+	@Override
 	@Transactional(readOnly = true)
 	public Optional<UserSummary> findById(long id) {
 		return users.findById(id).map(UserAccounts::toSummary);
