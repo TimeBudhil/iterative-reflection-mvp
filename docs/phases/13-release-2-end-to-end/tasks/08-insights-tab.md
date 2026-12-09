@@ -6,7 +6,7 @@
 
 **Covers:** R37.1, R15.1, R15.2, N3.7 [insights chart]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/13-release-2-end-to-end-t08`)
 
 - [ ] HTTP test: R37.1's criterion holds: top interests (≤5, affinity > 0, ties by tag id, no scores), every abandon with title, last page and count, and monthly averages where an edit moves a reflection to its month
 - [ ] HTTP test: another student's data never appears; a fresh student gets three empty lists; a counselor gets 403 and anonymous gets 401

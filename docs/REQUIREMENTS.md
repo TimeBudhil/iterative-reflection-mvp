@@ -182,12 +182,12 @@ _Last updated: 2026-12-09_
 | R14.5 | Unlock progress | Until `exploreUnlocked`, Explore always shows "n of 10 swipes to unlock reflection" with a progress bar. The 10th swipe shows a one-time notice "Reflection unlocked" with a link to the feed | `⬜` |
 | R14.6 | Empty deck | `{card: null, exhausted: true}` shows "You've seen every explore card." with a link to the feed, not an error | `🟡` |
 
-### R15: Insights tab in My Journey (release 2) `⬜`
+### R15: Insights tab in My Journey (release 2) `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R15.1 | My Journey gets Reflections and Insights tabs, kept in the URL (`?tab=insights`) | Reflections is the default and is today's page, unchanged. Insights loads `GET /api/students/me/insights` [B-R13.1] only when opened | `⬜` |
-| R15.2 | Insights content (D51) | Top 5 interests as chips grouped by category, abandoned careers (title, last page reached) and the per-dimension average by month as a small chart with a table equivalent. No affinity numbers are shown anywhere. With 0 reflections it shows the R6.5 empty state | `⬜` |
+| R15.1 | My Journey gets Reflections and Insights tabs, kept in the URL (`?tab=insights`) | Reflections is the default and is today's page, unchanged. Insights loads `GET /api/students/me/insights` [B-R13.1] only when opened | `🟡` |
+| R15.2 | Insights content (D51) | Top 5 interests as chips grouped by category, abandoned careers (title, last page reached) and the per-dimension average by month as a small chart with a table equivalent. No affinity numbers are shown anywhere. With 0 reflections it shows the R6.5 empty state | `🟡` |
 
 ### R16: Career comparison (`/student/compare`) (release 2) `⬜`
 
@@ -410,11 +410,11 @@ _Last updated: 2026-12-09_
 | R36.6 | 10 swipes unlock the reflection feed, permanently (D98) | `GET /api/me` returns `swipeCount` and `exploreUnlocked`. A student is unlocked once they reach 10 swipes, or if they have ≥1 reflection or abandon. Once unlocked they stay unlocked, even after an undo. Before unlock, `GET /api/feed/next` returns 200 `{career: null, locked: true, swipeCount, required: 10}`, and starting a career returns 409 | `✅` |
 | R36.7 | Swipes stay private to the student (D100) | No counselor endpoint and no pilot metric except R33.7 returns swipes. Swipes appear only in the student's own export (R40.3) | `✅` |
 
-### R37: Student self-insight (release 2) `⬜`
+### R37: Student self-insight (release 2) `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R37.1 | `GET /api/students/me/insights` returns the student's own insight data | Returns the top 5 tags by affinity (tag + category, no scores), abandoned careers (title, `lastViewedPage`, abandon count) and the per-dimension average score by calendar month of the reflection's `updatedAt`. Another student's data is never returned | `⬜` |
+| R37.1 | `GET /api/students/me/insights` returns the student's own insight data | Returns the top 5 tags by affinity (tag + category, no scores), abandoned careers (title, `lastViewedPage`, abandon count) and the per-dimension average score by calendar month of the reflection's `updatedAt`. Another student's data is never returned | `🟡` |
 
 ### R38: Career comparison (release 2) `⬜`
 
