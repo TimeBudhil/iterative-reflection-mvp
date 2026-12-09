@@ -49,6 +49,19 @@ public class UserEntity {
 	@Column(name = "accepted_terms_at")
 	public Instant acceptedTermsAt;
 
+	@Column(name = "accepted_privacy_version")
+	public String acceptedPrivacyVersion;
+
+	@Column(name = "accepted_privacy_at")
+	public Instant acceptedPrivacyAt;
+
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	public iterative_reflection.mvp.identity.StudentStatus status = iterative_reflection.mvp.identity.StudentStatus.ACTIVE;
+
+	@Column(name = "purge_at")
+	public Instant purgeAt;
+
 	@Column(name = "created_at", nullable = false)
 	public Instant createdAt;
 

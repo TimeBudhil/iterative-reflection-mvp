@@ -50,3 +50,25 @@ describe("feedProgress", () => {
     expect(feedProgress(5)).toEqual({ intake: null, exploredLabel: "5 careers explored" });
   });
 });
+
+import { feedView as fv, UNLOCK_THRESHOLD } from "./model";
+
+describe("locked feed (R3.7)", () => {
+  it("shows unlock progress and an Explore link, no card", () => {
+    const v = fv({ career: null, locked: true, swipeCount: 4 });
+    expect(v).toEqual({
+      kind: "locked",
+      label: "4 of 10 swipes to unlock reflection",
+      current: 4,
+      max: UNLOCK_THRESHOLD,
+      fraction: 0.4,
+      href: "/student/explore",
+    });
+  });
+  it("clamps the count to the threshold", () => {
+    expect(fv({ locked: true, swipeCount: 99 })).toMatchObject({ kind: "locked", current: 10, fraction: 1 });
+  });
+  it("leaves an unlocked card unchanged", () => {
+    expect(fv({ career: { id: 1, title: "x" }, locked: false }).kind).toBe("card");
+  });
+});

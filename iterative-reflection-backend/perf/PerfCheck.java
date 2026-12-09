@@ -68,6 +68,7 @@ public class PerfCheck {
 		}
 		long t0 = System.currentTimeMillis();
 		seed(jdbc, students);
+		seedExportStudent(jdbc);
 		System.out.println("seeded in " + (System.currentTimeMillis() - t0) + " ms");
 
 		signIn("admin@demo.example", "demo", "warm-up (not reported)");
@@ -213,7 +214,7 @@ public class PerfCheck {
 			String password = "signup-password-" + i;
 			anonymous("POST", "/api/auth/signup", "{\"email\":\"" + signupEmail + "\",\"password\":\"" + password
 					+ "\",\"displayName\":\"Signup " + i + "\",\"birthdate\":\"2000-01-01\","
-					+ "\"acceptedTermsVersion\":\"v1\"}", "POST /api/auth/signup", 201);
+					+ "\"acceptedTermsVersion\":\"v1\",\"acceptedPrivacyVersion\":\"v1\"}", "POST /api/auth/signup", 201);
 			Session own = signIn(signupEmail, password, "POST /api/auth/signin (signed-up student)");
 			put(own, "/api/me/password", "{\"currentPassword\":\"" + password + "\",\"newPassword\":\"changed-" + password
 					+ "\"}", "PUT /api/me/password", 204);
@@ -238,6 +239,12 @@ public class PerfCheck {
 			get(admin, "/api/admin/settings/theme", "GET /api/admin/settings/theme", 200);
 			anonymous("GET", "/api/settings/theme", null, "GET /api/settings/theme", 200);
 			get(admin, "/api/admin/activity", "GET /api/admin/activity", 200);
+		}
+
+		// 5b. the student export (N7.4): one student with 30 reflections (2 versions each) and 27 swipes
+		Session exporter = signIn("export@perf.example", "demo", "POST /api/auth/signin (student)");
+		for (int round = 0; round < 10; round++) {
+			get(exporter, "/api/students/me/export", "GET /api/students/me/export (30 reflections, 27 swipes)", 200);
 		}
 
 		// 6. reads again after the write phase: links, counselor and admin lists must still answer as before
@@ -269,7 +276,7 @@ public class PerfCheck {
 			double max = v.get(v.size() - 1) / 1e6;
 			boolean fast = e.getKey().startsWith("GET /api/feed/next") || e.getKey().startsWith("GET /api/explore/next")
 					|| e.getKey().startsWith("POST /api/explore/");
-			double target = fast ? 100 : 300;
+			double target = fast ? 100 : e.getKey().startsWith("GET /api/students/me/export") ? 2000 : 300;
 			boolean pass = p95 < target;
 			ok &= pass;
 			sb.append(String.format("| %s | %d | %.1f | %.1f | %.1f | < %.0f | %s |%n", e.getKey(), v.size(), p50, p95,
@@ -646,6 +653,40 @@ public class PerfCheck {
 	}
 
 	// ---------- seeding (plain SQL against the app's own schema) ----------
+
+	/** One student outside the perf prefix with 30 reflections of 2 versions each and 27 swipes (N7.4). */
+	static void seedExportStudent(String jdbc) throws Exception {
+		try (Connection c = DriverManager.getConnection(jdbc, "sa", ""); Statement s = c.createStatement()) {
+			ResultSet r = s.executeQuery("select count(*) from users where email = 'export@perf.example'");
+			r.next();
+			if (r.getInt(1) > 0) {
+				return;
+			}
+			c.setAutoCommit(false);
+			String now = "CURRENT_TIMESTAMP";
+			String me = "(select id from users where email = 'export@perf.example')";
+			s.execute("insert into users (email, password_hash, display_name, role, active, must_change_password, demo, "
+					+ "age_verified_at, accepted_terms_version, accepted_terms_at, created_at, version) "
+					+ "select 'export@perf.example', (select password_hash from users where email = 'student1@demo.example'), "
+					+ "'Perf Exporter', 'STUDENT', true, false, false, " + now + ", 'v1', " + now + ", " + now + ", 0");
+			s.execute("insert into reflections (student_id, career_id, current_version, version, created_at, updated_at) "
+					+ "select " + me + ", k.id, 2, 0, " + now + ", " + now
+					+ " from (select id from careers where active order by default_order, id limit 30) k");
+			s.execute("insert into reflection_versions (reflection_id, version_number, verdict, created_at) "
+					+ "select r.id, v.n, case v.n when 1 then 'MAYBE' else 'YES' end, " + now
+					+ " from reflections r, system_range(1, 2) as v(n) where r.student_id = " + me);
+			s.execute("insert into reflection_answers (reflection_version_id, question_id, score, open_text) "
+					+ "select v.id, q.id, mod(v.id + q.id, 10) + 1, 'Because it matters to me.' "
+					+ "from reflection_versions v join reflections r on r.id = v.reflection_id, reflection_questions q "
+					+ "where r.student_id = " + me + " and q.active");
+			s.execute("insert into page_progress (student_id, career_id, last_viewed_page, updated_at) "
+					+ "select r.student_id, r.career_id, 1, " + now + " from reflections r where r.student_id = " + me);
+			s.execute("insert into explore_swipes (student_id, career_id, direction, swiped_at) "
+					+ "select " + me + ", k.id, 'INTERESTED', " + now
+					+ " from (select id from careers where active order by default_order, id limit 27) k");
+			c.commit();
+		}
+	}
 
 	static void seed(String jdbc, int students) throws Exception {
 		try (Connection c = DriverManager.getConnection(jdbc, "sa", ""); Statement s = c.createStatement()) {

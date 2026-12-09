@@ -3,14 +3,20 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { VerdictBadge } from "@/components/shared/verdict-badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RetryPanel } from "@/components/shared/retry-panel";
 import { ApiError } from "@/lib/api/client";
+import { statusCopy } from "@/lib/api/error-copy";
+import { useDownloadStudentData } from "@/lib/export/api";
 import { useOwnForbiddenCopy } from "@/lib/session/access";
 import { useStudentDetail } from "@/lib/counselor/portal";
 import type { StudentDetailView } from "@/lib/counselor/student-detail";
+
+const NOT_SHARED_COPY = "This student hasn't shared their progress with you.";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric" });
 
@@ -105,15 +111,30 @@ export default function Page() {
   useOwnForbiddenCopy(); // a 403 here has its own copy (R9.5), so skip the generic no-access panel
   const detail = useStudentDetail(id);
   const forbidden = detail.error instanceof ApiError && detail.error.status === 403;
+  const download = useDownloadStudentData(id);
+  const onDownload = () =>
+    download.mutate(undefined, {
+      onError: (err) =>
+        toast.error(
+          err instanceof ApiError && err.status === 403 ? NOT_SHARED_COPY : statusCopy(err instanceof ApiError ? err.status : 0),
+        ),
+    });
 
   return (
     <div className="space-y-6">
       <Link href="/counselor/students" className="inline-flex items-center gap-1 text-sm underline-offset-4 hover:underline">
         <ArrowLeft className="size-4" aria-hidden /> Students
       </Link>
-      <h1 className="text-2xl font-semibold">{detail.data ? detail.data.name : "Student"}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">{detail.data ? detail.data.name : "Student"}</h1>
+        {detail.data && (
+          <Button variant="outline" disabled={download.isPending} onClick={onDownload}>
+            {download.isPending ? "Preparing…" : "Download data"}
+          </Button>
+        )}
+      </div>
       {forbidden ? (
-        <p role="alert">This student hasn&apos;t shared their progress with you.</p>
+        <p role="alert">{NOT_SHARED_COPY}</p>
       ) : detail.error ? (
         <RetryPanel error={detail.error} onRetry={() => void detail.refetch()} />
       ) : !detail.data ? (

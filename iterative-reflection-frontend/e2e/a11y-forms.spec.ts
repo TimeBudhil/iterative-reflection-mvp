@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { seedLinkedStudent } from "./support/seed-student";
-import { signIn } from "./support/helpers";
+import { signInToFeed } from "./support/helpers";
 
 const problem = (errors: { field: string; message: string }[]) => ({
   status: 400,
@@ -54,7 +54,7 @@ test("settings profile error is described and announced", async ({ page }) => {
   await page.getByLabel("Email").fill(s.email);
   await page.getByLabel("Password").fill(s.password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page).toHaveURL(/\/student\/feed$/);
+  await expect(page).toHaveURL(/\/student\/explore$/);
   await page.goto("/student/settings");
   await page.getByLabel("Display name").fill("");
   await page.getByRole("button", { name: /save/i }).first().click();
@@ -93,7 +93,7 @@ test("the sidebar collapses behind a menu button at 1024 and 768 px", async ({ p
 // N3.3 on the student forms: reflection, intake, password, link-by-code.
 test("reflection form: every input is labelled and a field error is tied to its control", async ({ page }) => {
   const s = await seedLinkedStudent({ reflections: 0, abandon: false, intake: false });
-  await signIn(page, s.email, s.password, /\/student\/feed$/);
+  await signInToFeed(page, s.email, s.password);
   await page.getByRole("link", { name: "Start", exact: true }).click();
   await expect(page).toHaveURL(/\/student\/careers\/(\d+)$/);
   const id = page.url().match(/careers\/(\d+)/)![1];
@@ -126,7 +126,7 @@ test("reflection form: every input is labelled and a field error is tied to its 
 
 test("intake form: a field error is described and announced", async ({ page }) => {
   const s = await seedLinkedStudent({ reflections: 3, abandon: false, intake: false });
-  await signIn(page, s.email, s.password, /\/student\/feed$/);
+  await signInToFeed(page, s.email, s.password);
   await page.getByRole("button", { name: "Not now" }).click();
   await page.route("**/api/intake", (route) =>
     route.request().method() === "POST" ? route.fulfill(problem([{ field: "answers[goals].text", message: "Must be at most 2000 characters." }])) : route.fallback(),
@@ -141,7 +141,7 @@ test("intake form: a field error is described and announced", async ({ page }) =
 
 test("password form: mismatch and wrong-current errors are described and announced", async ({ page }) => {
   const s = await seedLinkedStudent({ reflections: 0, abandon: false, intake: false });
-  await signIn(page, s.email, s.password, /\/student\/feed$/);
+  await signInToFeed(page, s.email, s.password);
   await page.goto("/student/settings");
   await page.getByLabel("Current password").fill(s.password);
   await page.getByLabel("New password", { exact: true }).fill("a-brand-new-password-1");
@@ -156,16 +156,16 @@ test("password form: mismatch and wrong-current errors are described and announc
 
 test("link-by-code form: a 404 is described and announced", async ({ page }) => {
   const s = await seedLinkedStudent({ reflections: 0, abandon: false, intake: false });
-  await signIn(page, s.email, s.password, /\/student\/feed$/);
+  await signInToFeed(page, s.email, s.password);
   await page.goto("/student/settings#my-counselors");
   await page.getByLabel("Join code").fill("ZZZZZZZZ");
-  await page.getByRole("button", { name: "Link counselor" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expectErrorsWired(page);
 });
 
 test("student: the sidebar sits behind the Menu button below 1280 px and opens and closes from it", async ({ page }) => {
   const s = await seedLinkedStudent({ reflections: 0, abandon: false, intake: false });
-  await signIn(page, s.email, s.password, /\/student\/feed$/);
+  await signInToFeed(page, s.email, s.password);
   const menu = page.getByRole("button", { name: "Menu" });
   const nav = page.getByRole("navigation", { name: "Main" });
   await page.setViewportSize({ width: 1280, height: 800 });

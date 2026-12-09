@@ -29,6 +29,17 @@ public class ExploreSwipeRepository {
 		}
 	}
 
+	/** Every swipe with its career title, most recent first. */
+	public java.util.List<iterative_reflection.mvp.feed.SwipeRecord> swipesOf(long studentId) {
+		return jdbc.sql("""
+				select s.career_id, c.title, s.direction, s.swiped_at
+				from explore_swipes s join careers c on c.id = s.career_id
+				where s.student_id = :s order by s.swiped_at desc, s.career_id desc""").param("s", studentId)
+				.query((rs, n) -> new iterative_reflection.mvp.feed.SwipeRecord(rs.getLong("career_id"),
+						rs.getString("title"), rs.getString("direction"), rs.getTimestamp("swiped_at").toInstant()))
+				.list();
+	}
+
 	public Set<Long> swipedCareerIds(long studentId) {
 		return Set.copyOf(jdbc.sql("select career_id from explore_swipes where student_id = :s").param("s", studentId)
 				.query(Long.class).list());

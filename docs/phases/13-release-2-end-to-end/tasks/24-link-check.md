@@ -6,9 +6,11 @@
 
 **Covers:** R43.1
 
-**Status:** `⬜` ready
+**Status:** `🔵` built, not verified (branch `phase/13-release-2-end-to-end-t24`)
 
-- [ ] The tagged link check exists, and CI's default test run skips it
-- [ ] A hand run reports zero dead links and zero non-allowlisted hosts across careers, explore cards and guides
+- [x] The tagged link check exists, and CI's default test run skips it
+- [x] A hand run reports zero dead links and zero non-allowlisted hosts across careers, explore cards and guides
 - [ ] Each of the 27 bls.gov links was opened and corrected, noted in HISTORY
-- [ ] Backend tests pass
+- [x] Backend tests pass
+
+_Unverified:_ the third item. The hand run (209 links, 124 distinct) found 126 ok, 0 dead, 0 not allowlisted and 83 unchecked because bls.gov answers scripted requests with 403. I opened each distinct bls.gov page through a separate page fetcher: 37 loaded, 3 slugs were wrong (special effects artists and animators, web developers and digital designers, news analysts reporters and journalists) and V41_40 corrects them to the slugs bls.gov serves, each re-opened and confirmed. No HISTORY note is written yet, and the 83 bls.gov links in the test report stay unchecked by the test itself, so the project owner should open a few by hand and write the HISTORY line.

@@ -26,8 +26,8 @@ class DataMinimisationTest extends HttpIntegrationTest {
 	private static final Map<String, Set<String>> EXPECTED = new TreeMap<>(Map.ofEntries(
 			// R1: accounts. Only the age-verified timestamp is kept, never the birthdate.
 			Map.entry("users", Set.of("id", "email", "password_hash", "display_name", "role", "active",
-					"must_change_password", "demo", "age_verified_at", "accepted_terms_version", "accepted_terms_at",
-					"created_at", "version")),
+					"must_change_password", "demo", "age_verified_at", "accepted_terms_version", "accepted_terms_at", "accepted_privacy_version", "accepted_privacy_at",
+					"created_at", "version", "status", "purge_at")),
 			// R2, R8: counselors, links, audit
 			Map.entry("counselor_profiles", Set.of("user_id", "join_code", "created_at")),
 			Map.entry("counselor_links", Set.of("id", "student_id", "counselor_id", "linked_at", "revoked_at")),
@@ -41,6 +41,10 @@ class DataMinimisationTest extends HttpIntegrationTest {
 			Map.entry("content_blocks", Set.of("id", "page_id", "block_order", "block_type", "body", "url", "label")),
 			Map.entry("explore_cards", Set.of("career_id", "hook")),
 			Map.entry("explore_card_blocks", Set.of("career_id", "block_order", "block_type", "url", "label")),
+			// R39: guides (static content, no personal data)
+			Map.entry("guides", Set.of("id", "slug", "title", "summary", "display_order")),
+			Map.entry("guide_pages", Set.of("id", "guide_id", "page_number", "title")),
+			Map.entry("guide_blocks", Set.of("id", "page_id", "block_order", "block_type", "body", "url", "label")),
 			Map.entry("page_progress", Set.of("student_id", "career_id", "last_viewed_page", "updated_at")),
 			// R5: reflections
 			Map.entry("reflection_questions", Set.of("id", "question_key", "version", "prompt", "open_prompt",

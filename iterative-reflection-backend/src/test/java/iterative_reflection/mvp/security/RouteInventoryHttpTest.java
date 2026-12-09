@@ -67,7 +67,10 @@ class RouteInventoryHttpTest extends HttpIntegrationTest {
 
 	static boolean isPublic(Route r) {
 		return (r.method() == HttpMethod.POST && Set.of("/api/auth/signup", "/api/auth/signin").contains(r.pattern()))
-				|| (r.method() == HttpMethod.GET && r.pattern().equals("/api/settings/theme"));
+				|| (r.method() == HttpMethod.GET && r.pattern().equals("/api/settings/theme"))
+				// R19.2: the signup consent preview is open to anonymous callers and students (counselors get 403,
+				// see CounselorPreviewHttpTest)
+				|| (r.method() == HttpMethod.GET && r.pattern().equals("/api/counselors/preview"));
 	}
 
 	/** Roles that may call the route, per the spec; null means "any signed-in role". */

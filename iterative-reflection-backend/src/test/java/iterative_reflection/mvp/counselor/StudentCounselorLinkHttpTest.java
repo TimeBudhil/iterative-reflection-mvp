@@ -39,7 +39,7 @@ class StudentCounselorLinkHttpTest extends HttpIntegrationTest {
 
 	private ResponseSpec signup(String email, String counselorCode) {
 		Map<String, Object> body = new HashMap<>(Map.of("email", email, "password", PASSWORD, "displayName", "New",
-				"birthdate", LocalDate.now(ZoneOffset.UTC).minusYears(20).toString(), "acceptedTermsVersion", "v1"));
+				"birthdate", LocalDate.now(ZoneOffset.UTC).minusYears(20).toString(), "acceptedTermsVersion", "v1", "acceptedPrivacyVersion", "v1"));
 		if (counselorCode != null) {
 			body.put("counselorCode", counselorCode);
 		}

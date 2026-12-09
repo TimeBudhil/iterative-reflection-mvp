@@ -62,13 +62,14 @@ class SeedContentTest extends HttpIntegrationTest {
 				.contains("Skilled Trades (Trade School)").hasSizeGreaterThanOrEqualTo(9);
 		assertThat(count("""
 				select count(*) from career_tags ct join tags t on t.id = ct.tag_id
-				where t.name = 'Skilled Trades (Trade School)'""")).isEqualTo(3);
+				where t.name = 'Skilled Trades (Trade School)' and ct.career_id in
+				(select c.id from careers c where %s)""".formatted(SEED))).isGreaterThanOrEqualTo(3);
 	}
 
 	@Test
 	void everySeedCareerHasAValidExploreCardReadableThroughTheCatalog() {
 		assertThat(count("select count(*) from careers c join explore_cards e on e.career_id = c.id where " + SEED))
-				.isEqualTo(27);
+				.isGreaterThanOrEqualTo(40);
 		assertThat(count("select count(*) from careers c where " + SEED
 				+ " and not exists (select 1 from explore_cards e where e.career_id = c.id)")).isZero();
 		assertThat(validator.validate(jdbc)).isEmpty();
@@ -77,6 +78,69 @@ class SeedContentTest extends HttpIntegrationTest {
 		assertThat(card.hook()).isNotBlank();
 		assertThat(card.blocks()).extracting(b -> b.type()).containsExactly("VIDEO_EMBED", "EXTERNAL_LINK");
 		assertThat(catalog.exploreCard(-1)).isEmpty();
+	}
+
+	/** R43.2, D70: the larger catalog, grown only through V41 migrations (R43.5, D115). */
+	@Test
+	void largerCatalogHasFortyActiveCareersThreePerClusterEachWithAnExploreCard() {
+		assertThat(count("select count(*) from careers where active = true")).isGreaterThanOrEqualTo(40);
+		List<String> clusters = jdbc.queryForList("select name from tags where category_id = "
+				+ "(select id from tag_categories where name = 'Cluster')", String.class);
+		assertThat(clusters).hasSize(9);
+		for (String cluster : clusters) {
+			assertThat(count("""
+					select count(distinct c.id) from careers c join career_tags ct on ct.career_id = c.id
+					join tags t on t.id = ct.tag_id join tag_categories g on g.id = t.category_id
+					where c.active = true and g.name = 'Cluster' and t.name = '%s'""".formatted(cluster.replace("'", "''"))))
+					.as(cluster + " active careers").isGreaterThanOrEqualTo(3);
+		}
+		assertThat(count("""
+				select count(*) from careers c where c.active = true
+				and not exists (select 1 from explore_cards e where e.career_id = c.id)""")).isZero();
+		assertThat(validator.validate(jdbc)).isEmpty();
+	}
+
+	/** R43.4: every hook, old and new, is at most 2 sentences and 40 words, and names the daily work (D115). */
+	@Test
+	void everyExploreHookMeetsTheWrittenChecklist() {
+		List<String> hooks = jdbc.queryForList("select e.hook from explore_cards e join careers c on c.id = e.career_id where " + SEED,
+				String.class);
+		assertThat(hooks).hasSizeGreaterThanOrEqualTo(41);
+		for (String hook : hooks) {
+			String[] sentences = hook.trim().split("(?<=[.!?])\\s+");
+			assertThat(sentences.length).as(hook + " sentences").isBetween(1, 2);
+			assertThat(hook.trim().split("\\s+").length).as(hook + " words").isLessThanOrEqualTo(40);
+			// checklist 2: opens with the work itself, not a question or a prompt to imagine
+			assertThat(sentences[0]).as(hook + " opens with a question").doesNotContain("?");
+			assertThat(hook).as(hook + " starts with You").startsWith("You ");
+			// checklist 4: no salary or prestige framing
+			assertThat(hook.toLowerCase()).as(hook + " money or prestige framing")
+					.doesNotContainPattern("\\b(salary|salaries|earn|earning|paid|pay|rich|wealth|prestig\\w*|dream job|best job)\\b");
+		}
+	}
+
+	/** R43.3, D115: every active career is enriched through V41 migrations, with a day-in-the-job and a path page. */
+	@Test
+	void everyActiveCareerHasFourPagesTwoEmbedsADayPageAndAPathPage() {
+		List<String> titles = jdbc.queryForList("select c.title from careers c where c.active = true and " + SEED, String.class);
+		assertThat(titles).hasSizeGreaterThanOrEqualTo(41);
+		for (String title : titles) {
+			String t = title.replace("'", "''");
+			assertThat(count("select count(*) from career_pages p join careers c on c.id = p.career_id "
+					+ "where c.title = '" + t + "'")).as(title + " pages").isGreaterThanOrEqualTo(4);
+			assertThat(count("""
+					select count(*) from content_blocks b join career_pages p on p.id = b.page_id
+					join careers c on c.id = p.career_id
+					where b.block_type in ('VIDEO_EMBED','AUDIO_EMBED') and c.title = '%s'""".formatted(t)))
+					.as(title + " embeds").isGreaterThanOrEqualTo(2);
+			assertThat(count("select count(*) from career_pages p join careers c on c.id = p.career_id "
+					+ "where c.title = '" + t + "' and lower(p.title) like '%day%'")).as(title + " day page")
+					.isGreaterThanOrEqualTo(1);
+			assertThat(count("select count(*) from career_pages p join careers c on c.id = p.career_id "
+					+ "where c.title = '" + t + "' and lower(p.title) like '%path%'")).as(title + " path page")
+					.isGreaterThanOrEqualTo(1);
+		}
+		assertThat(validator.validate(jdbc)).isEmpty();
 	}
 
 	@Test

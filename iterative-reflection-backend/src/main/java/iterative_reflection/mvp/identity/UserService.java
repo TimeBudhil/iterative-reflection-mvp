@@ -42,4 +42,30 @@ public interface UserService {
 	 */
 	java.util.Set<Long> pilotStudentIds(java.time.Instant from, java.time.Instant to);
 
+	/**
+	 * STUDENT accounts, newest first, optionally filtered by {@code q} (null or blank means all): a
+	 * case-insensitive substring of the display name or the email.
+	 */
+	Page<StudentListing> searchStudents(String q, Pageable pageable);
+
+	/**
+	 * Marks a STUDENT pending deletion with {@code purgeAt} 30 days out, disables the account (so sign-in gives the
+	 * generic 401, the pilot cohort drops them) and deletes their sessions (D94). Already pending: nothing changes.
+	 * Throws a 404 problem if the id is not a student.
+	 */
+	StudentDeactivation deactivateStudent(long studentId);
+
+	/**
+	 * Brings a pending-deletion STUDENT back to active: status ACTIVE, {@code purgeAt} cleared, account enabled
+	 * (R41.3). Already active: nothing changes. Throws a 404 problem ("This student has already been deleted.") if the
+	 * id is not a student, which is also what a purged student looks like.
+	 */
+	StudentDeactivation restoreStudent(long studentId);
+
+	/** Ids of students pending deletion whose {@code purgeAt} is at or before {@code now} (D94). */
+	java.util.List<Long> purgeableStudentIds(java.time.Instant now);
+
+	/** Hard-deletes the user row of a pending-deletion student; the caller has deleted everything else (D122). */
+	void deleteStudent(long studentId);
+
 }

@@ -1,6 +1,7 @@
 package iterative_reflection.mvp.reflection.internal.services;
 
 import iterative_reflection.mvp.reflection.PilotReflectionStats;
+import iterative_reflection.mvp.reflection.ReflectionHistory;
 import iterative_reflection.mvp.reflection.ReflectionActivity;
 import iterative_reflection.mvp.reflection.ReflectionReader;
 import iterative_reflection.mvp.reflection.ReflectionRecord;
@@ -44,6 +45,22 @@ public class JdbcReflectionReader implements ReflectionReader {
 						r.answers().stream().map(a -> new ReflectionRecord.Answer(a.key(), a.questionVersion(),
 								a.prompt(), a.score(), a.openText())).toList(),
 						r.createdAt(), r.updatedAt()))
+				.toList();
+	}
+
+	@Override
+	public List<ReflectionHistory> historyOf(long studentId) {
+		return reflections.list(studentId, PageRequest.of(0, Integer.MAX_VALUE)).getContent().stream()
+				.map(r -> new ReflectionHistory(r.id(), r.careerId(), r.careerTitle(), r.verdict().name(),
+						r.createdAt(), r.updatedAt(),
+						reflections.versions(studentId, r.careerId(), PageRequest.of(0, Integer.MAX_VALUE))
+								.getContent().stream()
+								.map(v -> new ReflectionHistory.Version(v.versionNumber(), v.verdict().name(),
+										v.createdAt(),
+										v.answers().stream().map(a -> new ReflectionRecord.Answer(a.key(),
+												a.questionVersion(), a.prompt(), a.score(), a.openText())).toList()))
+								.sorted(java.util.Comparator.comparingInt(ReflectionHistory.Version::versionNumber))
+								.toList()))
 				.toList();
 	}
 

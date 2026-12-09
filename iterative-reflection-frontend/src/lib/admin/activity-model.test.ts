@@ -29,6 +29,14 @@ describe("detailText", () => {
     expect(detailText("COUNSELOR_DEACTIVATED", { email: "a@b.c" })).toBe("Deactivated counselor a@b.c");
     expect(detailText("COUNSELOR_REACTIVATED", { email: "a@b.c" })).toBe("Reactivated counselor a@b.c");
   });
+  it("words the student deactivation with the id only", () => {
+    expect(detailText("STUDENT_DEACTIVATED", { studentId: "42" })).toBe("Deactivated student #42");
+    expect(actionLabel("STUDENT_DEACTIVATED")).toBe("Student deactivated");
+  });
+  it("words the student restore with the id only", () => {
+    expect(detailText("STUDENT_RESTORED", { studentId: "42" })).toBe("Restored student #42");
+    expect(actionLabel("STUDENT_RESTORED")).toBe("Student restored");
+  });
   it("falls back for an unknown action", () => {
     expect(detailText("OTHER", { k: "v" })).toBe("v");
     expect(detailText(undefined, undefined)).toBe("–");

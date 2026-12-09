@@ -21,6 +21,12 @@ public interface CounselorService {
 	 */
 	CounselorLink link(long studentId, String code);
 
+	/**
+	 * The display name of the counselor owning {@code code} (case-insensitive, trimmed), for the consent screen;
+	 * links nothing. Throws a 404 problem for an unknown code or a deactivated counselor.
+	 */
+	String previewCounselorName(String code);
+
 	/** Revokes the student's own active link; a 404 problem if there is none with that id. */
 	void revoke(long studentId, long linkId);
 
@@ -33,6 +39,13 @@ public interface CounselorService {
 	 */
 	boolean canSee(long counselorId, long studentId);
 
+	/**
+	 * Whether the counselor may read the student's data, always writing an audit row first (ALLOWED or DENIED) in
+	 * its own transaction, so a denied attempt still leaves its row [R40.4, D99]. For callers that return a
+	 * student's data to a counselor outside the dashboard.
+	 */
+	boolean authorizeAndAuditRead(long counselorId, long studentId);
+
 	/** Replaces the counselor's join code; existing links are unaffected. Returns the new profile. */
 	CounselorProfile rotateJoinCode(long counselorId);
 
@@ -44,5 +57,11 @@ public interface CounselorService {
 
 	/** Join code and active linked-student count for each of the given counselor ids that has a profile. */
 	Map<Long, CounselorOverview> overviews(Collection<Long> counselorIds);
+
+	/**
+	 * Purge (D122): deletes the student's links and replaces the student in every audit row with the deleted-student
+	 * placeholder (a null student id; R41.4). Joins the caller's transaction.
+	 */
+	void deleteStudentData(long studentId);
 
 }

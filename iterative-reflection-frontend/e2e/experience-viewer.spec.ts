@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { freshStudent as freshStudentFor, signIn, xsrf } from "./support/helpers";
+import { freshStudent as freshStudentFor, signInToFeed, xsrf } from "./support/helpers";
 import { seedLinkedStudent } from "./support/seed-student";
 
 // Needs the dev backend. Each test signs up a fresh student through the API.
@@ -161,7 +161,7 @@ test("R4.7: the progress bar follows Next and Previous", async ({ page }) => {
 
 test("R4.5/D36: from My Journey the review page jumper marks the current page with aria-current, and Previous/Next move the bar", async ({ page }) => {
   const student = await seedLinkedStudent({ reflections: 1, abandon: false, intake: false });
-  await signIn(page, student.email, student.password, /\/student\/feed$/);
+  await signInToFeed(page, student.email, student.password);
   await page.goto("/student/journey");
   await page.getByRole("tab", { name: "All", exact: true }).click();
   await page.getByTestId("journey-row").first().getByRole("link").first().click();

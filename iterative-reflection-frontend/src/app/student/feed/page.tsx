@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Celebration } from "@/components/journey/celebration";
 import { IntakePromptModal } from "@/components/intake/intake-prompt-modal";
 import { RetryPanel } from "@/components/shared/retry-panel";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -53,15 +54,19 @@ function FeedProgress() {
 
 function FeedBody({ data }: { data: Parameters<typeof feedView>[0] }) {
   const view = feedView(data);
-  if (view.kind === "exhausted") {
+  if (view.kind === "locked") {
     return (
-      <div data-testid="feed-exhausted" className="space-y-2">
-        <p>You&apos;ve explored every career.</p>
-        <Link href="/student/journey" className="underline">
-          My Journey
+      <div data-testid="feed-locked" className="space-y-3">
+        <p className="text-sm text-muted-foreground">{view.label}</p>
+        <ProgressBar fraction={view.fraction} value={view.current} max={view.max} label={view.label} className="w-full" />
+        <Link href={view.href} className="underline">
+          Go to Explore
         </Link>
       </div>
     );
+  }
+  if (view.kind === "exhausted") {
+    return <Celebration />;
   }
   return (
     <Card data-testid="career-card">

@@ -86,6 +86,8 @@ public class UserAccounts implements UserService, UserDetailsService {
 		user.ageVerifiedAt = now;
 		user.acceptedTermsVersion = request.acceptedTermsVersion().trim();
 		user.acceptedTermsAt = now;
+		user.acceptedPrivacyVersion = request.acceptedPrivacyVersion().trim();
+		user.acceptedPrivacyAt = now;
 		user.createdAt = now;
 		UserSummary created;
 		try {
@@ -187,6 +189,16 @@ public class UserAccounts implements UserService, UserDetailsService {
 
 	@Override
 	@Transactional(readOnly = true)
+	public Page<iterative_reflection.mvp.identity.StudentListing> searchStudents(String q, Pageable pageable) {
+		String needle = q == null ? "" : q.trim().toLowerCase(java.util.Locale.ROOT).replace("\\", "\\\\")
+				.replace("%", "\\%").replace("_", "\\_");
+		return users.searchStudents(needle, pageable)
+				.map(u -> new iterative_reflection.mvp.identity.StudentListing(u.id, u.displayName, u.email,
+						u.createdAt, u.status, u.purgeAt));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public java.util.Set<Long> pilotStudentIds(Instant from, Instant to) {
 		return users.pilotStudentIds(from, to);
 	}
@@ -203,6 +215,56 @@ public class UserAccounts implements UserService, UserDetailsService {
 			sessions.findByPrincipalName(user.email).keySet().forEach(sessions::deleteById);
 		}
 		return saved;
+	}
+
+	@Override
+	@Transactional
+	public iterative_reflection.mvp.identity.StudentDeactivation deactivateStudent(long studentId) {
+		UserEntity user = users.findById(studentId).filter(u -> u.role == Role.STUDENT)
+				.orElseThrow(() -> problem(HttpStatus.NOT_FOUND, "No such student."));
+		boolean changed = user.status != iterative_reflection.mvp.identity.StudentStatus.PENDING_DELETION;
+		if (changed) {
+			user.status = iterative_reflection.mvp.identity.StudentStatus.PENDING_DELETION;
+			user.purgeAt = clock.instant().plus(java.time.Duration.ofDays(30));
+			user.active = false;
+			users.saveAndFlush(user);
+			sessions.findByPrincipalName(user.email).keySet().forEach(sessions::deleteById);
+		}
+		return new iterative_reflection.mvp.identity.StudentDeactivation(new iterative_reflection.mvp.identity.StudentListing(
+				user.id, user.displayName, user.email, user.createdAt, user.status, user.purgeAt), changed);
+	}
+
+	@Override
+	@Transactional
+	public iterative_reflection.mvp.identity.StudentDeactivation restoreStudent(long studentId) {
+		UserEntity user = users.findById(studentId).filter(u -> u.role == Role.STUDENT)
+				.orElseThrow(() -> problem(HttpStatus.NOT_FOUND, "This student has already been deleted."));
+		boolean changed = user.status == iterative_reflection.mvp.identity.StudentStatus.PENDING_DELETION;
+		if (changed) {
+			user.status = iterative_reflection.mvp.identity.StudentStatus.ACTIVE;
+			user.purgeAt = null;
+			user.active = true;
+			users.saveAndFlush(user);
+		}
+		return new iterative_reflection.mvp.identity.StudentDeactivation(new iterative_reflection.mvp.identity.StudentListing(
+				user.id, user.displayName, user.email, user.createdAt, user.status, user.purgeAt), changed);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public java.util.List<Long> purgeableStudentIds(java.time.Instant now) {
+		return users.purgeableStudentIds(now);
+	}
+
+	@Override
+	@Transactional
+	public void deleteStudent(long studentId) {
+		users.findById(studentId)
+				.filter(u -> u.role == Role.STUDENT && u.status == iterative_reflection.mvp.identity.StudentStatus.PENDING_DELETION)
+				.ifPresent(u -> {
+					users.delete(u);
+					users.flush();
+				});
 	}
 
 	@Override

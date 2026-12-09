@@ -100,6 +100,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/explore/{careerId}/swipe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["swipe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/counselor/me/join-code/rotate": {
         parameters: {
             query?: never;
@@ -180,6 +196,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/students/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/students/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["deactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/counselors": {
         parameters: {
             query?: never;
@@ -244,6 +292,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/students/me/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["insights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/students/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["studentExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/students/me/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["compare"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/students/me/access-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["accessLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/theme": {
         parameters: {
             query?: never;
@@ -292,6 +404,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/guides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/guides/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["one"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/feed/next": {
         parameters: {
             query?: never;
@@ -300,6 +444,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["next"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/explore/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["next_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/counselors/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["preview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -332,6 +508,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/counselor/students/{studentId}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["counselorExport"];
         put?: never;
         post?: never;
         delete?: never;
@@ -380,6 +572,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["versions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -447,6 +655,22 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["revoke"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/explore/swipes/last": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["undo"];
         options?: never;
         head?: never;
         patch?: never;
@@ -530,6 +754,9 @@ export interface components {
             /** Format: date-time */
             linkedAt?: string;
         };
+        SwipeRequest: {
+            direction?: string;
+        };
         RotateResponse: {
             joinCode?: string;
         };
@@ -541,6 +768,7 @@ export interface components {
             /** Format: date */
             birthdate: string;
             acceptedTermsVersion: string;
+            acceptedPrivacyVersion: string;
             counselorCode?: string;
         };
         MeResponse: {
@@ -552,10 +780,25 @@ export interface components {
             role?: "STUDENT" | "COUNSELOR" | "ADMIN";
             mustChangePassword?: boolean;
             intakePromptDue?: boolean;
+            /** Format: int32 */
+            swipeCount?: number;
+            exploreUnlocked?: boolean;
         };
         SignInRequest: {
             email: string;
             password: string;
+        };
+        StudentListing: {
+            /** Format: int64 */
+            id?: number;
+            displayName?: string;
+            email?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** @enum {string} */
+            status?: "ACTIVE" | "PENDING_DELETION";
+            /** Format: date-time */
+            purgeAt?: string;
         };
         CreateCounselorRequest: {
             /** Format: email */
@@ -624,8 +867,146 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
         };
+        AbandonedCareerView: {
+            /** Format: int64 */
+            careerId?: number;
+            title?: string;
+            /** Format: int32 */
+            lastViewedPage?: number;
+            /** Format: int32 */
+            abandonCount?: number;
+        };
+        InsightsResponse: {
+            topInterests?: components["schemas"]["Interest"][];
+            abandonedCareers?: components["schemas"]["AbandonedCareerView"][];
+            scoreTrends?: components["schemas"]["Month"][];
+        };
+        Interest: {
+            /** Format: int64 */
+            tagId?: number;
+            name?: string;
+            category?: string;
+        };
+        Month: {
+            month?: string;
+            averages?: {
+                [key: string]: number;
+            };
+        };
+        Abandon: {
+            /** Format: int64 */
+            careerId?: number;
+            careerTitle?: string;
+            /** Format: int32 */
+            lastViewedPage?: number;
+            /** Format: int32 */
+            abandonCount?: number;
+            /** Format: date-time */
+            abandonedAt?: string;
+        };
+        Intake: {
+            /** Format: date-time */
+            submittedAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            answers?: components["schemas"]["IntakeAnswer"][];
+        };
+        IntakeAnswer: {
+            key?: string;
+            prompt?: string;
+            type?: string;
+            text?: string;
+            tags?: string[];
+        };
+        Profile: {
+            /** Format: int64 */
+            id?: number;
+            email?: string;
+            displayName?: string;
+            role?: string;
+        };
+        Progress: {
+            /** Format: int64 */
+            careerId?: number;
+            careerTitle?: string;
+            /** Format: int32 */
+            lastViewedPage?: number;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        ReflectionHistory: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            careerId?: number;
+            careerTitle?: string;
+            verdict?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            versions?: components["schemas"]["Version"][];
+        };
+        StudentExport: {
+            /** Format: date-time */
+            exportedAt?: string;
+            profile?: components["schemas"]["Profile"];
+            counselorLinks?: components["schemas"]["CounselorLink"][];
+            reflections?: components["schemas"]["ReflectionHistory"][];
+            intake?: components["schemas"]["Intake"];
+            swipes?: components["schemas"]["Swipe"][];
+            abandons?: components["schemas"]["Abandon"][];
+            pageProgress?: components["schemas"]["Progress"][];
+        };
+        Swipe: {
+            /** Format: int64 */
+            careerId?: number;
+            careerTitle?: string;
+            direction?: string;
+            /** Format: date-time */
+            swipedAt?: string;
+        };
+        Version: {
+            /** Format: int32 */
+            versionNumber?: number;
+            verdict?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            answers?: components["schemas"]["Answer"][];
+        };
         PagedModelCounselorLink: {
             content: components["schemas"]["CounselorLink"][];
+            page: components["schemas"]["PageMetadata"];
+        };
+        CompareResponse: {
+            careers?: components["schemas"]["ComparedCareer"][];
+        };
+        ComparedAnswer: {
+            key?: string;
+            prompt?: string;
+            /** Format: int32 */
+            score?: number;
+            openText?: string;
+        };
+        ComparedCareer: {
+            /** Format: int64 */
+            careerId?: number;
+            title?: string;
+            summary?: string;
+            tags?: components["schemas"]["TagView"][];
+            /** Format: int32 */
+            estimatedMinutes?: number;
+            verdict?: string;
+            answers?: components["schemas"]["ComparedAnswer"][];
+        };
+        AccessLogEntry: {
+            counselorName?: string;
+            outcome?: string;
+            /** Format: date-time */
+            at?: string;
+        };
+        PagedModelAccessLogEntry: {
+            content: components["schemas"]["AccessLogEntry"][];
             page: components["schemas"]["PageMetadata"];
         };
         ThemeResponse: {
@@ -644,6 +1025,29 @@ export interface components {
             /** Format: int32 */
             maxScore?: number;
         };
+        GuideSummaryResponse: {
+            slug?: string;
+            title?: string;
+            summary?: string;
+        };
+        GuideBlock: {
+            type?: string;
+            text?: string;
+            url?: string;
+            label?: string;
+        };
+        GuidePage: {
+            /** Format: int32 */
+            number?: number;
+            title?: string;
+            blocks?: components["schemas"]["GuideBlock"][];
+        };
+        GuideResponse: {
+            slug?: string;
+            title?: string;
+            summary?: string;
+            pages?: components["schemas"]["GuidePage"][];
+        };
         CardView: {
             /** Format: int64 */
             id?: number;
@@ -657,9 +1061,22 @@ export interface components {
             /** Format: int32 */
             lastViewedPage?: number;
         };
-        NextResponse: {
+        FeedNextResponse: unknown;
+        LockedResponse: components["schemas"]["FeedNextResponse"] & {
+            career?: components["schemas"]["CardView"];
+            locked?: boolean;
+            /** Format: int32 */
+            swipeCount?: number;
+            /** Format: int32 */
+            required?: number;
+        };
+        NextResponse: components["schemas"]["FeedNextResponse"] & {
             career?: components["schemas"]["CardView"];
             exhausted?: boolean;
+            locked?: boolean;
+        };
+        Preview: {
+            displayName?: string;
         };
         PagedModelRow: {
             content: components["schemas"]["Row"][];
@@ -774,6 +1191,10 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        PagedModelStudentListing: {
+            content: components["schemas"]["StudentListing"][];
+            page: components["schemas"]["PageMetadata"];
+        };
         PilotMetrics: {
             /** Format: int64 */
             totalStudents?: number;
@@ -785,6 +1206,10 @@ export interface components {
             studentsWithIntake?: number;
             /** Format: double */
             percentIntakeCompleted?: number;
+            /** Format: int64 */
+            studentsExploreUnlocked?: number;
+            /** Format: double */
+            percentExploreUnlocked?: number;
             verdicts?: components["schemas"]["Verdicts"];
         };
         Verdicts: {
@@ -1098,6 +1523,30 @@ export interface operations {
             };
         };
     };
+    swipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                careerId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SwipeRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     rotate: {
         parameters: {
             query?: never;
@@ -1207,6 +1656,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StudentListing"];
+                };
+            };
+        };
+    };
+    deactivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StudentListing"];
                 };
             };
         };
@@ -1349,6 +1842,90 @@ export interface operations {
             };
         };
     };
+    insights: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InsightsResponse"];
+                };
+            };
+        };
+    };
+    studentExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentExport"];
+                };
+            };
+        };
+    };
+    compare: {
+        parameters: {
+            query?: {
+                careerIds?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CompareResponse"];
+                };
+            };
+        };
+    };
+    accessLog: {
+        parameters: {
+            query: {
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PagedModelAccessLogEntry"];
+                };
+            };
+        };
+    };
     theme: {
         parameters: {
             query?: never;
@@ -1409,6 +1986,48 @@ export interface operations {
             };
         };
     };
+    list_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GuideSummaryResponse"][];
+                };
+            };
+        };
+    };
+    one: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GuideResponse"];
+                };
+            };
+        };
+    };
     next: {
         parameters: {
             query?: never;
@@ -1424,7 +2043,49 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "*/*": components["schemas"]["LockedResponse"] | components["schemas"]["NextResponse"];
+                };
+            };
+        };
+    };
+    next_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "*/*": components["schemas"]["NextResponse"];
+                };
+            };
+        };
+    };
+    preview: {
+        parameters: {
+            query: {
+                code: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Preview"];
                 };
             };
         };
@@ -1469,6 +2130,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Detail"];
+                };
+            };
+        };
+    };
+    counselorExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                studentId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentExport"];
                 };
             };
         };
@@ -1535,6 +2218,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PagedModelVersionView"];
+                };
+            };
+        };
+    };
+    list_3: {
+        parameters: {
+            query: {
+                q?: string;
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PagedModelStudentListing"];
                 };
             };
         };
@@ -1614,6 +2320,24 @@ export interface operations {
             path: {
                 id: number;
             };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    undo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;

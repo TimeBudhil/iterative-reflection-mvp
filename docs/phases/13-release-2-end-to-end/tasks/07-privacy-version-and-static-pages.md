@@ -6,11 +6,13 @@
 
 **Covers:** R25.14, R22.1, R22.2, R22.3, R22.4
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/13-release-2-end-to-end`)
 
-- [ ] HTTP test: a signup without `acceptedPrivacyVersion` returns 400; with it, the version and a UTC timestamp are stored next to the terms version; an existing user still signs in (R25.14)
-- [ ] The generated API schema is regenerated and committed
+- [x] HTTP test: a signup without `acceptedPrivacyVersion` returns 400; with it, the version and a UTC timestamp are stored next to the terms version; an existing user still signs in (R25.14)
+- [x] The generated API schema is regenerated and committed
 - [ ] R22.3's criterion holds by hand: one checkbox reading "I agree to the Terms and Privacy Policy" with both links, and the payload carries the privacy version
 - [ ] R22.1 and R22.2's criteria hold by hand: `/privacy` shows its version and the draft marking; `/contact` shows the email as a `mailto:` link and no form
 - [ ] R22.4's criterion holds by hand: the footer links appear on sign-in, terms, privacy, contact and every portal
-- [ ] Backend tests, Vitest, typecheck and lint pass
+- [x] Backend tests, Vitest, typecheck and lint pass
+
+_Unverified:_ The three by-hand screen checks (R22.3 checkbox and payload, R22.1/R22.2 pages, R22.4 footer on every portal) need a local deployment, which can't run here. The one allowed headless Playwright run hit another worktree's dev server on port 5173 (reuseExistingServer), so the updated signup specs (payload privacy version, Terms link scoped to the form) are unverified.

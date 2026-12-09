@@ -13,7 +13,7 @@ _Last updated: 2026-12-09_
 | 05 | MVP and update 2 (built before the pack) | R25.1–R25.13, R26, R27, R28, R29, R30, R31.1, R31.2, R31.3, R31.4, R32, R33.1–R33.6, R34, R35 | N8.1–N8.7, N9.1–N9.4, N10.1, N10.2, N10.3, N10.4, N11, N12.2, N12.3, N13, N14 | none | `✅` |
 | 06 | Verification close-out | R31.5 | N7.1, N7.2, N10.5, N12.1 | 05 | `✅` |
 | 07 | Explore swipe deck and unlock | R36, R33.7 | N7.3 | none | `✅` |
-| 13 | Release 2 end to end | R3.7, R9, R10, R13.1–R13.9, R14, R15, R16, R17, R18, R19, R20, R21, R22, R23, R25.14, R37, R38, R39, R40, R41, R43 | N3.4, N3.5, N3.6, N3.7, N3.8, N4.3, N5.3, N5.4, N6.5, N6.6, N6.7, N7.4, N8.8, N8.9, N9.5 | none | `⬜` |
+| 13 | Release 2 end to end | R3.7, R9, R10, R13.1–R13.9, R14, R15, R16, R17, R18, R19, R20, R21, R22, R23, R25.14, R37, R38, R39, R40, R41, R43 | N3.4, N3.5, N3.6, N3.7, N3.8, N4.3, N5.3, N5.4, N6.5, N6.6, N6.7, N7.4, N8.8, N8.9, N9.5 | none | `🟡` |
 | 14 | AWS refactor and deployment | R12, R13.10, R24, R42 | N6.2, N6.3, N12.4 | 13 | `⬜` |
 
 **Parallel:** 02 (only task 11, the three-engines run, left to verify) and 13 can run at the same time; 14 is last and waits on 13. Numbers 03, 04, 08, 10, 11 and 12 are retired: 03, 08 and 10 were merged into 13, and 04, 11 and 12 into 14 (2026-12-09).

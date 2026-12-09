@@ -22,6 +22,12 @@ public interface FeedService {
 	List<TagAffinity> topAffinities(long studentId, int n);
 
 	/**
+	 * The student's top {@code n} interests: tags whose summed affinity is above zero, highest first (ties by tag id)
+	 * [D104].
+	 */
+	List<TagAffinity> topInterests(long studentId, int n);
+
+	/**
 	 * Abandons an opened career: 409 if no page was viewed (or already reflected / abandoned for good), 404 if unknown
 	 * or inactive. Applies the abandon penalty to each tag and clears the in-progress card, in one transaction.
 	 */
@@ -29,6 +35,9 @@ public interface FeedService {
 
 	/** Abandon totals per student, in one query; students who never abandoned are absent from the map. */
 	java.util.Map<Long, AbandonActivity> abandonActivityOf(java.util.Collection<Long> studentIds);
+
+	/** Every swipe the student has recorded, most recent first. */
+	List<SwipeRecord> swipesOf(long studentId);
 
 	/** The student's abandoned careers (for counselor views), most recent first. */
 	List<AbandonedCareer> abandonedCareers(long studentId);

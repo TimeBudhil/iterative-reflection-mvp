@@ -7,8 +7,9 @@ _Last updated: 2026-12-09_
 ## Next
 
 - **Phase 02: Student loop:** `🔵`, blocked by nothing (01 is `✅`); only task 11, the three-engines acceptance run, is left to verify (`🔵` on branch `phase/frontend-02-student-loop`). Closes R3, R4, R5, R6, R7, R8. See [PLAN.md § 02](PLAN.md#02-student-loop).
-- **Next action:** start phase 13 Release 2 end to end with `/budhilthijm-skills:implement-phase 13`; frontier tasks 01, 04, 05, 06, 07, 08, 11, 15, 19 ([phases/13-release-2-end-to-end/phase.md](phases/13-release-2-end-to-end/phase.md), 25 tasks `⬜`, blocked by none). Phase 02's task 11 ([tasks/11-three-engines-acceptance.md](phases/02-student-loop/tasks/11-three-engines-acceptance.md), `🔵`) can still be verified and archived alongside. Context: [phases/02-student-loop/phase.md](phases/02-student-loop/phase.md), [PLAN.md § 13](PLAN.md#13-release-2-end-to-end).
-- **After that:** 02 and 13 run in parallel; 14 AWS refactor and deployment is last and waits on 13.
+- **Phase 13: Release 2 end to end:** `🟡`, running in parallel with 02. **All phase 13 edits were built on branch `phase/13-release-2-end-to-end` and merged into `main` by PR** (2026-12-09), with the phase still open. On `main`, 10 tasks are `✅`, 11 are `🔵` (by-hand checks left in each task's `_Unverified:_` line), and 05, 06, 20, 25 (verification) are `⬜`. Backend 385, Vitest 365, typecheck and lint pass on its tip. See [PLAN.md § 13](PLAN.md#13-release-2-end-to-end).
+- **Next action:** run the application locally from `main` (merged from `phase/13-release-2-end-to-end`) and test it end to end by hand, not with Playwright. Context: [phases/13-release-2-end-to-end/phase.md](phases/13-release-2-end-to-end/phase.md) (Acceptance for the phase, and the "By hand (D114)" checks).
+- **After that:** mark the 🔵 tasks ✅ as they pass, then `/budhilthijm-skills:implement-phase 13` reviews, archives and hands over the phase. 14 AWS refactor and deployment is last and waits on 13.
 
 ## Open questions
 
@@ -46,4 +47,4 @@ Bump `_Last updated_` in each doc you change.
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
 | [flows/INDEX.md](flows/INDEX.md) | One line per flow (F-id, kind, file, purpose), or `_None._`; flows in `flows/<kind>-<slug>.md` |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Now: 02 (10 of 11 tasks `✅`, task 11 `🔵`) and 13 (25 tasks `⬜`) |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Now: 02 (10 of 11 tasks `✅`, task 11 `🔵`) and 13 (built; 11 tasks `🔵`, 4 verification tasks `⬜`) |

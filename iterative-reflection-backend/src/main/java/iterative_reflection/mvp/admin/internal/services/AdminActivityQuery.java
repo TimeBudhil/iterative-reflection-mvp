@@ -33,10 +33,10 @@ public class AdminActivityQuery {
 	@Transactional(readOnly = true)
 	public Page<ActivityEntry> page(Pageable pageable) {
 		List<AdminActivityReader.Row> rows = reader.find(pageable);
-		Set<Long> ids = rows.stream().map(AdminActivityReader.Row::adminId).collect(Collectors.toSet());
+		Set<Long> ids = rows.stream().map(AdminActivityReader.Row::adminId).filter(java.util.Objects::nonNull).collect(Collectors.toSet());
 		Map<Long, String> admins = names.namesOf(ids);
 		List<ActivityEntry> content = rows.stream().map(r -> new ActivityEntry(r.id(), r.createdAt(),
-				admins.get(r.adminId()), r.action(),
+				r.adminId() == null ? null : admins.get(r.adminId()), r.action(),
 				json.readValue(r.detailJson(), new TypeReference<Map<String, String>>() {
 				}))).toList();
 		return new PageImpl<>(content, pageable, reader.count());

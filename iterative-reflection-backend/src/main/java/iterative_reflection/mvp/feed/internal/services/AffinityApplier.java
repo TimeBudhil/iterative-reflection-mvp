@@ -64,7 +64,14 @@ public class AffinityApplier {
 	}
 
 	List<TagAffinity> top(long studentId, int n) {
-		List<TagScore> scores = repository.top(studentId, n);
+		return withTags(repository.top(studentId, n));
+	}
+
+	List<TagAffinity> topPositive(long studentId, int n) {
+		return withTags(repository.topPositive(studentId, n));
+	}
+
+	private List<TagAffinity> withTags(List<TagScore> scores) {
 		Map<Long, TagView> tags = catalog.tagsByIds(scores.stream().map(TagScore::tagId).toList());
 		return scores.stream().filter(s -> tags.containsKey(s.tagId()))
 				.map(s -> new TagAffinity(s.tagId(), tags.get(s.tagId()).name(), tags.get(s.tagId()).category(),

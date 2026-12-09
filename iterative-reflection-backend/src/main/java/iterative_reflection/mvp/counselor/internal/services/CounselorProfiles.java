@@ -101,6 +101,17 @@ public class CounselorProfiles implements CounselorService {
 	}
 
 	@Override
+	@Transactional(readOnly = true)
+	public String previewCounselorName(String code) {
+		CounselorProfileEntity profile = profiles.findByJoinCode(code.trim().toUpperCase(Locale.ROOT)).orElse(null);
+		UserSummary counselor = profile == null ? null : users.findById(profile.userId).orElse(null);
+		if (counselor == null || !counselor.active()) {
+			throw problem(HttpStatus.NOT_FOUND, "Unknown join code.");
+		}
+		return counselor.displayName();
+	}
+
+	@Override
 	@Transactional
 	public void revoke(long studentId, long linkId) {
 		CounselorLinkEntity link = links.findByIdAndStudentIdAndRevokedAtIsNull(linkId, studentId)
@@ -120,7 +131,15 @@ public class CounselorProfiles implements CounselorService {
 	@Transactional(readOnly = true)
 	public boolean canSee(long counselorId, long studentId) {
 		return links.existsByCounselorIdAndStudentIdAndRevokedAtIsNull(counselorId, studentId)
-				&& users.findById(counselorId).map(UserSummary::active).orElse(false);
+				&& users.findById(counselorId).map(UserSummary::active).orElse(false)
+				&& users.findById(studentId).map(UserSummary::active).orElse(false);
+	}
+
+	@Override
+	public boolean authorizeAndAuditRead(long counselorId, long studentId) {
+		boolean allowed = canSee(counselorId, studentId);
+		audit.record(counselorId, studentId, allowed);
+		return allowed;
 	}
 
 	@Override
@@ -170,6 +189,13 @@ public class CounselorProfiles implements CounselorService {
 
 	private static CounselorProfile toProfile(CounselorProfileEntity e) {
 		return new CounselorProfile(e.userId, e.joinCode);
+	}
+
+	@Override
+	@Transactional
+	public void deleteStudentData(long studentId) {
+		links.deleteByStudentId(studentId);
+		audit.anonymizeStudent(studentId);
 	}
 
 }
