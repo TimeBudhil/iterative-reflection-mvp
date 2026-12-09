@@ -6,7 +6,7 @@
 
 **Covers:** R41.2, R41.5 [deactivated], R21.2, R21.4 [deactivated label]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/13-release-2-end-to-end-t16`)
 
 - [ ] HTTP test: R41.2's criterion holds: status and `purgeAt` set, the student's existing session returns 401, and sign-in returns the generic 401
 - [ ] HTTP test: the student drops out of a linked counselor's list, counselor detail returns 403, and pilot metrics no longer count them
