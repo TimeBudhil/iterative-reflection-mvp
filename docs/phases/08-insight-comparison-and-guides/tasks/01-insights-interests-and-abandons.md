@@ -4,13 +4,13 @@
 
 **Blocked by:** None (can start immediately)
 
-**Covers:** R13.1 [top interests and abandoned careers]
+**Covers:** R37.1 [top interests and abandoned careers]
 
 **Status:** `⬜` ready
 
-- [ ] A student with intake interests, reflections and abandons gets at most 5 top interests as tag name and category, highest affinity first, ties by tag id, with no score field and no tag scored at or below zero (D46)
-- [ ] The abandoned list shows title, `lastViewedPage` and abandon count per career, most recent first, and keeps a career the student abandoned and later reflected on (D46)
+- [ ] A student with intake interests, reflections and abandons gets at most 5 top interests as tag name and category, highest affinity first, ties by tag id, with no score field and no tag scored at or below zero (D104)
+- [ ] The abandoned list shows title, `lastViewedPage` and abandon count per career, most recent first, and keeps a career the student abandoned and later reflected on (D104)
 - [ ] A fresh student gets 200 with three empty lists
-- [ ] A second student's tags and abandons in the same database never appear in the first student's response (R13.1's criterion holds: another student's data is never returned)
+- [ ] A second student's tags and abandons in the same database never appear in the first student's response (R37.1's criterion holds: another student's data is never returned)
 - [ ] A counselor and an admin get 403, and an anonymous request gets 401
-- [ ] The modularity test passes with `insight` reading only other modules' public APIs (D45)
+- [ ] The modularity test passes with `insight` reading only other modules' public APIs (D103)

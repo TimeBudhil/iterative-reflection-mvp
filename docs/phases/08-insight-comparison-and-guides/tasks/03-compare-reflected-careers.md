@@ -4,13 +4,13 @@
 
 **Blocked by:** None (can start immediately)
 
-**Covers:** R14.1
+**Covers:** R38.1
 
 **Status:** `⬜` ready
 
-- [ ] 2 and 3 reflected careers come back in request order with title, summary, tags, duration, verdict and per-dimension key, prompt, score and open answer (blank answer as null), and a retired reflected career is included (R14.1's criterion holds, D47)
-- [ ] The comma-separated form and the repeated-parameter form return the same result (D47)
-- [ ] 1 id, 4 ids, `1,1`, a missing parameter and a non-numeric id each return 400 (D47)
-- [ ] A request that is malformed and also names an unreflected id returns 400, not 409 (D47)
+- [ ] 2 and 3 reflected careers come back in request order with title, summary, tags, duration, verdict and per-dimension key, prompt, score and open answer (blank answer as null), and a retired reflected career is included (R38.1's criterion holds, D105)
+- [ ] The comma-separated form and the repeated-parameter form return the same result (D105)
+- [ ] 1 id, 4 ids, `1,1`, a missing parameter and a non-numeric id each return 400 (D105)
+- [ ] A request that is malformed and also names an unreflected id returns 400, not 409 (D105)
 - [ ] An unreflected id, an unknown career id and an id only another student reflected on each return 409
 - [ ] A counselor gets 403 and an anonymous request gets 401
