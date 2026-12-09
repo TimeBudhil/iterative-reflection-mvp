@@ -6,7 +6,7 @@
 
 **Covers:** R43.1
 
-**Status:** `⬜` ready
+**Status:** `🔵` built, not verified (branch `phase/13-release-2-end-to-end-t24`)
 
 - [x] The tagged link check exists, and CI's default test run skips it
 - [x] A hand run reports zero dead links and zero non-allowlisted hosts across careers, explore cards and guides
