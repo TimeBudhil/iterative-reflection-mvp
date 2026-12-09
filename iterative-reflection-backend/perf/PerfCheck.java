@@ -213,7 +213,7 @@ public class PerfCheck {
 			String password = "signup-password-" + i;
 			anonymous("POST", "/api/auth/signup", "{\"email\":\"" + signupEmail + "\",\"password\":\"" + password
 					+ "\",\"displayName\":\"Signup " + i + "\",\"birthdate\":\"2000-01-01\","
-					+ "\"acceptedTermsVersion\":\"v1\"}", "POST /api/auth/signup", 201);
+					+ "\"acceptedTermsVersion\":\"v1\",\"acceptedPrivacyVersion\":\"v1\"}", "POST /api/auth/signup", 201);
 			Session own = signIn(signupEmail, password, "POST /api/auth/signin (signed-up student)");
 			put(own, "/api/me/password", "{\"currentPassword\":\"" + password + "\",\"newPassword\":\"changed-" + password
 					+ "\"}", "PUT /api/me/password", 204);

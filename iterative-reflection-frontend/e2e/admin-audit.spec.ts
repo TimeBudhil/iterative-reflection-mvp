@@ -19,6 +19,7 @@ test.beforeAll(async () => {
       displayName: `Unlinked ${stamp}`,
       birthdate: "2000-01-01",
       acceptedTermsVersion: "1",
+      acceptedPrivacyVersion: "1",
     })
   ).json();
   unlinkedId = me.id;

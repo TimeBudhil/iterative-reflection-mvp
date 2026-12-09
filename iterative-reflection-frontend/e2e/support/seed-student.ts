@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request, test, type APIRequestContext } from "@playwright/test";
-import { csrfHeaders } from "./helpers";
+import { csrfHeaders, unlockExplore } from "./helpers";
 
 /** A fresh API context on the running project's baseURL (so any NEXT_PORT works). Call from a test or hook. */
 export async function apiContext(): Promise<APIRequestContext> {
@@ -38,9 +38,11 @@ export async function seedLinkedStudent(opts: { reflections: number; abandon: bo
     ...student,
     birthdate: "2000-01-01",
     acceptedTermsVersion: "1",
+    acceptedPrivacyVersion: "1",
     counselorCode: joinCode,
   });
   await send(c, "/api/auth/signin", { email: student.email, password: student.password });
+  await unlockExplore(c);
   const questions: { key: string }[] = await (await c.get("/api/reflection-questions")).json();
   const verdicts = ["YES", "MAYBE", "NO"];
 

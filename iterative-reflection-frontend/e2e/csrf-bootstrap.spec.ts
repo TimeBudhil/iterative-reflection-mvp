@@ -42,7 +42,7 @@ test("R11.3 + N2.2: unique signup auto-signs in, and the first mutation after si
   await page.getByLabel("Birthdate").fill("2005-05-05");
   await page.getByLabel(/I agree to the/).check();
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/student\/feed$/, { timeout: 30_000 });
+  await expect(page).toHaveURL(/\/student\/explore$/, { timeout: 30_000 });
   const signup = mutations.filter((m) => m.path === "/api/auth/signup");
   expect(signup).toHaveLength(1);
   expect(signup[0].status).toBe(201);
