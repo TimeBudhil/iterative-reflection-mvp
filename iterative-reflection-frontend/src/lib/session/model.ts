@@ -77,6 +77,7 @@ const NAV: Record<Role, NavItem[]> = {
   STUDENT: [
     { label: "Feed", href: "/student/feed" },
     { label: "My Journey", href: "/student/journey" },
+    { label: "Guides", href: "/student/guides" },
     { label: "Settings", href: "/student/settings" },
   ],
   COUNSELOR: [

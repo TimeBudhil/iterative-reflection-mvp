@@ -3,7 +3,7 @@ import { signIn } from "./support/helpers";
 
 // Needs the dev backend (demo accounts, password "demo").
 const ACCOUNTS = {
-  student: { email: "student1@demo.example", home: /\/student\/feed$/, nav: ["Feed", "My Journey", "Settings"] },
+  student: { email: "student1@demo.example", home: /\/student\/feed$/, nav: ["Feed", "My Journey", "Guides", "Settings"] },
   counselor: { email: "counselor@demo.example", home: /\/counselor\/students$/, nav: ["Students", "Settings"] },
   admin: { email: "admin@demo.example", home: /\/admin\/metrics$/, nav: ["Metrics", "Counselors", "Audit log", "Settings"] },
 } as const;
