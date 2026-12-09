@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { underPrefix, guardDecision, isProtectedPath, identityChanged, landingFor, postSignInPath, navFor, roleHome, rolePrefix, safeReturnPath, signInHref, type Role } from "./model";
+import { underPrefix, guardDecision, isProtectedPath, identityChanged, landingFor, postSignInPath, navFor, roleHome, rolePrefix, safeReturnPath, signInHref, studentHomePath, type Role } from "./model";
 
 describe("underPrefix", () => {
   it("matches the prefix itself and its sub-paths, never a look-alike", () => {
@@ -12,7 +12,7 @@ describe("underPrefix", () => {
 
 describe("roleHome", () => {
   it("maps each role to its home", () => {
-    expect(roleHome("STUDENT")).toBe("/student/feed");
+    expect(roleHome("STUDENT")).toBe("/student/explore");
     expect(roleHome("COUNSELOR")).toBe("/counselor/students");
     expect(roleHome("ADMIN")).toBe("/admin/metrics");
   });
@@ -24,9 +24,9 @@ describe("guardDecision", () => {
     expect(guardDecision("ADMIN", "/admin")).toEqual({ allow: true });
   });
   it("redirects every other role/prefix pair to the user's home", () => {
-    expect(guardDecision("STUDENT", "/admin/counselors")).toEqual({ allow: false, redirectTo: "/student/feed" });
-    expect(guardDecision("STUDENT", "/counselor/students")).toEqual({ allow: false, redirectTo: "/student/feed" });
-    expect(guardDecision("COUNSELOR", "/student/feed")).toEqual({ allow: false, redirectTo: "/counselor/students" });
+    expect(guardDecision("STUDENT", "/admin/counselors")).toEqual({ allow: false, redirectTo: "/student/explore" });
+    expect(guardDecision("STUDENT", "/counselor/students")).toEqual({ allow: false, redirectTo: "/student/explore" });
+    expect(guardDecision("COUNSELOR", "/student/explore")).toEqual({ allow: false, redirectTo: "/counselor/students" });
     expect(guardDecision("ADMIN", "/counselor/settings")).toEqual({ allow: false, redirectTo: "/admin/metrics" });
   });
   it("allows or redirects every role/prefix pair, and rejects look-alikes for every role", () => {
@@ -44,7 +44,7 @@ describe("guardDecision", () => {
     }
   });
   it("does not treat a look-alike prefix as the role's own", () => {
-    expect(guardDecision("STUDENT", "/students/x")).toEqual({ allow: false, redirectTo: "/student/feed" });
+    expect(guardDecision("STUDENT", "/students/x")).toEqual({ allow: false, redirectTo: "/student/explore" });
   });
 });
 
@@ -64,12 +64,12 @@ describe("safeReturnPath", () => {
       "/student/../admin/metrics",
       "/student//evil.com",
       "javascript:alert(1)",
-      "student/feed",
+      "student/explore",
       "",
       null,
       undefined,
     ]) {
-      expect(safeReturnPath("STUDENT", next)).toBe("/student/feed");
+      expect(safeReturnPath("STUDENT", next)).toBe("/student/explore");
     }
   });
 });
@@ -99,7 +99,7 @@ describe("identityChanged", () => {
 
 describe("navFor", () => {
   it("lists the Page map sidebar items per role", () => {
-    expect(navFor("STUDENT").map((n) => n.label)).toEqual(["Feed", "My Journey", "Guides", "Settings"]);
+    expect(navFor("STUDENT").map((n) => n.label)).toEqual(["Explore", "Feed", "My Journey", "Guides", "Settings"]);
     expect(navFor("COUNSELOR").map((n) => n.label)).toEqual(["Students", "Settings"]);
     expect(navFor("ADMIN").map((n) => n.label)).toEqual(["Metrics", "Counselors", "Students", "Audit log", "Settings"]);
   });
@@ -109,7 +109,7 @@ describe("guardDecision with mustChangePassword", () => {
   it("sends every route except /change-password there, for any role", () => {
     for (const role of ["STUDENT", "COUNSELOR", "ADMIN"] as const) {
       expect(guardDecision(role, "/change-password", true)).toEqual({ allow: true });
-      expect(guardDecision(role, "/student/feed", true)).toEqual({ allow: false, redirectTo: "/change-password" });
+      expect(guardDecision(role, "/student/explore", true)).toEqual({ allow: false, redirectTo: "/change-password" });
       expect(guardDecision(role, "/admin/metrics", true)).toEqual({ allow: false, redirectTo: "/change-password" });
       expect(guardDecision(role, "/", true)).toEqual({ allow: false, redirectTo: "/change-password" });
     }
@@ -128,21 +128,28 @@ describe("landingFor", () => {
 
 describe("postSignInPath", () => {
   it("mustChangePassword wins over next", () => {
-    expect(postSignInPath({ role: "STUDENT", mustChangePassword: true }, "/student/feed")).toBe("/change-password");
+    expect(postSignInPath({ role: "STUDENT", mustChangePassword: true }, "/student/explore")).toBe("/change-password");
   });
   it("honours a safe next, else role home", () => {
     expect(postSignInPath({ role: "STUDENT", mustChangePassword: false }, "/student/careers/1")).toBe("/student/careers/1");
-    expect(postSignInPath({ role: "STUDENT", mustChangePassword: false }, "/admin/x")).toBe("/student/feed");
+    expect(postSignInPath({ role: "STUDENT", mustChangePassword: false }, "/admin/x")).toBe("/student/explore");
   });
 });
 
 describe("isProtectedPath", () => {
   it("is true for role prefixes and the forced password change, false for unmatched and public paths", () => {
-    for (const p of ["/student", "/student/feed", "/counselor/students/3", "/admin/metrics", "/change-password"]) {
+    for (const p of ["/student", "/student/explore", "/counselor/students/3", "/admin/metrics", "/change-password"]) {
       expect(isProtectedPath(p)).toBe(true);
     }
     for (const p of ["/no/such/page", "/terms", "/students", "/administrator", "/signin"]) {
       expect(isProtectedPath(p)).toBe(false);
     }
+  });
+});
+
+describe("studentHomePath (R14.1)", () => {
+  it("is Explore until the deck is exhausted, then the feed", () => {
+    expect(studentHomePath(false)).toBe("/student/explore");
+    expect(studentHomePath(true)).toBe("/student/feed");
   });
 });
