@@ -43,7 +43,7 @@ _Last updated: 2026-12-09_
 | R2.6 | Unknown routes | Any unmatched path renders a 404 page with a link to the user's home | `✅` |
 | R2.7 | Unexpected 403 | A 403 not covered by page copy (e.g. R9.5) refetches `/api/me` and re-runs the guards, so a changed role or `mustChangePassword` redirects. If nothing changed, the page shows "You don't have access to this." with a link home | `✅` |
 
-### R3: Student Career Feed (`/student/feed`) `🟡`
+### R3: Student Career Feed (`/student/feed`) `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -53,7 +53,7 @@ _Last updated: 2026-12-09_
 | R3.4 | Exhausted state | `{career: null, exhausted: true}` shows "You've explored every career." with a link to My Journey, not an error | `✅` |
 | R3.5 | Intake prompt modal | When `/api/me` returns `intakePromptDue: true` on the feed, a modal offers "Fill it in" (→ `/student/intake`) and "Not now" (`POST /api/intake/dismiss`). After either choice the modal doesn't come back on reload | `✅` |
 | R3.6 | Progress | While the student has fewer than 3 reflections, the card shows a progress bar and "n of 3 reflections" toward unlocking the intake, and the line goes away after the 3rd. Once n > 0 the feed shows "n career(s) explored" (n = reflections; hidden at 0). There is no "of N" total yet: no endpoint exposes the career count | `✅` |
-| R3.7 | Locked feed before the unlock | While `GET /api/feed/next` returns `locked: true` [B-R12.6], the feed shows "n of 10 swipes to unlock reflection" with a progress bar and a link to Explore, and no card | `🟡` |
+| R3.7 | Locked feed before the unlock | While `GET /api/feed/next` returns `locked: true` [B-R12.6], the feed shows "n of 10 swipes to unlock reflection" with a progress bar and a link to Explore, and no card | `🔵` |
 
 ### R4: Career experience (`/student/careers/[id]`) `✅`
 
@@ -110,18 +110,18 @@ _Last updated: 2026-12-09_
 | R8.6 | Revoke a link | A confirm dialog ("<name> will no longer see your reflections") calls `DELETE …/{id}`, and the row disappears | `✅` |
 | R8.7 | Interests card | Shows "Completed" or "Not filled in" (from `GET /api/intake` returning 200 or 404) and a button to `/student/intake` | `✅` |
 
-### R9: Counselor portal `🟡`
+### R9: Counselor portal `⬜`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R9.1 | Join-code card on `/counselor/students` | Shows the code from `GET /api/counselor/me` and a Copy button that puts it on the clipboard and confirms with a toast | `🟡` |
-| R9.2 | Rotate the join code | "Rotate" opens a confirm dialog ("The old code stops working. Linked students stay linked."). `POST /api/counselor/me/join-code/rotate` swaps in the new code | `🟡` |
-| R9.3 | Linked-students table | From `GET /api/counselor/students`, paginated (20 per page, page controls). Columns: name, seen, reflected, abandoned, YES/MAYBE/NO, intake ✓, last active (relative time). Sorted by last active as the API returns it | `🟡` |
-| R9.4 | Empty state | With 0 students: "No students yet. Share your join code above." | `🟡` |
-| R9.5 | Student detail `/counselor/students/[id]` | Read-only sections: top 5 interests (tag + category), reflections (career, verdict, score per dimension, open answers, date), abandoned careers (career, last page reached, count) and intake answers. The page has no inputs that change student data. A 403 shows "This student hasn't shared their progress with you." | `🟡` |
-| R9.6 | Counselor Settings | `/counselor/settings` reuses the Profile and Password cards from R8.2–R8.3 | `🟡` |
+| R9.1 | Join-code card on `/counselor/students` | Shows the code from `GET /api/counselor/me` and a Copy button that puts it on the clipboard and confirms with a toast | `⬜` |
+| R9.2 | Rotate the join code | "Rotate" opens a confirm dialog ("The old code stops working. Linked students stay linked."). `POST /api/counselor/me/join-code/rotate` swaps in the new code | `⬜` |
+| R9.3 | Linked-students table | From `GET /api/counselor/students`, paginated (20 per page, page controls). Columns: name, seen, reflected, abandoned, YES/MAYBE/NO, intake ✓, last active (relative time). Sorted by last active as the API returns it | `⬜` |
+| R9.4 | Empty state | With 0 students: "No students yet. Share your join code above." | `⬜` |
+| R9.5 | Student detail `/counselor/students/[id]` | Read-only sections: top 5 interests (tag + category), reflections (career, verdict, score per dimension, open answers, date), abandoned careers (career, last page reached, count) and intake answers. The page has no inputs that change student data. A 403 shows "This student hasn't shared their progress with you." | `⬜` |
+| R9.6 | Counselor Settings | `/counselor/settings` reuses the Profile and Password cards from R8.2–R8.3 | `⬜` |
 
-### R10: Admin portal `🟡`
+### R10: Admin portal `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -132,7 +132,7 @@ _Last updated: 2026-12-09_
 | R10.5 | Deactivate / reactivate | A row action with a confirm dialog sends `PATCH /api/admin/counselors/{id} {active}`. The badge updates. The deactivate confirm warns that the counselor is signed out immediately | `🔵` |
 | R10.6 | Audit log `/admin/audit` | Paginated table, newest first: counselor **name** (resolved from the admin counselor list, falling back to `#id`), student `#id`, an Allowed/Denied badge and the timestamp in local time. A student-id filter input sends `?studentId=` | `🔵` |
 | R10.7 | Admin Settings | `/admin/settings` reuses the Profile and Password cards | `🔵` |
-| R10.8 | Unlock-rate tile | `/admin/metrics` adds a "% unlocked Explore" tile from [B-R9.7], under the same date filter as R10.2 | `🟡` |
+| R10.8 | Unlock-rate tile | `/admin/metrics` adds a "% unlocked Explore" tile from [B-R9.7], under the same date filter as R10.2 | `🔵` |
 
 ### R11: Shared shell & API client `✅`
 
@@ -244,13 +244,13 @@ _Last updated: 2026-12-09_
 | R22.3 | One consent checkbox for both | The signup checkbox reads "I agree to the Terms and Privacy Policy" with both links, and the payload adds `acceptedPrivacyVersion = NEXT_PUBLIC_PRIVACY_VERSION` [B-R1.14] | `🟡` |
 | R22.4 | Footer links | `/signin`, `/terms`, `/privacy`, `/contact` and every portal show footer links to Terms, Privacy and Contact | `🟡` |
 
-### R23: Dark mode (release 2) `⬜`
+### R23: Dark mode (release 2) `🔵`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R23.1 | Every preset has a dark variant (D48) | `globals.css` defines all 15 slots for each preset under a `.dark` variant. The token check fails if any dark preset is missing a slot. No component changes | `⬜` |
-| R23.2 | Light / Dark / System toggle | The user menu has a three-way control, System by default, following `prefers-color-scheme` live. The choice is stored in `localStorage` (`ir-color-mode`) only, never sent to the backend | `⬜` |
-| R23.3 | No flash of the wrong mode | The R13.3 head script also applies the stored mode before first paint. Playwright: with Dark stored, a reload has the dark class at DOMContentLoaded. If `localStorage` throws, System is used with no error | `⬜` |
+| R23.1 | Every preset has a dark variant (D48) | `globals.css` defines all 15 slots for each preset under a `.dark` variant. The token check fails if any dark preset is missing a slot. No component changes | `🔵` |
+| R23.2 | Light / Dark / System toggle | The user menu has a three-way control, System by default, following `prefers-color-scheme` live. The choice is stored in `localStorage` (`ir-color-mode`) only, never sent to the backend | `🔵` |
+| R23.3 | No flash of the wrong mode | The R13.3 head script also applies the stored mode before first paint. Playwright: with Dark stored, a reload has the dark class at DOMContentLoaded. If `localStorage` throws, System is used with no error | `🔵` |
 
 ### R24: Deploy behind CloudFront (release 2, last phase) `⬜`
 
@@ -562,7 +562,7 @@ _Last updated: 2026-12-09_
 | N3.5 | Theme card is accessible | The R13.5 radios are keyboard operable (arrow keys move, Space selects) and each one's accessible name is the preset name. Swatches and mock cards are `aria-hidden`. Save success/failure toasts are announced, and focus stays on Save | `🔵` |
 | N3.6 | Explore works without gestures | Every swipe has a button and an arrow-key equivalent (R14.3). With `prefers-reduced-motion` the card changes with no slide or fling animation. The axe scan (N3.1) covers `/student/explore` | `⬜` |
 | N3.7 | Charts have text equivalents | The comparison chart (R16.3) and the insights chart (R15.2) each have a table with the same numbers, reachable by screen readers | `⬜` |
-| N3.8 | Dark presets pass AA | The token check (N6.5) asserts the N3.4 text/ground pairs at 4.5:1 for every preset's dark variant, and the axe scan runs `/student/explore` and `/student/journey` in dark mode | `⬜` |
+| N3.8 | Dark presets pass AA | The token check (N6.5) asserts the N3.4 text/ground pairs at 4.5:1 for every preset's dark variant, and the axe scan runs `/student/explore` and `/student/journey` in dark mode | `🔵` |
 
 ### N4: Compatibility `🟡`
 
@@ -589,7 +589,7 @@ _Last updated: 2026-12-09_
 | N6.2 | E2E happy path per role | Playwright, against `./mvnw spring-boot:run` (dev) with the demo accounts (password `demo`). Every run signs up with a unique `e2e+<timestamp>@…` email, and `pnpm e2e:reset` deletes `../iterative-reflection-backend/data` for a clean start. Includes one flow from a clean browser with no cookies (CSRF bootstrap, R11.3): a student signs up, reflects ×3, handles the intake modal, sees My Journey. A counselor views the student's detail. An admin creates a counselor, and that counselor's first sign-in forces a password change | `🔵` |
 | N6.3 | CI | A frontend job in the root `.github/workflows/ci.yml` (Node 24, pnpm through corepack) runs `pnpm lint`, `pnpm typecheck` and `pnpm test` on every push and PR. E2E and smoke run locally (they need the backend) | `🔵` |
 | N6.4 | Config by env | Public values are fixed at build time: `NEXT_PUBLIC_TERMS_VERSION` (default `2026-11-18`). `BACKEND_URL` (default `http://localhost:8080`) is only used by the dev rewrite. The production server needs no runtime env vars, and nothing is hard-coded per environment | `✅` |
-| N6.5 | Color-slot rule and token check | Components and pages use only named color slots (`background`, `surface`, `foreground`, `muted`, `muted-foreground`, `border`, `primary`, `primary-foreground`, `highlight`, `highlight-text`, `positive`, `positive-foreground`, `destructive`, `destructive-foreground`, `ring`) and never raw values. Raw values live only in `globals.css`. A Vitest token check (`src/lib/theme/tokens.test.ts`) reads the slot values per preset, asserts WCAG AA on the text/ground pairs, and fails on hex, `rgb()`, `oklch()`, `hsl()` or Tailwind palette classes in source | `✅` |
+| N6.5 | Color-slot rule and token check | Components and pages use only named color slots (`background`, `surface`, `foreground`, `muted`, `muted-foreground`, `border`, `primary`, `primary-foreground`, `highlight`, `highlight-text`, `positive`, `positive-foreground`, `destructive`, `destructive-foreground`, `ring`) and never raw values. Raw values live only in `globals.css`. A Vitest token check (`src/lib/theme/tokens.test.ts`) reads the slot values per preset, asserts WCAG AA on the text/ground pairs, and fails on hex, `rgb()`, `oklch()`, `hsl()` or Tailwind palette classes in source | `⬜` |
 | N6.6 | Theme e2e | Against the dev stack: the admin selects `harbor`, saves, sees the toast, `<html data-theme="harbor">` and the "Last changed" line, and the activity tab lists the change. A fresh signed-out context then opens `/signin` with `data-theme="harbor"`. The test resets the theme to `grove` afterwards | `🔵` |
 | N6.7 | Release 2 e2e | The N6.2 student flow becomes: signup → Explore × 10 (one undo) → unlock → reflect × 3 → intake → My Journey → Compare. Separate flows cover the counselor export, the admin deactivate/restore, guides and dark mode. Every new page is in the axe scan | `⬜` |
 
