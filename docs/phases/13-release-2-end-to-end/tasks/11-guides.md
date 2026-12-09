@@ -6,7 +6,7 @@
 
 **Covers:** R39.1, R39.2, R18.1, R18.2
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/13-release-2-end-to-end-t11`)
 
 - [ ] HTTP and seed tests: ≥3 guides with the named topics, each with slug, title, summary and ordered pages; a restart duplicates nothing; the route inventory shows no write routes for guides
 - [ ] Validation test: a non-allowlisted embed, an http URL, a TEXT block with a url, a bad slug, a blank title, no pages, a page gap and an empty page are each rejected

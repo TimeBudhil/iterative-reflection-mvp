@@ -6,7 +6,7 @@
 
 **Covers:** R25.14, R22.1, R22.2, R22.3, R22.4
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/13-release-2-end-to-end-t07`)
 
 - [ ] HTTP test: a signup without `acceptedPrivacyVersion` returns 400; with it, the version and a UTC timestamp are stored next to the terms version; an existing user still signs in (R25.14)
 - [ ] The generated API schema is regenerated and committed
