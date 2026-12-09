@@ -24,11 +24,28 @@ public class LinkAttemptLimiter {
 	}
 
 	public boolean isBlocked(long studentId) {
-		return failures.count(Long.toString(studentId)) >= maxFailures;
+		return isBlocked("student:" + studentId);
 	}
 
 	public void recordFailure(long studentId) {
-		failures.increment(Long.toString(studentId));
+		recordFailure("student:" + studentId);
+	}
+
+	/** An anonymous caller (signup consent preview) is counted per client address, with the same limit. */
+	public boolean isBlockedAddress(String clientIp) {
+		return isBlocked("ip:" + clientIp);
+	}
+
+	public void recordAddressFailure(String clientIp) {
+		recordFailure("ip:" + clientIp);
+	}
+
+	private boolean isBlocked(String key) {
+		return failures.count(key) >= maxFailures;
+	}
+
+	private void recordFailure(String key) {
+		failures.increment(key);
 	}
 
 }
