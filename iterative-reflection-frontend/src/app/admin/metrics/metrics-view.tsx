@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { errorStatus, statusCopy } from "@/lib/api/error-copy";
 import { api } from "@/lib/api/client";
 import { queryKeys } from "@/lib/query/keys";
-import { barWidths, rangeFromParams, rangeToQuery, rangeToSearch } from "@/lib/metrics/model";
+import { barWidths, unlockedTile, rangeFromParams, rangeToQuery, rangeToSearch } from "@/lib/metrics/model";
 import { VERDICTS, type VerdictCounts } from "@/lib/verdict";
 import { verdictStyle } from "@/lib/theme/status-styles";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -65,10 +65,11 @@ export function MetricsView() {
         </p>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Tile label="Total students" value={m ? String(m.totalStudents ?? 0) : null} testId="tile-total" />
             <Tile label="With 3+ reflections" value={m ? pct(m.percentWithThreeReflections) : null} testId="tile-reflections" />
             <Tile label="Intake completed" value={m ? pct(m.percentIntakeCompleted) : null} testId="tile-intake" />
+            <Tile label="% unlocked Explore" value={m ? unlockedTile(m.percentExploreUnlocked) : null} testId="tile-unlocked" />
           </div>
 
           <Card>
