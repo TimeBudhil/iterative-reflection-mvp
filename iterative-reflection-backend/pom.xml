@@ -30,6 +30,7 @@
 		<java.version>25</java.version>
 		<spring-modulith.version>2.1.1</spring-modulith.version>
 		<springdoc.version>3.2.0</springdoc.version>
+		<surefire.excludedGroups>link-check</surefire.excludedGroups>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -146,6 +147,15 @@
 
 	<build>
 		<plugins>
+			<plugin>
+				<!-- the R43.1 link check needs the internet, so CI skips it (D120); run by hand with
+				     -Dsurefire.excludedGroups= -Dgroups=link-check -->
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<excludedGroups>${surefire.excludedGroups}</excludedGroups>
+				</configuration>
+			</plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
