@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { RetryPanel } from "@/components/shared/retry-panel";
 import { BlockView } from "./blocks";
+import { EarlierVersions } from "@/components/journey/earlier-versions";
 import { AbandonButton } from "./abandon-button";
 import {
   isUnavailable,
@@ -125,6 +126,7 @@ function Pager({ careerId, experience, mode }: { careerId: number; experience: E
             Edit reflection
           </Link>
         ) : null}
+        {state.showEditReflection ? <EarlierVersions careerId={careerId} /> : null}
         {mode === "in-progress" ? <AbandonButton careerId={careerId} /> : null}
       </div>
     </article>

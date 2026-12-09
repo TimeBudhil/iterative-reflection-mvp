@@ -9,12 +9,12 @@ import { journeyTabFromParam, journeyTabToSearch, type JourneyTab } from "@/lib/
 import { QueryView } from "@/components/feedback/query-view";
 import { Card, CardContent } from "@/components/ui/card";
 import { useReflectedCareers, type ReflectionView } from "@/lib/experience/queries";
-import { dimensionLabel, formatAverage, journeyModel, TABS, type TabId, type VerdictDistribution } from "@/lib/journey/model";
+import { dimensionLabel, formatAverage, journeyModel, TABS, type TabId } from "@/lib/journey/model";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { canCompare, canTick, compareHref, toggleSelection } from "@/lib/compare/model";
 import { VerdictBadge } from "@/components/shared/verdict-badge";
-import { verdictStyle } from "@/lib/theme/status-styles";
+import { VerdictBar } from "@/components/shared/verdict-bar";
 
 
 function JourneyEmpty() {
@@ -46,7 +46,7 @@ function Journey({ reflections }: { reflections: ReflectionView[] }) {
         {model.averages.map((a) => (
           <Stat key={a.key} label={`Average ${dimensionLabel(a.key).toLowerCase()}`} value={formatAverage(a.average)} id={`avg-${a.key}`} />
         ))}
-        <VerdictBar distribution={model.distribution} />
+        <VerdictBar distribution={model.distribution} className="sm:col-span-2 lg:col-span-4" />
       </section>
 
       <div role="tablist" aria-label="Filter careers" className="flex flex-wrap gap-1">
@@ -99,26 +99,6 @@ function Journey({ reflections }: { reflections: ReflectionView[] }) {
           ))}
         </ul>
       )}
-    </div>
-  );
-}
-
-function VerdictBar({ distribution }: { distribution: VerdictDistribution }) {
-  const label = `Verdict split: ${distribution.map((d) => `${d.count} ${d.verdict}`).join(", ")}`;
-  return (
-    <div className="space-y-2 sm:col-span-2 lg:col-span-4">
-      <div role="img" aria-label={label} className="flex h-3 w-full overflow-hidden rounded-full">
-        {distribution.map((d) => (
-          <div key={d.verdict} style={{ width: `${d.share * 100}%` }} className={verdictStyle(d.verdict).bar} />
-        ))}
-      </div>
-      <ul className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">
-        {distribution.map((d) => (
-          <li key={d.verdict}>
-            {d.verdict}: {d.count}
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

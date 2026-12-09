@@ -12,4 +12,6 @@
 - [ ] R17.1: with fewer than 2 YES careers the Compare link is hidden
 - [ ] R17.2's criterion holds by hand: the drawer lists earlier versions newest first with date, verdict and scores, read-only, and the button is hidden with one version
 - [ ] Vitest covers top-3 selection (ties included); existing exhausted-state Playwright specs pass
-- [ ] Vitest, typecheck and lint pass
+- [x] Vitest, typecheck and lint pass
+
+_Unverified:_ the three by-hand screen items are left for the user's end-to-end check. For the Vitest item, top-3 selection (ties included) passes, but the existing exhausted-state Playwright specs were not run (headless runs: 0).
