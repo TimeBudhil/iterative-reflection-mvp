@@ -62,13 +62,14 @@ class SeedContentTest extends HttpIntegrationTest {
 				.contains("Skilled Trades (Trade School)").hasSizeGreaterThanOrEqualTo(9);
 		assertThat(count("""
 				select count(*) from career_tags ct join tags t on t.id = ct.tag_id
-				where t.name = 'Skilled Trades (Trade School)'""")).isEqualTo(3);
+				where t.name = 'Skilled Trades (Trade School)' and ct.career_id in
+				(select c.id from careers c where %s)""".formatted(SEED))).isGreaterThanOrEqualTo(3);
 	}
 
 	@Test
 	void everySeedCareerHasAValidExploreCardReadableThroughTheCatalog() {
 		assertThat(count("select count(*) from careers c join explore_cards e on e.career_id = c.id where " + SEED))
-				.isEqualTo(27);
+				.isGreaterThanOrEqualTo(40);
 		assertThat(count("select count(*) from careers c where " + SEED
 				+ " and not exists (select 1 from explore_cards e where e.career_id = c.id)")).isZero();
 		assertThat(validator.validate(jdbc)).isEmpty();
@@ -77,6 +78,26 @@ class SeedContentTest extends HttpIntegrationTest {
 		assertThat(card.hook()).isNotBlank();
 		assertThat(card.blocks()).extracting(b -> b.type()).containsExactly("VIDEO_EMBED", "EXTERNAL_LINK");
 		assertThat(catalog.exploreCard(-1)).isEmpty();
+	}
+
+	/** R43.2, D70: the larger catalog, grown only through V41 migrations (R43.5, D115). */
+	@Test
+	void largerCatalogHasFortyActiveCareersThreePerClusterEachWithAnExploreCard() {
+		assertThat(count("select count(*) from careers where active = true")).isGreaterThanOrEqualTo(40);
+		List<String> clusters = jdbc.queryForList("select name from tags where category_id = "
+				+ "(select id from tag_categories where name = 'Cluster')", String.class);
+		assertThat(clusters).hasSize(9);
+		for (String cluster : clusters) {
+			assertThat(count("""
+					select count(distinct c.id) from careers c join career_tags ct on ct.career_id = c.id
+					join tags t on t.id = ct.tag_id join tag_categories g on g.id = t.category_id
+					where c.active = true and g.name = 'Cluster' and t.name = '%s'""".formatted(cluster.replace("'", "''"))))
+					.as(cluster + " active careers").isGreaterThanOrEqualTo(3);
+		}
+		assertThat(count("""
+				select count(*) from careers c where c.active = true
+				and not exists (select 1 from explore_cards e where e.career_id = c.id)""")).isZero();
+		assertThat(validator.validate(jdbc)).isEmpty();
 	}
 
 	@Test
