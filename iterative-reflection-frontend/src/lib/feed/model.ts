@@ -14,11 +14,26 @@ export function startLabel(card: { lastViewedPage?: number; lastPage?: number })
   return n > 0 ? `Continue (page ${n} of ${card.lastPage ?? n})` : "Start";
 }
 
+/** Explore swipes that unlock reflection. Mirrors the backend's fixed threshold. */
+export const UNLOCK_THRESHOLD = 10;
+
 export type FeedView =
   | { kind: "exhausted" }
+  | { kind: "locked"; label: string; current: number; max: number; fraction: number; href: string }
   | { kind: "card"; card: FeedCard; minutes: string; label: string; href: string };
 
-export function feedView(res: { career?: FeedCard | null; exhausted?: boolean }): FeedView {
+export function feedView(res: { career?: FeedCard | null; exhausted?: boolean; locked?: boolean; swipeCount?: number }): FeedView {
+  if (res.locked) {
+    const current = Math.min(Math.max(res.swipeCount ?? 0, 0), UNLOCK_THRESHOLD);
+    return {
+      kind: "locked",
+      label: `${current} of ${UNLOCK_THRESHOLD} swipes to unlock reflection`,
+      current,
+      max: UNLOCK_THRESHOLD,
+      fraction: current / UNLOCK_THRESHOLD,
+      href: "/student/explore",
+    };
+  }
   const card = res.career;
   if (!card) return { kind: "exhausted" };
   return {

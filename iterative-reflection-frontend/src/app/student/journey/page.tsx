@@ -1,7 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { InsightsTab } from "@/components/journey/insights-tab";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { journeyTabFromParam, journeyTabToSearch, type JourneyTab } from "@/lib/insights/model";
 import { QueryView } from "@/components/feedback/query-view";
 import { Card, CardContent } from "@/components/ui/card";
 import { useReflectedCareers, type ReflectionView } from "@/lib/experience/queries";
@@ -11,20 +15,22 @@ import { VerdictBadge } from "@/components/shared/verdict-badge";
 import { verdictStyle } from "@/lib/theme/status-styles";
 
 
+function JourneyEmpty() {
+  return (
+    <p data-testid="journey-empty">
+      Reflect on your first career to see your journey here.{" "}
+      <Link href="/student/feed" className="underline">
+        Go to the feed
+      </Link>
+    </p>
+  );
+}
+
 function Journey({ reflections }: { reflections: ReflectionView[] }) {
   const model = useMemo(() => journeyModel(reflections), [reflections]);
   const [tab, setTab] = useState<TabId>("saved");
 
-  if (model.total === 0) {
-    return (
-      <p data-testid="journey-empty">
-        Reflect on your first career to see your journey here.{" "}
-        <Link href="/student/feed" className="underline">
-          Go to the feed
-        </Link>
-      </p>
-    );
-  }
+  if (model.total === 0) return <JourneyEmpty />;
   const rows = model.tab(tab);
   return (
     <div className="space-y-6">
@@ -109,12 +115,35 @@ function Stat({ label, value, id }: { label: string; value: number | string; id:
   );
 }
 
-export default function Page() {
+function JourneyTabs() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const tab = journeyTabFromParam(params.get("tab"));
   const query = useReflectedCareers();
+  return (
+    <Tabs value={tab} onValueChange={(next) => router.replace(`${pathname}${journeyTabToSearch(next as JourneyTab, params)}`)}>
+      <TabsList>
+        <TabsTrigger value="reflections">Reflections</TabsTrigger>
+        <TabsTrigger value="insights">Insights</TabsTrigger>
+      </TabsList>
+      <TabsContent value="reflections" className="pt-4">
+        <QueryView query={query}>{(data) => <Journey reflections={data.content} />}</QueryView>
+      </TabsContent>
+      <TabsContent value="insights" className="pt-4">
+        <QueryView query={query}>{(data) => (data.content.length === 0 ? <JourneyEmpty /> : <InsightsTab />)}</QueryView>
+      </TabsContent>
+    </Tabs>
+  );
+}
+
+export default function Page() {
   return (
     <div className="max-w-4xl space-y-4">
       <h1 className="text-2xl font-semibold">My Journey</h1>
-      <QueryView query={query}>{(data) => <Journey reflections={data.content} />}</QueryView>
+      <Suspense>
+        <JourneyTabs />
+      </Suspense>
     </div>
   );
 }
