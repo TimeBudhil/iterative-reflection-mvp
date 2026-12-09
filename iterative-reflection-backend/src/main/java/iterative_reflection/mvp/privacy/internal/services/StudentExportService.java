@@ -47,6 +47,16 @@ public class StudentExportService {
 
 	@Transactional(readOnly = true)
 	public StudentExport exportOf(long studentId) {
+		return exportOf(studentId, true);
+	}
+
+	/** The counselor's copy: the same file without swipes, which stay private to the student [D100]. */
+	@Transactional(readOnly = true)
+	public StudentExport exportForCounselor(long studentId) {
+		return exportOf(studentId, false);
+	}
+
+	private StudentExport exportOf(long studentId, boolean withSwipes) {
 		var user = users.findById(studentId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 		return new StudentExport(Instant.now(clock),
 				new StudentExport.Profile(user.id(), user.email(), user.displayName(), user.role().name()),
@@ -58,8 +68,9 @@ public class StudentExportService {
 								i.answers().stream().map(a -> new StudentExport.IntakeAnswer(a.key(), a.prompt(),
 										a.type(), a.text(), a.tags().stream().map(TagView::name).toList())).toList()))
 						.orElse(null),
-				feed.swipesOf(studentId).stream().map(s -> new StudentExport.Swipe(s.careerId(), s.careerTitle(),
-						s.direction(), s.swipedAt())).toList(),
+				!withSwipes ? null
+						: feed.swipesOf(studentId).stream().map(s -> new StudentExport.Swipe(s.careerId(),
+								s.careerTitle(), s.direction(), s.swipedAt())).toList(),
 				feed.abandonedCareers(studentId).stream().map(a -> new StudentExport.Abandon(a.careerId(), a.title(),
 						a.lastViewedPage(), a.abandonCount(), a.abandonedAt())).toList(),
 				catalog.progressOf(studentId).stream().map(p -> new StudentExport.Progress(p.careerId(),

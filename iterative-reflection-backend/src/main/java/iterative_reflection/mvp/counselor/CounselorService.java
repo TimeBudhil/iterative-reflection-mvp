@@ -39,6 +39,13 @@ public interface CounselorService {
 	 */
 	boolean canSee(long counselorId, long studentId);
 
+	/**
+	 * Whether the counselor may read the student's data, always writing an audit row first (ALLOWED or DENIED) in
+	 * its own transaction, so a denied attempt still leaves its row [R40.4, D99]. For callers that return a
+	 * student's data to a counselor outside the dashboard.
+	 */
+	boolean authorizeAndAuditRead(long counselorId, long studentId);
+
 	/** Replaces the counselor's join code; existing links are unaffected. Returns the new profile. */
 	CounselorProfile rotateJoinCode(long counselorId);
 
