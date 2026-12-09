@@ -8,6 +8,8 @@
 
 **Status:** `🔵` built, not verified (branch `phase/13-release-2-end-to-end-t17`)
 
+_Found in the e2e run (2026-12-09, moved from phase 13):_ not testable: nothing triggers the purge (D117), and the "Deleted student #id (automatic)" label was never built on the frontend.
+
 - [x] HTTP test: R41.4's criterion holds: past `purgeAt` the user, reflections and history, affinity, intake, swipes, abandons, page progress and links are gone, and audit rows show the placeholder
 - [x] HTTP test: a student before `purgeAt` and an active student are untouched
 - [x] HTTP test (N9.5): a second run purges nothing extra; a forced failure mid-student leaves that student whole, and the next run purges them

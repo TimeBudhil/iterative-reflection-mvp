@@ -2,11 +2,13 @@
 
 **What to build:** Rewrite every explore card's hook so a student can decide in 30 seconds: what the person actually does all day, in at most 2 sentences and 40 words, with no salary or prestige framing alone. A written checklist is drafted, applied, and signed off by the project owner.
 
-**Blocked by:** 21
+**Blocked by:** None (13/21 is `✅`)
 
 **Covers:** R43.4
 
 **Status:** `🔵` built, not verified (branch `phase/13-release-2-end-to-end`)
+
+_Found in the e2e run (2026-12-09, moved from phase 13):_ the project owner's hook sign-off is still pending.
 
 - [x] The written hook checklist exists and is recorded in HISTORY
 - [x] Seed test: every hook is ≤ 2 sentences and ≤ 40 words

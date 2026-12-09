@@ -6,7 +6,7 @@
 
 **Covers:** R14.3, N3.6, N4.3
 
-**Status:** `🔵` built, not verified (branch `phase/13-release-2-end-to-end`)
+**Status:** `✅` verified (branch `phase/13-release-2-end-to-end`)
 
 - [x] Vitest: the drag threshold decision swipes right past +25% of the card width, left past −25%, and does nothing below it or on a mostly vertical move
 - [ ] R14.3's criterion holds by hand: buttons, arrow keys and drag each send the right direction, and the buttons are disabled while a swipe is pending, so a double click sends one request

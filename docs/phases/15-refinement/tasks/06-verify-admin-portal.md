@@ -8,6 +8,8 @@
 
 **Status:** `⬜` ready
 
+_Found in the e2e run (2026-12-09, moved from phase 13):_ R10.1 fails: the metrics page shows no data. R10.2 fails: the From/To filter does not work, and it should have a default range. R10.5 deactivate/reactivate passes.
+
 - [ ] R10.1 and R10.2's criteria hold by hand: the tiles and verdict chart match the metrics endpoint, and the From/To filter is kept in the URL and clears to all-time
 - [ ] R10.3 and R10.4's criteria hold by hand: the paginated counselor list, and create with the temporary-password notice and per-field 400/409 errors
 - [ ] R10.5's criterion holds by hand: deactivate and reactivate confirm, warn about sign-out and update the badge

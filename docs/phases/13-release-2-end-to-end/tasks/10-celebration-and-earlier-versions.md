@@ -6,7 +6,7 @@
 
 **Covers:** R17.1, R17.2
 
-**Status:** `🔵` built, not verified (branch `phase/13-release-2-end-to-end-t10`)
+**Status:** `✅` verified (branch `phase/13-release-2-end-to-end-t10`)
 
 - [ ] R17.1's criterion holds by hand: the exhausted screen shows the total, the verdict bar and the top 3 YES careers, and Compare opens the comparison with them
 - [ ] R17.1: with fewer than 2 YES careers the Compare link is hidden

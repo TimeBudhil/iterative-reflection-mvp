@@ -1677,3 +1677,13 @@ Drafted for the project owner's sign-off. A hook passes only if all six hold:
 6. It makes no promise about the job that the experience pages don't back up.
 
 Applied: V41_30 rewrites all 41 hooks to meet it; `SeedContentTest` checks items 1, 2 and 4 on every seed hook. Items 3, 5 and 6 are by hand. Sign-off: pending, left for the project owner.
+
+## 2026-12-09: Phase 13 by-hand e2e run, and phase 15 Refinement added
+
+The developer ran the app locally from `main` and checked phase 13 by hand (D114).
+
+- **Passed:** 01 (Explore lands first), 02 (swiping works on touch; the desktop animation is weak, so it moves to refinement), 03 (undo and the n-of-10 bar), 05 (counselor portal), 07 (privacy, contact, footer, signup checkbox), 08 (Insights), 09 (Compare), 10 (celebration and earlier versions), 11 (guides), 12 (counselor code at signup, consent, access log), 13 (student export), 14 (counselor export), 15 (admin student list), 19 (dark mode), 20 (themes; "passes mostly") and 24 (bls.gov links; "passes mostly").
+- **Failed:** 06, where R10.1's admin metrics show no data and R10.2's From/To filter doesn't work and should have a default range (deactivating and reactivating a counselor works). 16, where R21.2 deactivating a student shows "couldn't deactivate account, please try again".
+- **Not tested:** 17 (nothing triggers the purge, and the "Deleted student #id (automatic)" label was never built), 18 (needs 16), 23 (hook sign-off) and 25 (acceptance).
+
+The developer chose to close phase 13 with what passed and add **phase 15: Refinement** between 13 and 14. The failed and untested tasks (06, 16, 17, 18, 23, 25) move into it with their numbers, along with the desktop swipe animation and an upgraded UI. Before 15's phase doc there are two prototyping rounds, mobile first, then desktop. 14 now waits on 15. Rejected: keeping 13 open until the failures were fixed.
