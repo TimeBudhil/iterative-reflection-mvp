@@ -196,6 +196,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/counselors": {
         parameters: {
             query?: never;
@@ -915,6 +931,22 @@ export interface components {
             /** Format: int64 */
             linkedStudentCount?: number;
         };
+        StudentListing: {
+            /** Format: int64 */
+            id?: number;
+            displayName?: string;
+            email?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** @enum {string} */
+            status?: "ACTIVE" | "PENDING_DELETION";
+            /** Format: date-time */
+            purgeAt?: string;
+        };
+        PagedModelStudentListing: {
+            content: components["schemas"]["StudentListing"][];
+            page: components["schemas"]["PageMetadata"];
+        };
         PagedModelListItem: {
             content: components["schemas"]["ListItem"][];
             page: components["schemas"]["PageMetadata"];
@@ -1341,6 +1373,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    list_2: {
+        parameters: {
+            query: {
+                q?: string;
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PagedModelStudentListing"];
                 };
             };
         };

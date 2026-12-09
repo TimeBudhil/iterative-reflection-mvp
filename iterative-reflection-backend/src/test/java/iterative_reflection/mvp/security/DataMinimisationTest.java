@@ -27,7 +27,7 @@ class DataMinimisationTest extends HttpIntegrationTest {
 			// R1: accounts. Only the age-verified timestamp is kept, never the birthdate.
 			Map.entry("users", Set.of("id", "email", "password_hash", "display_name", "role", "active",
 					"must_change_password", "demo", "age_verified_at", "accepted_terms_version", "accepted_terms_at",
-					"created_at", "version")),
+					"created_at", "version", "status", "purge_at")),
 			// R2, R8: counselors, links, audit
 			Map.entry("counselor_profiles", Set.of("user_id", "join_code", "created_at")),
 			Map.entry("counselor_links", Set.of("id", "student_id", "counselor_id", "linked_at", "revoked_at")),

@@ -42,4 +42,10 @@ public interface UserService {
 	 */
 	java.util.Set<Long> pilotStudentIds(java.time.Instant from, java.time.Instant to);
 
+	/**
+	 * STUDENT accounts, newest first, optionally filtered by {@code q} (null or blank means all): a
+	 * case-insensitive substring of the display name or the email.
+	 */
+	Page<StudentListing> searchStudents(String q, Pageable pageable);
+
 }
