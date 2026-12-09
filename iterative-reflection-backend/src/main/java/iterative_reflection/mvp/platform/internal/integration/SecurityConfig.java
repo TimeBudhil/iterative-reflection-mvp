@@ -49,6 +49,8 @@ public class SecurityConfig {
 						// shared, read-only content (career pages, reflection prompts) is open to every role
 						.requestMatchers(HttpMethod.GET, "/api/careers/*/experience", "/api/reflection-questions")
 						.hasAnyRole("STUDENT", "COUNSELOR", "ADMIN")
+						// guides are a student's read-only reading, not gated by the Explore unlock (R39.2)
+						.requestMatchers(HttpMethod.GET, "/api/guides", "/api/guides/*").hasRole("STUDENT")
 						// deny by default to students: any other route reads or writes a student's own data, so a
 						// new route is student-only until someone deliberately opens it up above
 						.anyRequest().hasRole("STUDENT"))
