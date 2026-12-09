@@ -4,6 +4,7 @@ import iterative_reflection.mvp.career.internal.domain.CareerPage;
 import iterative_reflection.mvp.career.internal.domain.ContentBlock;
 import iterative_reflection.mvp.career.CareerCatalog;
 import iterative_reflection.mvp.career.CareerSummary;
+import iterative_reflection.mvp.career.PageProgress;
 import iterative_reflection.mvp.career.ExploreCard;
 import iterative_reflection.mvp.career.TagView;
 import iterative_reflection.mvp.career.ViewActivity;
@@ -57,6 +58,18 @@ public class JdbcCareerCatalog implements CareerCatalog {
 		int stored = jdbc.sql("select last_viewed_page from page_progress where student_id = :s and career_id = :c")
 				.param("s", studentId).param("c", careerId).query(Integer.class).optional().orElse(0);
 		return Math.min(stored, lastPage(careerId));
+	}
+
+	@Override
+	public List<PageProgress> progressOf(long studentId) {
+		return jdbc.sql("""
+				select p.career_id, c.title, p.last_viewed_page, p.updated_at
+				from page_progress p join careers c on c.id = p.career_id
+				where p.student_id = :s and p.last_viewed_page >= 1 order by p.career_id
+				""").param("s", studentId)
+				.query((rs, n) -> new PageProgress(rs.getLong("career_id"), rs.getString("title"),
+						rs.getInt("last_viewed_page"), rs.getTimestamp("updated_at").toInstant()))
+				.list();
 	}
 
 	@Override
