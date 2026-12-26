@@ -6,16 +6,16 @@ _Last updated: 2026-12-25_
 
 ## Next
 
-- **Phase 02: Student loop:** `🔵`, blocked by nothing; only task 11, the three-engines run, is left to verify. Closes R3, R4, R5, R6, R7, R8. See [PLAN.md § 02](PLAN.md#02-student-loop).
-- **Next action:** refine the features through prototyping (now, the next step): `/budhilthijm-skills:prototype`. The styles are decided, so this round is about how features work, including the reflection mechanisms. Belongs to [PLAN.md § 15](PLAN.md#15-refinement) (`🟡`; [carried tasks](phases/15-refinement/tasks/), no phase doc yet).
-  - Then get better quality data for the application (career content): `/budhilthijm-skills:grill-requirements`.
-  - Then implement the new frontends together with the better data and the improved reflection mechanisms: `/budhilthijm-skills:amend` the new rows, then `/budhilthijm-skills:to-phase-doc 15`.
+- **Phase 02: Student loop:** `🔵`, blocked by nothing; only task 11, the three-engines run, is left to verify. Closes R3, R4, R5, R6, R7, R8. See [PLAN.md § 02](PLAN.md#02-student-loop) and [phase.md](phases/02-student-loop/phase.md).
+- **Next action:** review round 2 of the student web flow prototype: `cd iterative-reflection-frontend && pnpm dev`, then open <http://localhost:5173/prototype/student-flow>. No backend needed. Pick per page, press Copy in the bottom bar, then paste the codes, a score out of 10 and what still bothers you into `/budhilthijm-skills:prototype student-flow round 3: <codes and feedback>`. Belongs to [PLAN.md § 15](PLAN.md#15-refinement) (`🟡`; [carried tasks](phases/15-refinement/tasks/), no phase doc yet).
+  - **To compare:** onboarding O1a–O1b, feed F2a–F2d, reflection R4a–R4d (each "Write it" or "Say it"), guides G2a–G2c, palettes P1–P7, looks L1–L4, warm backgrounds B1–B5. Kept from round 1 (scored 6/10): My Journey J3, top bar S1, slide arrival, color on buttons.
+  - **Check by hand:** nothing has been seen in a browser yet: layout, dark mode, real recording, video playback, and moments marked "Stayed with me" in the feed showing up in the reflection. Watch the 12 videos (chosen by title and description only). Days, week splits and career stages are sample copy.
+  - **Where it is:** only on this machine, gitignored: `iterative-reflection-frontend/src/prototypes/student-flow/`; round 1 is in `student-flow-round-1/` next to it. No D-id or HISTORY entry yet; the pick makes them.
 - **Alternatives (AI-generated suggestions):**
-  - Settle what W3 and Pearl change before phase 15's phase doc: R11.1 and N4.2 say left sidebar, W3 has top navigation; whether Pearl replaces the four theme presets (R13.1, D29) is undecided: `/budhilthijm-skills:amend R11.1, N4.2 and R13.1 for the W3 look`
+  - Pin down the career content the deeper feed needs (videos, sourced facts, photos): `/budhilthijm-skills:grill-requirements`
   - Verify phase 02's last task: `/budhilthijm-skills:implement-phase 02 11`
   - Review and archive phase 13: `/budhilthijm-skills:implement-phase 13`
-- **Styles (settled 2026-12-25):** [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md): iOS P3 Pearl Native (D123), mobile is student portal only (D124), React Native (D125), Android P3A (D126), web W3 Pearl Reader (D127). The mobile and desktop style prototyping in PLAN § 15 is done. The React Native app has no phase in PLAN yet (X28).
-- **After that:** 15 Refinement, then 14 AWS refactor and deployment, which waits on 15. 02's task 11 can run alongside.
+- **After that:** `/budhilthijm-skills:amend` the rows the picked prototype changes (the 1–10 scores, the separate experience pages, R11.1, N4.2 and R13.1), then `/budhilthijm-skills:to-phase-doc 15`. 14 AWS refactor and deployment waits on 15. 02's task 11 can run alongside.
 
 ## Open questions
 
