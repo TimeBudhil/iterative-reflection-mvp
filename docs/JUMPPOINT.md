@@ -2,15 +2,20 @@
 
 Read this first, every session. It points to the rest; read only what the task needs.
 
-_Last updated: 2026-12-09_
+_Last updated: 2026-12-25_
 
 ## Next
 
-- **Phase 02: Student loop:** `🔵`, blocked by nothing (01 is `✅`); only task 11, the three-engines acceptance run, is left to verify (`🔵` on branch `phase/frontend-02-student-loop`). Closes R3, R4, R5, R6, R7, R8. See [PLAN.md § 02](PLAN.md#02-student-loop).
-- **Phase 13: Release 2 end to end:** `✅`, ready to archive. The by-hand e2e run (2026-12-09) passed the rest; failed and untested tasks moved to 15 (see HISTORY). See [PLAN.md § 13](PLAN.md#13-release-2-end-to-end).
-- **Phase 15: Refinement:** `🟡`, blocked by 13 (`✅`); sits before 14. Closes R10.1–R10.7, R21.2–R21.4, R41.2–R41.5, R43.4, R43.5, plus the UI upgrade rows the prototypes add. See [PLAN.md § 15](PLAN.md#15-refinement). Carried tasks: [phases/15-refinement/tasks/](phases/15-refinement/tasks/) (06 admin metrics + filter fail, 16 deactivate student fails, 17, 18, 23, 25 untested); no phase doc yet.
-- **Next action:** 1) prototype the mobile frontend UI (`/budhilthijm-skills:prototype`); 2) prototype the desktop UI/UX the same way; 3) then phase 15 Refinement: `amend` the new UI rows, `to-phase-doc 15`, `to-tasks 15`, and build the upgraded UI with the carried failures and the desktop swipe animation. Archiving 13 (`/budhilthijm-skills:implement-phase 13`: review, archive, hand over to `main`) can go first.
-- **After that:** 14 AWS refactor and deployment, which waits on 15. 02's task 11 can run alongside anything.
+- **Phase 02: Student loop:** `🔵`, blocked by nothing; only task 11, the three-engines run, is left to verify. Closes R3, R4, R5, R6, R7, R8. See [PLAN.md § 02](PLAN.md#02-student-loop).
+- **Next action:** refine the features through prototyping (now, the next step): `/budhilthijm-skills:prototype`. The styles are decided, so this round is about how features work, including the reflection mechanisms. Belongs to [PLAN.md § 15](PLAN.md#15-refinement) (`🟡`; [carried tasks](phases/15-refinement/tasks/), no phase doc yet).
+  - Then get better quality data for the application (career content): `/budhilthijm-skills:grill-requirements`.
+  - Then implement the new frontends together with the better data and the improved reflection mechanisms: `/budhilthijm-skills:amend` the new rows, then `/budhilthijm-skills:to-phase-doc 15`.
+- **Alternatives (AI-generated suggestions):**
+  - Settle what W3 and Pearl change before phase 15's phase doc: R11.1 and N4.2 say left sidebar, W3 has top navigation; whether Pearl replaces the four theme presets (R13.1, D29) is undecided: `/budhilthijm-skills:amend R11.1, N4.2 and R13.1 for the W3 look`
+  - Verify phase 02's last task: `/budhilthijm-skills:implement-phase 02 11`
+  - Review and archive phase 13: `/budhilthijm-skills:implement-phase 13`
+- **Styles (settled 2026-12-25):** [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md): iOS P3 Pearl Native (D123), mobile is student portal only (D124), React Native (D125), Android P3A (D126), web W3 Pearl Reader (D127). The mobile and desktop style prototyping in PLAN § 15 is done. The React Native app has no phase in PLAN yet (X28).
+- **After that:** 15 Refinement, then 14 AWS refactor and deployment, which waits on 15. 02's task 11 can run alongside.
 
 ## Open questions
 
@@ -48,4 +53,5 @@ Bump `_Last updated_` in each doc you change.
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
 | [flows/INDEX.md](flows/INDEX.md) | One line per flow (F-id, kind, file, purpose), or `_None._`; flows in `flows/<kind>-<slug>.md` |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Now: 02 (task 11 `🔵`), 13 (all `✅`, ready to archive) and 15 (6 carried tasks, no `phase.md` yet) |
+| [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md) | Principles, tokens, layout, how it was picked (≤ 60 lines). Only when it exists |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Now: 02 (task 11 `🔵`), 13 (`✅`, not yet archived) and 15 (6 carried tasks, no `phase.md` yet) |

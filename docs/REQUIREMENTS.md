@@ -1,6 +1,6 @@
 # Iterative Reflection Frontend: Requirements
 
-_Last updated: 2026-12-09_
+_Last updated: 2026-12-25_
 
 ## Summary
 
@@ -795,6 +795,11 @@ _Skipped areas:_ backups and uptime (move to the R42 deploy phase), accessibilit
 - **D120:** The R43.1 link check is a JUnit test, tagged so CI skips it and run by hand, that reads every career, explore card and guide block after Flyway migrates, checks the embed allowlist and opens each URL (R43.1, D85).
 - **D121:** Exports and the access log live in a new `privacy` module with no tables, reading only other modules' public APIs (identity, counselor links and audit rows, reflection with history, intake, feed swipes, abandons and page progress) (R40.1, R40.3, R40.4).
 - **D122:** The purge runs in the `admin` module. For each student, in one transaction, it calls a delete-student-data operation on each owning module's public API, has counselor anonymize that student's audit rows, then deletes the user in identity (R41.4, N9.5).
+- **D123:** The mobile UI follows prototype variant P3 "Pearl Native": glass only where iOS adds it, a flat Pearl background, grouped white rows, plain filled buttons and large-title type. The Explore swipe animation is "Fade & shrink"; the other animations are undecided.
+- **D124:** The mobile version has the student portal only. The counselor and admin portals are not part of it.
+- **D125:** The mobile app is built in React Native, for iOS and Android from one codebase (X28, D123, D124).
+- **D126:** On Android the mobile app follows prototype variant P3A "Android Material": the Pearl colors on Material conventions, with no glass anywhere. On iOS it stays P3 (D123, D125).
+- **D127:** The web app follows prototype variant W3 "Pearl Reader" in all three portals: top navigation, one centred column, large titles, few boxes, one reflection question per step, in the Pearl and Graphite colors shared with mobile (D123).
 
 ## Open Questions
 
