@@ -7,15 +7,16 @@ _Last updated: 2026-12-25_
 ## Next
 
 - **Phase 02: Student loop:** `🔵`, blocked by nothing; only task 11, the three-engines run, is left to verify. Closes R3, R4, R5, R6, R7, R8. See [PLAN.md § 02](PLAN.md#02-student-loop) and [phase.md](phases/02-student-loop/phase.md).
-- **Next action:** review round 2 of the student web flow prototype: `cd iterative-reflection-frontend && pnpm dev`, then open <http://localhost:5173/prototype/student-flow>. No backend needed. Pick per page, press Copy in the bottom bar, then paste the codes, a score out of 10 and what still bothers you into `/budhilthijm-skills:prototype student-flow round 3: <codes and feedback>`. Belongs to [PLAN.md § 15](PLAN.md#15-refinement) (`🟡`; [carried tasks](phases/15-refinement/tasks/), no phase doc yet).
-  - **To compare:** onboarding O1a–O1b, feed F2a–F2d, reflection R4a–R4d (each "Write it" or "Say it"), guides G2a–G2c, palettes P1–P7, looks L1–L4, warm backgrounds B1–B5. Kept from round 1 (scored 6/10): My Journey J3, top bar S1, slide arrival, color on buttons.
-  - **Check by hand:** nothing has been seen in a browser yet: layout, dark mode, real recording, video playback, and moments marked "Stayed with me" in the feed showing up in the reflection. Watch the 12 videos (chosen by title and description only). Days, week splits and career stages are sample copy.
-  - **Where it is:** only on this machine, gitignored: `iterative-reflection-frontend/src/prototypes/student-flow/`; round 1 is in `student-flow-round-1/` next to it. No D-id or HISTORY entry yet; the pick makes them.
+- **Next action:** use the student web flow prototype (round 3, with the picked UI) and give verdicts, or continue prototyping: `cd iterative-reflection-frontend && pnpm dev`, then open <http://localhost:5173/prototype/student-flow>. No backend needed. Press Copy in the bottom bar and paste the codes, a score out of 10 and comments into `/budhilthijm-skills:prototype student-flow: <codes and feedback>`. Belongs to [PLAN.md § 15](PLAN.md#15-refinement) (`🟡`; [carried tasks](phases/15-refinement/tasks/), no phase doc yet).
+  - **Still to choose:** feed F3a–F3e (the main one), reflection R5a–R5c (each "Write it" or "Say it"), onboarding O3a–O3d, swipe feedback E1–E4 (default E3), guides G2a–G2c. Feed rules from the user: little on screen at once, depth by choice, enough to feel the job and reflect on it.
+  - **UI picked ("good for UI for now"):** unify SY5 Hairline, palette P3a Plum and blue, background B1 White, radius 6, Hanken Grotesk. HDR3 TTL2d FTR3 TXT2b LNK1 BTN4 look with BTN2d sizing, OPT3d CHK5b SEG3d TAB3a INP2h DAT3d TXA4c NTE5c QUO1d TAG1c PRG1a ROW6b ART2a PHO2c VID1a TML1c DSC5a TBL1d MSG2c with MSG2d's header, VPK3c VBD2 SWP2b REC4f SHT3c DLG2 TST2d ERR2d EMP4b. Kit: `pnpm --dir src/prototypes/ui-kit --ignore-workspace dev`, <http://localhost:5180>.
+  - **Check by hand:** nothing has been judged by eye: layout, dark mode, dragging, real recording, narrow windows. Watch the 10 videos. The days and messages of the five software jobs are made up; facts link to sources.
+  - **Where it is:** only on this machine, gitignored, in `iterative-reflection-frontend/src/prototypes/`: `student-flow/`, `ui-kit/` (`PICKS-round-2.md` has the scores) and copies of earlier rounds. No D-id or HISTORY entry yet; the verdict makes them.
 - **Alternatives (AI-generated suggestions):**
   - Pin down the career content the deeper feed needs (videos, sourced facts, photos): `/budhilthijm-skills:grill-requirements`
   - Verify phase 02's last task: `/budhilthijm-skills:implement-phase 02 11`
   - Review and archive phase 13: `/budhilthijm-skills:implement-phase 13`
-- **After that:** `/budhilthijm-skills:amend` the rows the picked prototype changes (the 1–10 scores, the separate experience pages, R11.1, N4.2 and R13.1), then `/budhilthijm-skills:to-phase-doc 15`. 14 AWS refactor and deployment waits on 15. 02's task 11 can run alongside.
+- **After that:** `/budhilthijm-skills:amend` the rows the verdict changes (the 1–10 scores, the separate experience pages, R11.1, N4.2, R13.1, and D127 with [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)), then `/budhilthijm-skills:to-phase-doc 15`. 14 AWS refactor and deployment waits on 15. 02's task 11 can run alongside.
 
 ## Open questions
 
