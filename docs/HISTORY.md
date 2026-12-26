@@ -1687,3 +1687,20 @@ The developer ran the app locally from `main` and checked phase 13 by hand (D114
 - **Not tested:** 17 (nothing triggers the purge, and the "Deleted student #id (automatic)" label was never built), 18 (needs 16), 23 (hook sign-off) and 25 (acceptance).
 
 The developer chose to close phase 13 with what passed and add **phase 15: Refinement** between 13 and 14. The failed and untested tasks (06, 16, 17, 18, 23, 25) move into it with their numbers, along with the desktop swipe animation and an upgraded UI. Before 15's phase doc there are two prototyping rounds, mobile first, then desktop. 14 now waits on 15. Rejected: keeping 13 open until the failures were fixed.
+
+## 2026-12-25: Prototype visual-identity settled D123 and D124 (D123, D124)
+
+- **D123:** the mobile look is P3 "Pearl Native", with "Fade & shrink" for the Explore swipe. The developer liked Liquid Glass in the Pearl palette, asked for versions with glass used only as far as a standard newer iOS app does, and picked the most restrained one. Page, verdict, celebration, list and tab animations stay open. Rejected: Futuristic EdTech, Editorial Journal, Minimalist and Maximalist (first round); P1 Original, P2 Standard, P4 Soft and P5 Mono (second round); the Fling, 3D flip and no-animation swipes. Prototype: `iterative-reflection-mobile-frontend/prototypes/visual-identity/` (gitignored; `./run.sh P3`).
+- **D124:** the mobile version covers the student portal only. The developer said that is all it needs. Rejected: carrying over the counselor and admin portals, which the prototype also mocked up.
+
+## 2026-12-25: The mobile app will be React Native (D125)
+
+- **D125:** the mobile app is React Native. The developer wants one cross-platform app. The SwiftUI prototype only settled the look (D123). X28 still keeps building the app in a later phase. Rejected: a SwiftUI app, which runs on Apple devices only, and treating the mobile web pages as the mobile version.
+
+## 2026-12-25: Prototype visual-identity settled the Android look (D126)
+
+- **D126:** Android gets P3A "Android Material". The developer needs a version without liquid glass for Android users and picked the one that follows Android's own conventions. Rejected: P3B "Android Matched", the P3 layout with solid bars in place of glass. Prototype: `iterative-reflection-mobile-frontend/prototypes/visual-identity/` (gitignored; `./run.sh P3A`), previewed only in the iPhone simulator.
+
+## 2026-12-25: Prototype web-identity settled the web look (D127)
+
+- **D127:** the web look is W3 "Pearl Reader", picked by the developer after comparing four layouts in the Pearl colors chosen for mobile. No reason was given. Rejected: W1 "Pearl Sidebar", W2 "Pearl Split" and W4 "Pearl Overview". It differs from R11.1 and N4.2 (left sidebar) and from R13.1 and D29 (theme presets), which are not amended yet. Prototype: `iterative-reflection-frontend/src/prototypes/web-identity/` (gitignored; `pnpm dev`, then `/prototype/web-identity?variant=W3`).

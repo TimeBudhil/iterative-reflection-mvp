@@ -5,3 +5,8 @@ deploy/.env
 deploy/certs/*
 !deploy/certs/.gitkeep
 *.pem
+
+# prototypes (throwaway, D32)
+iterative-reflection-mobile-frontend/prototypes/
+iterative-reflection-frontend/src/prototypes/
+iterative-reflection-frontend/src/app/prototype/
